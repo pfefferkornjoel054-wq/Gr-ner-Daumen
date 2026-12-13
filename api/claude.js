@@ -33,13 +33,24 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Nur POST' });
 
-  // Nur Anfragen von der eigenen Domain (ALLOWED_ORIGIN, z. B. https://meine-domain.at)
-  const allowed = (process.env.ALLOWED_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (allowed.length && !allowed.includes(req.headers.origin)) {
+
+  // Nur Anfragen von erlaubten Domains
+  const allowed = (process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  const origin = (req.headers.origin || '').replace(/\/$/, '');
+
+  if (allowed.length && !allowed.includes(origin)) {
+    console.error('Origin blockiert:', origin);
+    console.error('Erlaubte Origins:', allowed);
     return res.status(403).json({ error: 'Nicht erlaubt' });
   }
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'Server nicht eingerichtet' });
 
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return res.status(500).json({ error: 'Server nicht eingerichtet' });
+  }
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unbekannt';
   if (limited(ip)) return res.status(429).json({ error: 'Zu viele Anfragen' });
 
