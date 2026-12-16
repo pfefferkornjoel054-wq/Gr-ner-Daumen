@@ -46,7 +46,7 @@
     (window.GH_TK || []).forEach(function (t) { if (!t.done) ts.push(t.t); });
     (window.gp || []).forEach(function (p) { (p.todos || []).concat(p.cal2 || []).forEach(function (t) { if (!t.done) ts.push(p.name + ': ' + t.t); }); });
     var sh = (window.shop || []).filter(function (x) { return !x.done; }).map(function (x) { return x.t; }).slice(0, 20);
-    return 'Aktueller Garten der Person. Einkaufsliste (offen): ' + (sh.join(', ') || 'leer') + '. Beete: ' + (bs.join(', ') || 'keine') + '. Pflanzen: ' + (ps.join(', ') || 'keine') + '. Offene Aufgaben: ' + (ts.slice(0, 25).map(function (x) { return x.slice(0, 70); }).join('; ') || 'keine') + '. ';
+    return 'Aktueller Garten der Person. Einkaufsliste (offen): ' + (sh.join(', ') || 'leer') + '. Beete: ' + (bs.join(', ') || 'keine') + '. Namen mit 🏠 am Anfang sind Räume der Wohnung, Pflanzen dort sind Zimmerpflanzen. Pflanzen: ' + (ps.join(', ') || 'keine') + '. Offene Aufgaben: ' + (ts.slice(0, 25).map(function (x) { return x.slice(0, 70); }).join('; ') || 'keine') + '. ';
   }
   function sys() {
     var lg = { en: 'Englisch', fr: 'Französisch', it: 'Italienisch', tr: 'Türkisch' }[localStorage.getItem('gl')] || 'Deutsch';

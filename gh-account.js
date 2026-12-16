@@ -3,7 +3,7 @@
   var C = window.GH_SB;
   if (!C || !C.url || !C.key || !window.supabase) return; // ohne Konfiguration läuft die App wie bisher
   var sb = supabase.createClient(String(C.url).trim().replace(/\/+$/, ''), String(C.key).trim());
-  var KEYS = ['gset', 'gh2', 'gb', 'gs', 'gt', 'gstar', 'gz', 'gfd', 'gw', 'gl', 'gchat'];
+  var KEYS = ['gset', 'gh2', 'gb', 'gs', 'gt', 'gstar', 'gz', 'gfd', 'gw', 'gl', 'gchat', 'gr', 'gmap'];
   var user = null, last = '', ready = false, started = false, card = null;
   var RECOV = /type=recovery/.test(location.hash);
   function $(i) { return document.getElementById(i); }
