@@ -221,7 +221,7 @@ $('bSave').onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.
 (function(){var d=new Date(),h=d.getHours(),m=d.getMonth()+1;$('hdate').textContent=$('datum').textContent;$('hgreet').textContent=h<11?'Guten Morgen!':h<18?'Guten Tag!':'Guten Abend!';$('hsun').textContent=(h>=19||h<6)?'🌙':'☀️';var T=m>=3&&m<=5?'Frühling: Jetzt aussäen und Beete vorbereiten. Gießen Sie lieber morgens.':m>=6&&m<=8?'Sommer: Gießen Sie früh am Morgen und mulchen Sie die Beete gegen Austrocknung.':m>=9&&m<=11?'Herbst: Jetzt Tulpenzwiebeln stecken und Laub von den Beeten rechen.':'Winter: Vogelfutter auffüllen und empfindliche Töpfe nah an die Hauswand stellen.';$('htip').textContent='💡 Tipp: '+T})();
 $('bGarten2').onclick=$('bGarten3').onclick=function(){$('bGarten').click()};
 function fehler(){cur=null;$('dName').textContent='Das hat leider nicht geklappt';$('dBar').style.width='0%';$('dSure').textContent='';$('stepsCard').textContent='Die KI ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal, am besten mit einem hellen Foto aus der Nähe.';$('bSave').classList.add('hide');$('bRead').classList.add('hide')}
-function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:#2f6b3a;color:#fff;padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},2200)}
+function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:var(--gr);color:var(--grtx);box-shadow:0 12px 30px -12px rgba(0,0,0,.45);padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},2200)}
 var _bs=$('bSave').onclick;$('bSave').onclick=function(){if(!cur)return;_bs();toast('Zu „Mein Garten“ hinzugefügt ✔')};
 $('foto').removeAttribute('capture');
 function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b,i){b.classList.toggle('on',M[id]===i)})}
@@ -263,9 +263,9 @@ var S0=$('hgreet').textContent,GB0=GB,RATE=.9;
 S.push('set-s');
 try{var sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){try{u.rate=RATE}catch(e){}sp(u)}}catch(e){}
 var R0=remind;remind=function(){if(!SET.rem){$('remind').textContent='';return}R0();gp.forEach(function(p){if(p.at&&p.todos&&p.todos.length&&p.todos.every(function(t){return t.done})&&!p.check&&Date.now()-p.at>6048e5){var c=el('div',null,'card');c.append(el('b','📸 Kontrollfoto: '+p.name),el('div','Wie geht es der Pflanze? Ein neues Foto zeigt, ob es besser ist.'));var b=el('button','Zu meinem Garten','small');b.style.marginTop='8px';b.onclick=function(){$('bGarten').click()};c.append(b);$('remind').append(c)}})};
-var CO={g:['#2f6b3a','#5aa86a','#2f9e44','#8cc63f'],b:['#1c64a8','#6aa9e8','#1c7ed6','#4dabf7'],r:['#b02a62','#f08ab4','#d6336c','#f783ac'],o:['#b85c00','#ffb347','#e8590c','#ffa94d']};
+var CO={g:['#1f4d3a','#8cc4a8','#1f4d3a','#6f9c8a'],b:['#1d3f5c','#93b9d8','#1d3f5c','#6f8fa8'],r:['#6b2a40','#d9a3b6','#5e2639','#a8707f'],o:['#6e4314','#d8b07a','#5e3a12','#a8855a']};
 function look(){var d=document.documentElement,st=d.style,dark=SET.theme==='dark'||(SET.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=CO[SET.col]||CO.g;if(SET.con===2)dark=false;
-st.setProperty('--gr',dark?c[1]:c[0]);st.setProperty('--grtx',dark?'#0d160d':'#fff');st.setProperty('--h1',c[2]);st.setProperty('--h2',c[3]);
+st.setProperty('--gr',dark?c[1]:c[0]);st.setProperty('--grtx',dark?'#0d1612':'#fff');st.setProperty('--h1',c[2]);st.setProperty('--h2',c[3]);
 var V=dark?{'--tx':'#fff','--mut':'#e6e6e6','--bd':'#9aa896','--bg':'#000','--card':'#111'}:{'--tx':'#000','--mut':'#222','--bd':'#5c5c4c','--bg':'#fff','--card':'#fff'};
 Object.keys(V).forEach(function(k){if(SET.con)st.setProperty(k,V[k]);else st.removeProperty(k)});
 d.classList.toggle('hc',!!SET.con);d.classList.toggle('sunm',SET.con===2);document.body.style.fontFamily=SET.fnt;document.body.style.lineHeight=SET.lh;
