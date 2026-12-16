@@ -1,63 +1,140 @@
-/* Gartenhelfer – neues, freundliches Handy-Design. Wird als letztes geladen und überschreibt die Grundstile. */
+/* Gartenhelfer – Design "Glashaus": ruhig, elegant, gut lesbar. Wird als letztes geladen.
+   Akzentfarbe (--gr, --h1, --h2) setzt index.html je nach Farbwahl; hier nur Grundtöne. */
+@font-face{font-family:'GH Serif';src:url('/fonts/crimson-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'GH Serif';src:url('/fonts/crimson-semibold.woff') format('woff');font-weight:600 700;font-display:swap}
+@font-face{font-family:'GH Sans';src:url('/fonts/dmsans-var.woff') format('woff');font-weight:300 900;font-display:swap}
+
 :root{
-  --bg:#f7f4ec;--card:#ffffff;--tx:#223024;--mut:#667366;--gr:#3d8b4e;--grtx:#fff;--bd:#e6e1d3;
-  --gr-soft:#e6f2e3;--sh:0 2px 10px rgba(40,60,40,.08);--sh2:0 8px 24px rgba(40,60,40,.14);--r:22px;
+  --bg:#e8ece7;--card:#fbfcfa;--tx:#14231c;--mut:#4a584f;--bd:#d2d9d3;
+  --gr-soft:#dfe9e2;--brass:#9a7742;--brass-soft:#efe4d1;
+  --serif:'GH Serif',Georgia,'Times New Roman',serif;--sans:'GH Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --sh:0 1px 2px rgba(20,35,28,.06),0 10px 28px -16px rgba(20,35,28,.28);
+  --sh2:0 2px 6px rgba(20,35,28,.08),0 22px 48px -20px rgba(20,35,28,.38);--r:20px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151b15;--card:#202a20;--tx:#eef3ea;--mut:#a9b5a6;--gr:#68b578;--grtx:#0d160d;--bd:#33402f;--gr-soft:#25352a;--sh:0 2px 10px rgba(0,0,0,.3);--sh2:0 8px 24px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#151b15;--card:#202a20;--tx:#eef3ea;--mut:#a9b5a6;--gr:#68b578;--grtx:#0d160d;--bd:#33402f;--gr-soft:#25352a;--sh:0 2px 10px rgba(0,0,0,.3);--sh2:0 8px 24px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1612;--card:#15211b;--tx:#ecf1ec;--mut:#a7b6ad;--bd:#26352d;--gr-soft:#1d3228;--brass:#c9a46a;--brass-soft:#2b2619;--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);--sh2:0 2px 6px rgba(0,0,0,.45),0 24px 50px -20px rgba(0,0,0,.8)}}
+:root[data-theme="dark"]{--bg:#0d1612;--card:#15211b;--tx:#ecf1ec;--mut:#a7b6ad;--bd:#26352d;--gr-soft:#1d3228;--brass:#c9a46a;--brass-soft:#2b2619;--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);--sh2:0 2px 6px rgba(0,0,0,.45),0 24px 50px -20px rgba(0,0,0,.8)}
 
 html{-webkit-tap-highlight-color:transparent}
-body,body.x{font-size:18px;line-height:1.45;background:linear-gradient(180deg,#dff0d6 0,var(--bg) 280px) no-repeat var(--bg);-webkit-font-smoothing:antialiased}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#1d3322 0,var(--bg) 280px) no-repeat var(--bg)}}
-:root[data-theme="dark"] body{background:linear-gradient(180deg,#1d3322 0,var(--bg) 280px) no-repeat var(--bg)}
-main{max-width:540px;padding:8px 14px 120px}
-h1{font-size:26px}h2{font-size:22px;margin:6px 0 10px;color:var(--tx);letter-spacing:-.2px}h3{font-size:19px}
-.sub{margin:0 0 12px}.note{font-size:15px}
+body,body.x{font-family:var(--sans);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(130% 55% at 50% -8%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%) no-repeat,var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(130% 55% at 50% -8%,rgba(120,170,145,.16),rgba(0,0,0,0) 70%) no-repeat,var(--bg)}}
+:root[data-theme="dark"] body{background:radial-gradient(130% 55% at 50% -8%,rgba(120,170,145,.16),rgba(0,0,0,0) 70%) no-repeat,var(--bg)}
+main{max-width:540px;padding:6px 16px 124px}
 
-/* Knöpfe: kleiner, weicher, besser mit dem Daumen zu treffen */
-button,.btn{border-radius:16px;padding:15px 18px;margin:0 0 10px;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .08s,box-shadow .08s}
-button:active,.btn:active{transform:translateY(1px) scale(.99);box-shadow:none}
-button.alt{background:var(--card);border:0;box-shadow:var(--sh);color:var(--tx)}
-button.small{padding:10px 16px;font-size:16px}
-.back{box-shadow:none!important;background:none!important;padding:6px 2px;font-size:16px}
-input[type=text],input[type=search],select,textarea.ghi,.ghi{border:2px solid var(--bd);border-radius:16px;padding:14px 16px;font-size:17px;box-shadow:var(--sh)}
-input[type=text]:focus,select:focus{outline:3px solid color-mix(in srgb,var(--gr) 35%,transparent);border-color:var(--gr)}
-select{font:inherit;width:100%;margin-bottom:10px;background:var(--card);color:var(--tx)}
-.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:0 0 12px}
-.seg button{border-radius:14px;padding:11px 8px;font-size:16px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:var(--tx)}
+h1{font-size:30px;line-height:1.1}
+h2{font-size:26px;line-height:1.15;margin:22px 0 12px}
+h3{font-size:21px}
+.sub{color:var(--mut);margin:0 0 14px}.note{font-size:15.5px;color:var(--mut)}
 
-/* Obere Leiste (ersetzt die schwebenden Knöpfe) */
-#topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:8px;max-width:540px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#topbar .tt{flex:1;min-width:0;font-weight:800;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#topbar .tt small{display:block;font-weight:500;font-size:13px;color:var(--mut);line-height:1.1}
-#topbar #gear,#topbar #sunbtn{position:static;width:42px;height:42px;font-size:21px;margin:0;box-shadow:var(--sh);border:0;flex:none;border-radius:50%}
-#topbar #sunbtn{top:auto;right:auto}
+/* Knöpfe */
+button,.btn{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.005em;border-radius:14px;padding:15px 18px;min-height:52px;margin:0 0 10px;
+  background:var(--gr);color:var(--grtx);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 16px -8px color-mix(in srgb,var(--gr) 70%,transparent);transition:transform .1s ease,background-color .15s}
+button:active,.btn:active{transform:scale(.985)}
+button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button.alt{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+button.small{min-height:44px;padding:10px 16px;font-size:16px}
+.back{background:none!important;box-shadow:none!important;border:0!important;color:var(--gr);min-height:44px;padding:6px 2px;font-size:16px}
+.seg button{border-radius:12px;padding:11px 8px;font-size:16px;min-height:48px}
+.seg button.on{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
 
-/* Navigation unten: 5 Reiter */
-#nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;border:0;border-radius:26px;background:var(--card);box-shadow:var(--sh2);padding:6px;gap:2px}
-#nav button{box-shadow:none;border-radius:20px;font-size:12.5px;font-weight:700;padding:7px 0 5px;min-width:0;transition:background .15s}
-#nav button i{font-size:23px;margin-bottom:1px}
+/* Eingaben */
+input[type=text],input[type=search],input[type=email],input[type=password],select,textarea.ghi,.ghi{font-family:inherit;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;font-size:17px;background:var(--card);color:var(--tx);box-shadow:none}
+input[type=text]:focus,select:focus{outline:2px solid var(--gr);outline-offset:0;border-color:var(--gr)}
+select{width:100%;margin-bottom:10px}
+
+/* Karten */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin:0 0 12px}
+.card b{font-weight:650}
+.bar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--bd) 80%,transparent)}.bar i{border-radius:8px;background:var(--gr)}
+
+/* Obere Leiste */
+#topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+#topbar .tt{flex:1;min-width:0;font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .tt small{display:block;font-family:var(--sans);font-weight:500;font-size:14px;color:var(--mut);letter-spacing:0;margin-top:2px}
+#topbar #gear,#topbar #sunbtn{position:static;width:46px;height:46px;min-height:0;padding:0;margin:0;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+#topbar #gear svg,#topbar #sunbtn svg{width:22px;height:22px}
+
+/* Navigation unten */
+#nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:516px;margin:0 auto;border:1px solid var(--bd);border-radius:24px;padding:6px;gap:2px;
+  background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--sh2)}
+#nav button{background:none;box-shadow:none;color:var(--mut);border-radius:18px;font-size:12.5px;font-weight:600;padding:8px 0 6px;min-height:0;min-width:0;letter-spacing:.01em}
+#nav button i{display:grid;place-items:center;height:26px;margin-bottom:2px}
+#nav button svg{width:24px;height:24px}
 #nav button.on{background:var(--gr-soft);color:var(--gr)}
-:root[data-theme="dark"] #nav button.on{color:var(--gr)}
-.sunm #nav{border:3px solid #000}.sunm #nav button.on{background:#000;color:#fff}
 
-/* Startseite */
-.hero{border-radius:26px;padding:20px 18px 16px;margin:6px 0 14px;box-shadow:var(--sh2)}
-.hero h1{font-size:28px;padding-right:0}.hero p{font-size:17px;padding-right:0;margin:2px 0 10px}.hero .tip{font-size:16px;border-radius:16px;padding:11px 13px}
-.grid{gap:10px}
-.tile{min-height:112px;border-radius:24px;padding:14px;font-size:19px;box-shadow:0 5px 12px rgba(0,0,0,.14)}
-.tile .em{font-size:36px;margin-bottom:4px}.tile small{font-size:14px}
-.tile.wide{min-height:96px}
-.t1{background:linear-gradient(135deg,#3d9c52,#7bc86b)}.t2{background:linear-gradient(135deg,#ee9a1c,#f7c065)}.t3{background:linear-gradient(135deg,#2f87d8,#6cb8f2)}.t4{background:linear-gradient(135deg,#d9487f,#f59bba)}.t5{background:linear-gradient(135deg,#7c5ae6,#a58df5)}.t6{background:linear-gradient(135deg,#15a883,#52d6b3)}
+/* Icons */
+.ghi-svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-/* Seiten, die per Reiter erreichbar sind: kein „Zurück“ und keine doppelte Überschrift nötig */
+/* Startseite: Bogenfenster eines Glashauses */
+.hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;color:#f4f1e8;
+  border-radius:50% 50% 26px 26px / 150px 150px 26px 26px;padding:74px 26px 24px;margin:8px 0 18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--h1,#1f4d3a) 78%,#000) 0%,var(--h1,#1f4d3a) 58%,color-mix(in srgb,var(--h1,#1f4d3a) 70%,var(--h2,#6f9c8a)) 100%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 55%,transparent),0 0 0 7px var(--card),0 0 0 8px color-mix(in srgb,var(--brass) 40%,transparent),var(--sh2)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,255,255,.14) calc(50% - .5px),rgba(255,255,255,.14) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(90deg,transparent calc(25% - .5px),rgba(255,255,255,.08) calc(25% - .5px),rgba(255,255,255,.08) calc(25% + .5px),transparent calc(25% + .5px)),
+    linear-gradient(90deg,transparent calc(75% - .5px),rgba(255,255,255,.08) calc(75% - .5px),rgba(255,255,255,.08) calc(75% + .5px),transparent calc(75% + .5px)),
+    radial-gradient(70% 45% at 50% 0%,rgba(255,255,255,.22),transparent 70%)}
+.hero::after{content:"";position:absolute;inset:-20% -60%;z-index:-1;pointer-events:none;opacity:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);animation:ghShine 2.4s .35s cubic-bezier(.3,.6,.2,1) 1 both}
+@keyframes ghShine{0%{transform:translateX(-45%);opacity:0}15%{opacity:1}100%{transform:translateX(45%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero::after{animation:none}}
+.hero h1,.hero h1#hgreet{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.05;color:#f8f5ec;margin:0;padding:0!important;letter-spacing:-.015em}
+.hero p{font-size:16px;color:rgba(248,245,236,.82);margin:8px 0 18px;padding:0!important;opacity:1;letter-spacing:.02em}
+.hero .tip{text-align:left;font-size:16px;line-height:1.45;color:#f8f5ec;border-radius:16px;padding:13px 15px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hero .sun{display:none}
+
+/* Kacheln: eine ruhige Familie, die Hauptaktion gefüllt */
+.grid{gap:12px}
+.tile{position:relative;min-height:128px;border-radius:22px;padding:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);
+  font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.1;letter-spacing:-.01em;justify-content:flex-end;gap:3px}
+.tile .em{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;margin:0 0 auto;font-size:0;background:var(--gr-soft);color:var(--gr)}
+.tile .em svg{width:24px;height:24px}
+.tile small{font-family:var(--sans);font-weight:500;font-size:14.5px;color:var(--mut);opacity:1;letter-spacing:0;margin-top:2px}
+.tile.wide{min-height:100px;display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:2px;align-items:center;align-content:center}
+.tile.wide .em{margin:0;grid-row:1/3;width:52px;height:52px}
+.tile.wide small{grid-column:2;margin:0}
+.t1,.t2,.t3,.t4,.t5,.t6{background:var(--card)}
+.tile.t1{background:linear-gradient(160deg,color-mix(in srgb,var(--h1,#1f4d3a) 85%,#000),var(--h1,#1f4d3a));color:#f8f5ec;border-color:transparent;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 45%,transparent) inset,var(--sh2)}
+.tile.t1 .em{background:rgba(255,255,255,.12);color:#f2dfb6}
+.tile.t1 small{color:rgba(248,245,236,.78)}
+
+/* Seiten, die per Reiter erreichbar sind */
 #ask-s>.back,#woche-s>.back,#garten-s>.back,#shop-s>.back,#ask-s>h2{display:none}
-#garten-s h2{margin-top:18px}
+#garten-s h2:first-of-type{margin-top:8px}
 
-/* Chat: nur im Reiter „Chat“ sichtbar, Eingabe sitzt über der Leiste */
-.cb{border-radius:20px;font-size:17px;padding:11px 15px;box-shadow:var(--sh)}
-.cb.a{border:0}.cb.n{border:2px solid var(--gr)}
-.cbar{margin-bottom:10px}.cbar button{box-shadow:var(--sh)}
-#ccomp{bottom:calc(84px + env(safe-area-inset-bottom,0px));border:0;box-shadow:var(--sh2);border-radius:28px}
-#ccomp button{width:46px;height:46px;font-size:21px}
-.cact button{box-shadow:var(--sh)}
+/* Foto-Check: Bild im Bogen, wie die Startseite */
+img.prev{border-radius:50% 50% 20px 20px / 140px 140px 20px 20px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 50%,transparent),0 0 0 6px var(--card),var(--sh2);margin:8px 0 22px}
+#dName{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15;margin-bottom:6px}
+#foto-s .bar{height:10px}#foto-s .bar i{background:linear-gradient(90deg,var(--gr),var(--brass))}
+
+/* Plan und Zeitleiste: Messing statt Orange für "heute" */
+.pg .dc{border:1px solid var(--bd);border-radius:12px;font-weight:600;min-height:0}
+.pg .dc.today{border-color:var(--brass);border-width:2px}
+.pg .hd{font-weight:600}
+.wkn.now::before{background:var(--brass);color:#fff}
+.tl{border-left-width:2px}
+
+/* Chat */
+.cb{border-radius:18px;font-size:17px;padding:12px 16px;box-shadow:var(--sh)}
+.cb.n{border:1px solid var(--gr)}
+#ccomp{bottom:calc(88px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);box-shadow:var(--sh2);border-radius:26px}
+#ccomp button{width:46px;height:46px;min-height:0;font-size:21px}
+
+/* Einstellungen */
+#set-s h3{font-size:21px}
+
+/* Sonnenmodus und hoher Kontrast bleiben kräftig und schlicht */
+.sunm .hero::before,.sunm .hero::after,.hc .hero::after{display:none}
+.sunm .hero{border-radius:24px;box-shadow:none}
+.sunm .tile .em{background:#fff;color:#000}
+.sunm .tile,.sunm .tile small{color:#fff!important}
+.sunm #nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sunm img.prev{border-radius:16px;box-shadow:none}
+.hc .card,.hc .tile{box-shadow:none}
