@@ -1,0 +1,63 @@
+/* Gartenhelfer – neues, freundliches Handy-Design. Wird als letztes geladen und überschreibt die Grundstile. */
+:root{
+  --bg:#f7f4ec;--card:#ffffff;--tx:#223024;--mut:#667366;--gr:#3d8b4e;--grtx:#fff;--bd:#e6e1d3;
+  --gr-soft:#e6f2e3;--sh:0 2px 10px rgba(40,60,40,.08);--sh2:0 8px 24px rgba(40,60,40,.14);--r:22px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151b15;--card:#202a20;--tx:#eef3ea;--mut:#a9b5a6;--gr:#68b578;--grtx:#0d160d;--bd:#33402f;--gr-soft:#25352a;--sh:0 2px 10px rgba(0,0,0,.3);--sh2:0 8px 24px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#151b15;--card:#202a20;--tx:#eef3ea;--mut:#a9b5a6;--gr:#68b578;--grtx:#0d160d;--bd:#33402f;--gr-soft:#25352a;--sh:0 2px 10px rgba(0,0,0,.3);--sh2:0 8px 24px rgba(0,0,0,.4)}
+
+html{-webkit-tap-highlight-color:transparent}
+body,body.x{font-size:18px;line-height:1.45;background:linear-gradient(180deg,#dff0d6 0,var(--bg) 280px) no-repeat var(--bg);-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#1d3322 0,var(--bg) 280px) no-repeat var(--bg)}}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#1d3322 0,var(--bg) 280px) no-repeat var(--bg)}
+main{max-width:540px;padding:8px 14px 120px}
+h1{font-size:26px}h2{font-size:22px;margin:6px 0 10px;color:var(--tx);letter-spacing:-.2px}h3{font-size:19px}
+.sub{margin:0 0 12px}.note{font-size:15px}
+
+/* Knöpfe: kleiner, weicher, besser mit dem Daumen zu treffen */
+button,.btn{border-radius:16px;padding:15px 18px;margin:0 0 10px;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .08s,box-shadow .08s}
+button:active,.btn:active{transform:translateY(1px) scale(.99);box-shadow:none}
+button.alt{background:var(--card);border:0;box-shadow:var(--sh);color:var(--tx)}
+button.small{padding:10px 16px;font-size:16px}
+.back{box-shadow:none!important;background:none!important;padding:6px 2px;font-size:16px}
+input[type=text],input[type=search],select,textarea.ghi,.ghi{border:2px solid var(--bd);border-radius:16px;padding:14px 16px;font-size:17px;box-shadow:var(--sh)}
+input[type=text]:focus,select:focus{outline:3px solid color-mix(in srgb,var(--gr) 35%,transparent);border-color:var(--gr)}
+select{font:inherit;width:100%;margin-bottom:10px;background:var(--card);color:var(--tx)}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:0 0 12px}
+.seg button{border-radius:14px;padding:11px 8px;font-size:16px}
+
+/* Obere Leiste (ersetzt die schwebenden Knöpfe) */
+#topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:8px;max-width:540px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#topbar .tt{flex:1;min-width:0;font-weight:800;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .tt small{display:block;font-weight:500;font-size:13px;color:var(--mut);line-height:1.1}
+#topbar #gear,#topbar #sunbtn{position:static;width:42px;height:42px;font-size:21px;margin:0;box-shadow:var(--sh);border:0;flex:none;border-radius:50%}
+#topbar #sunbtn{top:auto;right:auto}
+
+/* Navigation unten: 5 Reiter */
+#nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;border:0;border-radius:26px;background:var(--card);box-shadow:var(--sh2);padding:6px;gap:2px}
+#nav button{box-shadow:none;border-radius:20px;font-size:12.5px;font-weight:700;padding:7px 0 5px;min-width:0;transition:background .15s}
+#nav button i{font-size:23px;margin-bottom:1px}
+#nav button.on{background:var(--gr-soft);color:var(--gr)}
+:root[data-theme="dark"] #nav button.on{color:var(--gr)}
+.sunm #nav{border:3px solid #000}.sunm #nav button.on{background:#000;color:#fff}
+
+/* Startseite */
+.hero{border-radius:26px;padding:20px 18px 16px;margin:6px 0 14px;box-shadow:var(--sh2)}
+.hero h1{font-size:28px;padding-right:0}.hero p{font-size:17px;padding-right:0;margin:2px 0 10px}.hero .tip{font-size:16px;border-radius:16px;padding:11px 13px}
+.grid{gap:10px}
+.tile{min-height:112px;border-radius:24px;padding:14px;font-size:19px;box-shadow:0 5px 12px rgba(0,0,0,.14)}
+.tile .em{font-size:36px;margin-bottom:4px}.tile small{font-size:14px}
+.tile.wide{min-height:96px}
+.t1{background:linear-gradient(135deg,#3d9c52,#7bc86b)}.t2{background:linear-gradient(135deg,#ee9a1c,#f7c065)}.t3{background:linear-gradient(135deg,#2f87d8,#6cb8f2)}.t4{background:linear-gradient(135deg,#d9487f,#f59bba)}.t5{background:linear-gradient(135deg,#7c5ae6,#a58df5)}.t6{background:linear-gradient(135deg,#15a883,#52d6b3)}
+
+/* Seiten, die per Reiter erreichbar sind: kein „Zurück“ und keine doppelte Überschrift nötig */
+#ask-s>.back,#woche-s>.back,#garten-s>.back,#shop-s>.back,#ask-s>h2{display:none}
+#garten-s h2{margin-top:18px}
+
+/* Chat: nur im Reiter „Chat“ sichtbar, Eingabe sitzt über der Leiste */
+.cb{border-radius:20px;font-size:17px;padding:11px 15px;box-shadow:var(--sh)}
+.cb.a{border:0}.cb.n{border:2px solid var(--gr)}
+.cbar{margin-bottom:10px}.cbar button{box-shadow:var(--sh)}
+#ccomp{bottom:calc(84px + env(safe-area-inset-bottom,0px));border:0;box-shadow:var(--sh2);border-radius:28px}
+#ccomp button{width:46px;height:46px;font-size:21px}
+.cact button{box-shadow:var(--sh)}
