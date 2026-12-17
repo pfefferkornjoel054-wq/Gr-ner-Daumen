@@ -256,3 +256,18 @@ body.tu-on #nav{z-index:81;pointer-events:none}
 .sunm .hero.gh-hero2 h1,.sunm .hero.gh-hero2 p{color:#000}
 .sunm .hero.gh-hero2 .tip{background:#fff!important;color:#000!important;border:3px solid #000;box-shadow:none}
 .sunm .gh-branch .ln,.sunm .gh-branch .lf{stroke:#000}
+
+/* Bedienung: Einfach / Profi */
+.gh-modes{display:grid;gap:10px;margin:8px 0 12px}
+.gh-mode{display:block;text-align:left;margin:0;padding:14px 16px;min-height:0;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none;border-radius:16px}
+.gh-mode b{display:block;font-family:var(--serif);font-size:21px;font-weight:600}
+.gh-mode small{display:block;color:var(--mut);font-weight:500;font-size:15px;line-height:1.4;margin-top:3px}
+.gh-mode.on{border-color:var(--gr);background:var(--gr-soft);box-shadow:0 0 0 1px var(--gr) inset}
+.tu-pick{text-align:left}.tu-pick .gh-modes{margin:0}
+body.gh-simple #plan2 .card{border-left:1px solid var(--bd)!important}
+.gpl-task .pd{width:10px;height:10px;border-radius:50%;flex:none;margin-top:9px;background:var(--bd)}
+.gpl-task[data-pri="3"] .pd{background:#c0503a}.gpl-task[data-pri="2"] .pd{background:var(--brass)}.gpl-task[data-pri="1"] .pd{background:var(--gr)}
+.gpl-task>span{flex:1}
+body.gh-simple .gpl-task .pd{display:none}
+.gpl-size{display:flex;gap:10px}.gpl-size label{flex:1}.gpl-size span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}.gpl-size input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:12px}
+.tu-pick{margin-top:30px}

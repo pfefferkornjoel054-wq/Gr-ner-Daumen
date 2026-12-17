@@ -8,7 +8,7 @@
   apply();
 
   // ---------- Profi-Optionen markieren (Priorität, Aufwand, Sortieren, freie Tage) ----------
-  var PRO = /^(?:[🔴🟡🟢]\s*)?Prio|Aufwand|^⇅|Frei & Pläne|^Sortieren|schätzen/;
+  var PRO = /^(?:[🔴🟡🟢]\s*)?Prio|Aufwand|^⇅|Frei & Pläne|^Sortieren|schätzen|Kalender öffnen|Ideen der KI|^⏭/;
   function tag(root) {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('button,select'), function (e) {
@@ -16,24 +16,43 @@
       var t = e.tagName === 'SELECT' ? (e.options[0] ? e.options[0].textContent : '') : e.textContent.trim();
       if (PRO.test(t)) e.classList.add('gh-pro');
     });
+    Array.prototype.forEach.call(root.querySelectorAll('.note'), function (n) {
+      if (/^Bis wann\?/.test(n.textContent) && !n.classList.contains('gh-pro')) { n.classList.add('gh-pro'); var nx = n.nextElementSibling; if (nx && nx.tagName === 'INPUT') nx.classList.add('gh-pro'); }
+      if (/^Woche überspringen/.test(n.textContent)) n.classList.add('gh-pro');
+    });
   }
+  // Einstellungen: nur das Wichtigste in der einfachen Bedienung
+  ['g_col', 'g_fnt', 'g_lh', 'g_hero'].forEach(function (id) { var e = $(id); if (!e) return; e.classList.add('gh-pro'); var b = e.previousElementSibling; if (b && b.tagName === 'B') b.classList.add('gh-pro'); });
+  ['g_rem', 'g_rate'].forEach(function (id) { var e = $(id), c = e && e.closest('.card'); if (c && id === 'g_rem') c.classList.add('gh-pro'); if (e && id === 'g_rate') { e.classList.add('gh-pro'); if (e.previousElementSibling) e.previousElementSibling.classList.add('gh-pro'); } });
+  Array.prototype.forEach.call(document.querySelectorAll('#home .tile'), function (t) { if (/Galerie/.test(t.textContent)) t.classList.add('gh-pro'); });
   ['plan2', 'woche-s', 'garten-s', 'liste'].forEach(function (id) {
     var r = $(id); if (!r) return; tag(r);
     new MutationObserver(function () { tag(r); }).observe(r, { childList: true, subtree: true });
   });
 
-  // ---------- Einstellungen: Profi-Funktionen und Einführung ----------
+  // ---------- Wahl der Bedienung ----------
+  function setPro(on) { try { localStorage.setItem('gpro', on ? '1' : '0'); } catch (e) {} apply(); if (window.render) window.render(); try { window.dispatchEvent(new Event('gh-mode')); } catch (e) {} }
+  function modePicker(onPick) {
+    var w = el('div', null, 'gh-modes');
+    [[false, 'Einfach', 'Das Wichtigste, groß und übersichtlich: Foto, Aufgaben der Woche, Garten und Chat.'],
+     [true, 'Profi', 'Zusätzlich Priorität und Aufwand, Sortieren, freie Tage, Wochen überspringen, Galerie, Wände zeichnen, Plangröße und mehr Aussehen-Einstellungen.']].forEach(function (m) {
+      var b = el('button', null, 'gh-mode' + (isPro() === m[0] ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', isPro() === m[0] ? 'true' : 'false');
+      b.append(el('b', m[1]), el('small', m[2]));
+      b.onclick = function () { setPro(m[0]); Array.prototype.forEach.call(w.children, function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); if (onPick) onPick(); else if (window.toast) window.toast(m[0] ? 'Profi-Bedienung ist an' : 'Einfache Bedienung ist an'); };
+      w.append(b);
+    });
+    return w;
+  }
+  window.GH_MODEPICKER = modePicker;
+
+  // ---------- Einstellungen: Bedienung und Einführung ----------
   var S = $('set-s');
   if (S) {
     var c = el('div', null, 'card gh-setx');
-    c.append(el('h3', 'Bedienung'));
-    var lab = el('label', null, 'gh-sw'), k = el('input'), tx = el('span');
-    k.type = 'checkbox'; k.checked = isPro();
-    tx.append(el('b', 'Profi-Funktionen'), el('small', 'Zeigt Priorität, Aufwand, Sortieren, freie Tage und das Zeichnen von Wänden.'));
-    k.onchange = function () { try { localStorage.setItem('gpro', k.checked ? '1' : '0'); } catch (e) {} apply(); if (window.render) window.render(); if (window.toast) window.toast(k.checked ? 'Profi-Funktionen sind an' : 'Einfache Bedienung ist an'); };
-    lab.append(tx, k);
+    c.append(el('h3', 'Bedienung'), el('p', 'Wie möchten Sie die App nutzen? Sie können jederzeit wechseln.', 'note'));
+    c.append(modePicker());
     var tb = el('button', 'Einführung noch einmal ansehen', 'alt'); tb.type = 'button'; tb.onclick = function () { window.show('home'); tutorial(); };
-    c.append(lab, tb);
+    c.append(tb);
     var h2 = S.querySelector('h2'), back = S.querySelector('.back'), ref = h2 || back; if (ref) ref.after(c); else S.prepend(c);
   }
 
@@ -53,7 +72,8 @@
     { t: 'Ihr Garten', d: 'Unter „Garten“ finden Sie alle Pflanzen. Wer mag, legt Garten und Wohnung als Plan an und stellt die Pflanzen hinein.', nav: 'garten-s',
       art: function () { return '<div class="tu-scene"><div class="tu-bed">' + plant('Tomate') + plant('Basilikum') + plant('Salat') + '</div></div>'; } },
     { t: 'Fragen Sie einfach', d: 'Im Chat beantworte ich jede Gartenfrage. Sagen Sie mir zum Beispiel „Ich habe eine Monstera im Wohnzimmer“, dann trage ich sie ein.', nav: 'ask-s',
-      art: function () { return '<div class="tu-chat"><p class="me">Warum hat meine Monstera gelbe Blätter?</p><p>Meist ist sie zu nass. Lassen Sie die Erde oben antrocknen, bevor Sie gießen.</p></div>'; } }
+      art: function () { return '<div class="tu-chat"><p class="me">Warum hat meine Monstera gelbe Blätter?</p><p>Meist ist sie zu nass. Lassen Sie die Erde oben antrocknen, bevor Sie gießen.</p></div>'; } },
+    { t: 'Einfach oder Profi?', d: 'Wählen Sie, wie viel die App zeigen soll. Sie können das jederzeit in den Einstellungen ändern.', pick: true }
   ];
   var open = false;
   function tutorial() {
@@ -69,7 +89,7 @@
     function mark(s) { Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('tu-hl', !!s && b.dataset.s === s); }); }
     function paint() {
       var st = STEPS[i], last = i === STEPS.length - 1; card.textContent = '';
-      var art = el('div', null, 'tu-art'); art.innerHTML = st.art();
+      var art = el('div', null, 'tu-art'); if (st.pick) { art.className = 'tu-pick'; art.append(modePicker(function () {})); } else art.innerHTML = st.art();
       var dots = el('div', null, 'tu-dots'); STEPS.forEach(function (_, j) { dots.append(el('i', null, j === i ? 'on' : '')); });
       var h = el('h2', st.t), p = el('p', st.d), row = el('div', null, 'tu-row');
       var skip = el('button', last ? 'Später' : 'Überspringen', 'alt'), next = el('button', last ? 'Erste Pflanze hinzufügen' : 'Weiter');
@@ -88,6 +108,6 @@
   var tries = 0, iv = setInterval(function () {
     if (localStorage.getItem('gh_tut') || ++tries > 600) { clearInterval(iv); return; }
     var h = $('home'), ob = $('ghAuth');
-    if (localStorage.getItem('gh_onb') && h && !h.classList.contains('hide') && h.offsetParent !== null && !document.querySelector('.gpl-ov') && !ob) { clearInterval(iv); tutorial(); }
+    if (!ob && h && !h.classList.contains('hide') && h.offsetParent !== null && !document.querySelector('.gpl-ov') && !ob) { clearInterval(iv); tutorial(); }
   }, 700);
 })();
