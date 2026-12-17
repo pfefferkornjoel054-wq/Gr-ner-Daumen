@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Gartenhelfer",
+  "short_name": "Gartenhelfer",
+  "description": "Garten und Zimmerpflanzen planen, per Foto prüfen und mit einem Pflegeplan betreuen.",
+  "lang": "de",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ea",
+  "theme_color": "#1f4d3a",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

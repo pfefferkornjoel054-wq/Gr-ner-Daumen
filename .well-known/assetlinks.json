@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "HIER.PAKETNAME.EINTRAGEN",
+      "sha256_cert_fingerprints": ["HIER:SHA-256-FINGERABDRUCK:AUS:DER:PLAY-CONSOLE"]
+    }
+  }
+]
