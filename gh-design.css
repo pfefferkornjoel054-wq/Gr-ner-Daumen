@@ -110,7 +110,7 @@ select{width:100%;margin-bottom:10px}
 #garten-s h2:first-of-type{margin-top:8px}
 
 /* Foto-Check: Bild im Bogen, wie die Startseite */
-img.prev{border-radius:50% 50% 20px 20px / 140px 140px 20px 20px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 50%,transparent),0 0 0 6px var(--card),var(--sh2);margin:8px 0 22px}
+img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 50%,transparent),0 0 0 6px var(--card),var(--sh2);margin:8px 0 22px}
 #dName{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15;margin-bottom:6px}
 #foto-s .bar{height:10px}#foto-s .bar i{background:linear-gradient(90deg,var(--gr),var(--brass))}
 
@@ -215,7 +215,7 @@ body.tu-on #nav{z-index:81;pointer-events:none}
 .tu-card h2{margin:10px 0 8px;font-size:29px}.tu-card p{margin:0 auto 18px;max-width:34ch;font-size:18px;line-height:1.5;color:var(--tx)}
 .tu-back{position:absolute;left:12px;top:12px;width:auto;min-height:40px;padding:6px 12px;margin:0;background:none;box-shadow:none;color:var(--gr);font-size:16px;z-index:2}
 .tu-art{height:200px;display:grid;place-items:center;overflow:hidden;color:#f4f1e8;
-  border-radius:50% 50% 22px 22px / 110px 110px 22px 22px;background:linear-gradient(180deg,color-mix(in srgb,var(--h1,#1f4d3a) 80%,#000),var(--h1,#1f4d3a));
+  border-radius:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--h1,#1f4d3a) 80%,#000),var(--h1,#1f4d3a));
   box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 55%,transparent),0 0 0 6px var(--bg),0 0 0 7px color-mix(in srgb,var(--brass) 40%,transparent)}
 .tu-trio{display:flex;align-items:flex-end;justify-content:center;gap:0;height:100%;padding-bottom:6px}.tu-trio svg{width:110px;height:150px}
 .tu-ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#f2dfb6}.tu-ic svg{width:52px;height:52px}
@@ -229,3 +229,30 @@ body.tu-on #nav{z-index:81;pointer-events:none}
 .tu-dots{display:flex;justify-content:center;gap:7px;margin:16px 0 2px}.tu-dots i{width:8px;height:8px;border-radius:8px;background:var(--bd);transition:width .25s}.tu-dots i.on{width:24px;background:var(--brass)}
 .tu-row{display:flex;flex-direction:column;gap:0}.tu-row button{margin:0 0 8px}
 @media (prefers-reduced-motion:reduce){.tu-ov,.tu-card{animation:none}}
+
+/* ---------- Startseite: typografische Begrüßung mit Zweig ---------- */
+.hero.gh-hero2{background:none;box-shadow:none;border-radius:0;text-align:left;color:var(--tx);padding:30px 2px 4px;margin:0 0 16px;overflow:visible;min-height:0}
+.hero.gh-hero2::before,.hero.gh-hero2::after{display:none}
+.hero.gh-hero2 h1,.hero.gh-hero2 h1#hgreet{position:relative;z-index:1;color:var(--tx);font-size:44px;line-height:1.02;letter-spacing:-.02em;max-width:62%;text-wrap:balance}
+.hero.gh-hero2 p{position:relative;z-index:1;color:var(--mut);font-size:17px;letter-spacing:0;margin:12px 0 26px}
+.hero.gh-hero2 .tip{position:relative;z-index:1;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:var(--tx);font-family:var(--serif);font-size:20px;line-height:1.35;padding:16px 18px;border-radius:18px}
+.gh-art{position:absolute;right:-6px;top:-4px;width:172px;height:182px;z-index:0;pointer-events:none}
+.gh-branch{width:100%;height:100%;overflow:visible}
+.gh-branch .sw{transform-box:fill-box;transform-origin:100% 0;animation:ghBranch 8s 2.2s ease-in-out infinite alternate}
+@keyframes ghBranch{from{transform:rotate(0)}to{transform:rotate(-2deg)}}
+.gh-branch .ln{fill:none;stroke:var(--gr);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ghDraw 1.3s .1s cubic-bezier(.4,0,.2,1) forwards}
+.gh-branch .lf{fill:color-mix(in srgb,var(--gr) 10%,transparent);fill-opacity:0;stroke:var(--gr);stroke-width:1.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
+  animation:ghDraw .9s var(--d) cubic-bezier(.4,0,.2,1) forwards,ghFill .8s calc(var(--d) + .5s) forwards}
+.gh-branch .dot{fill:var(--brass);transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);animation:ghPop .5s var(--d) cubic-bezier(.2,1.6,.4,1) forwards}
+.gh-branch .fl ellipse{fill:var(--card);stroke:var(--brass);stroke-width:.9}.gh-branch .fl circle{fill:var(--brass)}
+.gh-branch .fl{opacity:0;animation:ghFade2 .6s var(--d) forwards}
+.s-summer .gh-branch .lf{fill:color-mix(in srgb,var(--gr) 22%,transparent)}
+.s-autumn .gh-branch .lf{stroke:var(--brass);fill:color-mix(in srgb,var(--brass) 16%,transparent)}
+@keyframes ghDraw{to{stroke-dashoffset:0}}@keyframes ghFill{to{fill-opacity:1}}@keyframes ghPop{to{transform:scale(1)}}@keyframes ghFade2{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gh-branch .ln,.gh-branch .lf{animation:none;stroke-dashoffset:0;fill-opacity:1}.gh-branch .dot{animation:none;transform:none}.gh-branch .fl{animation:none;opacity:1}.gh-branch .sw{animation:none}}
+@media (max-width:360px){.hero.gh-hero2 h1,.hero.gh-hero2 h1#hgreet{font-size:38px}.gh-art{width:140px;height:150px}}
+.sunm .hero.gh-hero2{background:#fff!important}
+.sunm .hero.gh-hero2 h1,.sunm .hero.gh-hero2 p{color:#000}
+.sunm .hero.gh-hero2 .tip{background:#fff!important;color:#000!important;border:3px solid #000;box-shadow:none}
+.sunm .gh-branch .ln,.sunm .gh-branch .lf{stroke:#000}
