@@ -37,9 +37,36 @@
     if (d && d.set) Object.defineProperty(K.prototype, 'lang', { get: d.get, configurable: true, set: function (v) { d.set.call(this, v === 'de-DE' ? loc : v); } });
   });
 
+  // Datum oben in der gewählten Sprache (wurde vor diesem Skript auf Deutsch gesetzt)
+  ['datum', 'hdate'].forEach(function (id) { var e = document.getElementById(id); if (e) { e.textContent = new Date().toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }); e.setAttribute('translate', 'no'); } });
   // Übersetzung der Oberfläche
   var CK = 'gtr_' + lang, cache = {}, pend = {}, fail = {}, busy = false, tm = 0, t2 = 0, seen = new WeakMap(), seenP = new WeakMap();
   try { cache = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (e) {}
+  // Fertige Übersetzungen der festen Texte: sofort da, ohne Server
+  var DICT = {};
+  try { var x = new XMLHttpRequest(); x.open('GET', '/i18n/' + lang + '.json', false); x.send(); if (x.status === 200) DICT = JSON.parse(x.responseText) || {}; } catch (e) {}
+  Object.keys(DICT).forEach(function (k) { cache[k] = DICT[k]; });
+  // Sätze mit Namen darin
+  var W = {
+    gm: { en: 'Good morning', fr: 'Bonjour', it: 'Buongiorno', tr: 'Günaydın' }, gt: { en: 'Good afternoon', fr: 'Bonjour', it: 'Buongiorno', tr: 'İyi günler' }, ga: { en: 'Good evening', fr: 'Bonsoir', it: 'Buonasera', tr: 'İyi akşamlar' },
+    add: { en: '$ has been added. Its care plan will appear in the plan shortly.', fr: '$ est ajoutée. Le plan d\'entretien apparaîtra bientôt.', it: '$ è stata aggiunta. Il piano di cura comparirà a breve.', tr: '$ eklendi. Bakım planı birazdan planda görünecek.' },
+    where: { en: 'Where is $?', fr: 'Où se trouve $ ?', it: 'Dove si trova $?', tr: '$ nerede duruyor?' },
+    photo: { en: '📷 New photo of $', fr: '📷 Nouvelle photo de $', it: '📷 Nuova foto di $', tr: '📷 $ için yeni fotoğraf' },
+    pl1: { en: 'plant', fr: 'plante', it: 'pianta', tr: 'bitki' }, pl2: { en: 'plants', fr: 'plantes', it: 'piante', tr: 'bitki' }
+  };
+  function nm(n) { var r = /^(🏠 )(.+)$/.exec(n); if (r) return r[1] + (DICT[r[2]] || r[2]); return DICT[n] || n; }
+  function rule(c) {
+    var m;
+    if ((m = /^(Guten Morgen|Guten Tag|Guten Abend)(, (.+))?!$/.exec(c))) return W[m[1] === 'Guten Morgen' ? 'gm' : m[1] === 'Guten Tag' ? 'gt' : 'ga'][lang] + (m[3] ? ', ' + m[3] : '') + '!';
+    if ((m = /^(.+) ist angelegt\. Der Pflegeplan erscheint gleich im Plan\.$/.exec(c))) return W.add[lang].replace('$', nm(m[1]));
+    if ((m = /^Wo steht (.+)\?$/.exec(c))) return W.where[lang].replace('$', nm(m[1]));
+    if ((m = /^📷 Neues Foto von (.+)$/.exec(c))) return W.photo[lang].replace('$', nm(m[1]));
+    if ((m = /^(🟫 )?(.+) · \{#\} (Pflanze|Pflanzen)(\s+[▴▾])?$/.exec(c))) return (m[1] || '') + nm(m[2]) + ' · {#} ' + W[m[3] === 'Pflanze' ? 'pl1' : 'pl2'][lang] + (m[4] || '');
+    if ((m = /^Woche ab (.+)$/.exec(c))) return lang === 'tr' ? m[1] + ' haftası' : { en: 'Week from ', fr: 'Semaine du ', it: 'Settimana dal ' }[lang] + m[1];
+    if ((m = /^(🌱|🟫) (.+)$/.exec(c)) && c.indexOf(' · ') < 0) return m[1] + ' ' + nm(m[2]);
+    if (c.indexOf(' · ') > 0) { var ps = c.split(' · '), ch = false; ps = ps.map(function (x) { var y = DICT[x] || rule(x); if (y && y !== x) { ch = true; return y; } return x; }); if (ch) return ps.join(' · '); }
+    return '';
+  }
   function save() { try { localStorage.setItem(CK, JSON.stringify(cache)); } catch (e) { cache = {}; } }
   function norm(s) { var nums = []; return [s.replace(/\d+(?:[.,]\d+)?/g, function (m) { nums.push(m); return '{#}'; }), nums]; }
   function back(t, nums) { var i = 0; return t.replace(/\{#\}/g, function () { return i < nums.length ? nums[i++] : ''; }); }
@@ -48,6 +75,7 @@
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(val), core = m[2];
     if (core.length < 2 || !/[A-Za-zÄÖÜäöüß]{2}/.test(core) || NOTR[core]) return;
     var q = norm(core), hit = cache[q[0]];
+    if (!hit) { var rr = rule(q[0]); if (rr) { hit = cache[q[0]] = rr; } }
     if (hit) { var out = m[1] + back(hit, q[1]) + m[3]; set(out); map.set(key, { o: out }); }
     else { pend[q[0]] = 1; clearTimeout(tm); tm = setTimeout(flush, 400); }
   }

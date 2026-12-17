@@ -463,8 +463,8 @@
       return;
     }
     if (MODE !== 'sel') { bar.append(btn(MODE === 'wall' ? 'Fertig mit Wänden' : 'Abbrechen', function () { PEND = null; setMode('sel'); }, MODE === 'wall' ? 'pri' : '')); return; }
-    if (SC === 'out') { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Beet', function () { quickArea('bed'); }), btn('+ Objekt', function () { pick(OUT); })); if (isPro()) bar.append(btn('Beet ziehen', function () { setMode('bed'); })); }
-    else { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Raum', function () { quickArea('room'); }), btn('+ Möbel', function () { pick(IN); })); if (isPro()) bar.append(btn('Raum ziehen', function () { setMode('room'); }), btn('Wand ziehen', function () { setMode('wall'); })); }
+    if (SC === 'out') { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Beet', function () { quickArea('bed'); }), btn('+ Objekt', function () { pick(OUT); })); if (isPro()) bar.append(btn('Beet ziehen', function () { setMode('bed'); }), btn('Plangröße', resize)); }
+    else { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Raum', function () { quickArea('room'); }), btn('+ Möbel', function () { pick(IN); })); if (isPro()) bar.append(btn('Raum ziehen', function () { setMode('room'); }), btn('Wand ziehen', function () { setMode('wall'); }), btn('Plangröße', resize)); }
   }
   var RS = { kueche: [3.5, 3], bad: [2.5, 2.5], wohn: [4.5, 4], schlaf: [3.5, 3.5], buero: [3, 3], kinder: [3, 3.5], ess: [3.5, 3], flur: [1.6, 4], '': [3, 3] };
   // Raum oder Beet ohne Zeichnen: Namen wählen, Platz und Größe sucht die App
@@ -472,6 +472,22 @@
     askName(kind === 'room' ? 'Welcher Raum?' : 'Wie heißt das Beet?', kind === 'room' ? ['Küche', 'Wohnzimmer', 'Schlafzimmer', 'Bad', 'Büro', 'Kinderzimmer', 'Esszimmer', 'Flur'] : ['Gemüsebeet', 'Kräuterbeet', 'Blumenbeet', 'Hochbeet'], function (n) {
       var sz = kind === 'room' ? RS[roomKind(n)] : [2.4, 1.4], spot = freeSpot(SC, sz[0], sz[1], { bed: 1, room: 1, obj: 1 });
       addArea(kind, n, spot, /hochbeet/i.test(n));
+    });
+  }
+  function resize() {
+    var D = M[SC];
+    sheet('Plangröße in Metern', function (body, close) {
+      var row = el('div', null, 'gpl-size'), w = el('input'), h = el('input');
+      [[w, D.W, SC === 'out' ? 'Breite' : 'Breite'], [h, D.H, SC === 'out' ? 'Länge' : 'Länge']].forEach(function (a) { var l = el('label'); a[0].type = 'number'; a[0].min = 4; a[0].max = 60; a[0].step = 1; a[0].value = a[1]; a[0].inputMode = 'numeric'; l.append(el('span', a[2]), a[0]); row.append(l); });
+      var ok = el('button', 'Übernehmen');
+      ok.onclick = function () {
+        var nw = clamp(Math.round(+w.value || D.W), 4, 60), nh = clamp(Math.round(+h.value || D.H), 4, 60), ow = D.W, oh = D.H;
+        D.W = nw; D.H = nh;
+        D.items.forEach(function (i) { i.x = clamp(i.x, 0, Math.max(0, nw - i.w)); i.y = clamp(i.y, 0, Math.max(0, nh - i.h)); });
+        if (D.walls) D.walls = D.walls.map(function (q) { return q.map(function (v, k) { var full = k % 2 ? oh : ow, nv = k % 2 ? nh : nw; return v === full ? nv : Math.min(v, nv); }); });
+        save(); close(); draw();
+      };
+      body.append(el('p', SC === 'out' ? 'Wie groß ist Ihr Garten ungefähr?' : 'Wie groß ist Ihre Wohnung ungefähr?', 'note'), row, ok);
     });
   }
   function removeItem(it) {
@@ -670,13 +686,14 @@
     L.slice(0, 4).forEach(function (x) {
       var row = el('label', null, 'gpl-task'), k = el('input'); k.type = 'checkbox';
       k.onchange = function () { x.t.done = true; row.classList.add('done'); persistApp(); try { if (window.GH_TKSAVE) window.GH_TKSAVE(); } catch (e) {} setTimeout(function () { drawToday(); if (window.render) window.render(); }, 450); };
-      var tx = el('span'); tx.append(el('span', x.t.t)); if (x.p) tx.append(el('small', x.p.name));
-      row.append(k, tx); today.append(row);
+      var tx = el('span'); tx.append(el('span', x.t.t)); if (x.p) tx.append(el('small', x.p.name)); row.dataset.pri = x.pri; row.append(el('i', null, 'pd'));
+      row.prepend(k); row.append(tx); var pdot = row.querySelector('.pd'); row.append(pdot); today.append(row);
     });
     plants().forEach(function (p) { if (p.at && p.todos && p.todos.length && p.todos.every(function (t) { return t.done; }) && !p.check && Date.now() - p.at > 6048e5) today.append(el('div', 'Kontrollfoto fällig: ' + p.name, 'note')); });
     var more = el('button', L.length > 4 ? 'Alle ' + L.length + ' Aufgaben im Plan' : 'Zum Plan', 'alt small'); more.type = 'button';
     more.onclick = function () { var b = $('bWoche'); if (b) b.click(); }; today.append(more);
   }
+  window.addEventListener('gh-mode', function () { drawToday(); if (VIEW !== 'liste') draw(); });
   if (home) {
     today = el('div', null, 'card gpl-today');
     var rem = $('remind'); if (rem) { rem.classList.add('gpl-hide-rem'); rem.before(today); } else home.append(today);

@@ -58,6 +58,21 @@
   setInterval(push, 15000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) push(); });
 
+  // Ist die Anmeldung mit Google in Supabase eingeschaltet? (Sonst zeigt Google eine Fehlerseite.)
+  var gOn = null;
+  function googleOn() {
+    if (gOn) return gOn;
+    var C = window.GH_SB || {};
+    gOn = fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key } }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { return !!(j && j.external && j.external.google); }).catch(function () { return false; });
+    return gOn;
+  }
+  function authError() {
+    var q = new URLSearchParams((location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, ''));
+    var e = q.get('error_description'); if (!e) return '';
+    try { history.replaceState(null, '', location.pathname); } catch (x) {}
+    return 'Die Anmeldung hat nicht geklappt: ' + e.replace(/\+/g, ' ');
+  }
   // ---------- Anmelden / Registrieren ----------
   function showAuth(m) {
     var w = layer();
@@ -70,9 +85,12 @@
     if (m !== 'pw') {
       var g = el('button', 'Mit Google weitermachen', 'alt');
       g.onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
-      w.append(g, el('p', 'oder mit E-Mail', 'note'), em);
+      var orr = el('p', 'oder mit E-Mail', 'note'); g.style.display = orr.style.display = 'none';
+      googleOn().then(function (on) { if (on) g.style.display = orr.style.display = ''; });
+      w.append(g, orr, em);
     }
     w.append(pw, msg, go);
+    var ae = authError(); if (ae) msg.textContent = ae;
     go.onclick = async function () {
       msg.textContent = '';
       var e = em.value.trim(), p = pw.value, r;
