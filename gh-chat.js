@@ -67,7 +67,10 @@
       });
       box.append(ch);
     }
-    m.forEach(function (x) { box.append(x.r === 'n' ? note(x) : bub(x.r, x.t, x.ui)); });
+    m.forEach(function (x) {
+      box.append(x.r === 'n' ? note(x) : bub(x.r, x.t, x.ui));
+      if (x.r === 'a' && !x.ui && window.GH_REPORT) { var rp = el('button', 'Antwort melden', 'gh-report'); rp.type = 'button'; rp.onclick = function () { window.GH_REPORT(x.t); }; box.append(rp); }
+    });
     var last = null; m.forEach(function (x) { if (x.r !== 'n') last = x; });
     if (last && last.r === 'a') {
       var act = el('div', null, 'cact'), sp = el('button', '🔊 Vorlesen', 'alt'), mo = el('button', '➕ Mehr Details', 'alt');

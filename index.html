@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Gartenhelfer</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gartenhelfer">
 <meta name="claude:search" content="Deutschsprachige Garten-App mit großer Schrift und einfacher Sprache. Man legt Beete und Pflanzen an, lässt Pflanzen per Foto von der KI prüfen und bekommt einen Pflegeplan mit Aufgaben in einem Kalender. Mit Einstellungen, Belohnungen und Fotogalerie. Ähnlich einer Gartentagebuch- oder Pflanzenpflege-App.">
 <style>
 :root{--bg:#f6f3ea;--card:#fff;--tx:#1d2a1d;--mut:#5b665b;--gr:#2f6b3a;--grtx:#fff;--bd:#d9d4c3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -478,8 +484,10 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/gh-simple.js"></script>
 <script src="/gh-home.js"></script>
 <script src="/gh-i18n.js"></script>
+<script src="/gh-legal.js"></script>
 <script src="/gh-account.js"></script>
 <link rel="stylesheet" href="/gh-design.css">
 <script src="/gh-design.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}</script>
 </body>
 </html>

@@ -235,6 +235,24 @@
       b.onclick = function () { localStorage.removeItem('gh_guest'); showAuth('in'); };
     }
     card.append(b);
+    if (user) {
+      var dz = el('button', 'Konto löschen', 'alt warn'), msg = el('p', '', 'note');
+      function reset() { dz.dataset.s = ''; dz.textContent = 'Konto löschen'; }
+      dz.onclick = async function () {
+        if (dz.dataset.s !== '1') { dz.dataset.s = '1'; dz.textContent = 'Wirklich löschen? Das geht nicht rückgängig.'; msg.textContent = 'Ihre E-Mail-Adresse und alle gesicherten Daten werden gelöscht.'; setTimeout(function () { reset(); msg.textContent = ''; }, 6000); return; }
+        dz.disabled = true; dz.textContent = 'Wird gelöscht …'; msg.textContent = '';
+        try {
+          var ss = (await sb.auth.getSession()).data.session;
+          var r = await fetch('/api/delete-account', { method: 'POST', headers: { Authorization: 'Bearer ' + (ss ? ss.access_token : '') } });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+        } catch (e) { dz.disabled = false; reset(); msg.textContent = 'Das Löschen hat nicht geklappt. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns (siehe Datenschutz).'; return; }
+        try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+        Object.keys(localStorage).filter(function (k) { return /^sb-/.test(k); }).forEach(function (k) { localStorage.removeItem(k); });
+        wipe(); location.reload();
+      };
+      card.append(dz, msg);
+    }
+    if (window.GH_LEGAL_LINKS) card.append(window.GH_LEGAL_LINKS(el));
   }
   acct();
 

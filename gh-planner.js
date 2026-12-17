@@ -326,7 +326,7 @@
   }
   function draw(growId) {
     if (!svg) return;
-    var D = M[SC], s = defs(); FS = clamp(14 / ((box.clientWidth || 360) / D.W), .3, .9);
+    var D = M[SC], s = defs(); FS = clamp(14 / ((box.clientWidth || 360) / (D.W / zk())), .3 / zk(), .9);
     s += SC === 'out' ? '<rect x="0" y="0" width="' + D.W + '" height="' + D.H + '" fill="url(#ghGrass)"/>' + stripes(D) : '<rect x="0" y="0" width="' + D.W + '" height="' + D.H + '" fill="#f1efe9"/>' + grid(D);
     var L = D.items.slice(), order = function (i) { return i.t === 'room' ? 0 : i.t === 'bed' || (i.t === 'obj' && FLAT[i.k]) || (i.t === 'furn' && i.k === 'teppich') ? 1 : i.t === 'furn' ? 2 : 3; };
     L.sort(function (a, b) { return order(a) - order(b) || (order(a) === 3 ? (a.y + a.h) - (b.y + b.h) : 0); });
@@ -334,12 +334,96 @@
     L.forEach(function (it) { if (order(it) === 3 && walls) { s += walls; walls = ''; } s += itemSVG(it, SC, it.id === growId); });
     s += walls + '<g id="gplDraft"></g>';
     if (SC === 'out') s += '<g class="gpl-fly" pointer-events="none"><path d="M0 0c-.12-.16-.3-.1-.24.06.05.1.2.06.24-.06zM0 0c.12-.16.3-.1.24.06-.05.1-.2.06-.24-.06z" fill="#f2c94c"/></g>';
-    svg.setAttribute('viewBox', '0 0 ' + D.W + ' ' + D.H);
+    setVB();
     svg.innerHTML = s;
     drawTray(); drawBar();
   }
   function stripes(D) { var s = ''; for (var i = 0; i < D.W; i += 2) s += '<rect x="' + i + '" y="0" width="1" height="' + D.H + '" fill="rgba(255,255,255,.07)"/>'; return s; }
   function grid(D) { var s = ''; for (var x = 1; x < D.W; x++) s += '<path d="M' + x + ' 0V' + D.H + '" stroke="rgba(0,0,0,.05)" stroke-width=".02"/>'; for (var y = 1; y < D.H; y++) s += '<path d="M0 ' + y + 'H' + D.W + '" stroke="rgba(0,0,0,.05)" stroke-width=".02"/>'; return s; }
+
+
+  // ---------- Zoomen und Verschieben ----------
+  var Z = { out: { k: 1, cx: 0, cy: 0 }, in: { k: 1, cx: 0, cy: 0 } }, PTR = {}, PINCH = null, PAN = null, LOCK = false, zoomUI = null, zT = 0;
+  function zk() { return Z[SC].k; }
+  function vbOf() {
+    var D = M[SC], z = Z[SC], w = D.W / z.k, h = D.H / z.k;
+    var x = clamp(z.cx - w / 2, 0, D.W - w), y = clamp(z.cy - h / 2, 0, D.H - h);
+    z.cx = x + w / 2; z.cy = y + h / 2; return { x: x, y: y, w: w, h: h };
+  }
+  function setVB() {
+    var v = vbOf(); svg.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
+    if (zoomUI) { var zz = zk() > 1.001; zoomUI.mi.classList.toggle('hide', !zz); zoomUI.re.classList.toggle('hide', !zz); zoomUI.pl.disabled = zk() >= 4.99; }
+  }
+  function redrawSoon() { clearTimeout(zT); zT = setTimeout(function () { if (!drag && !PINCH) draw(); }, 140); }
+  // Punkt unter dem Finger bleibt beim Zoomen an Ort und Stelle
+  function zoomTo(k, clientX, clientY, wx, wy) {
+    var z = Z[SC], D = M[SC], r = svg.getBoundingClientRect(); k = clamp(k, 1, 5);
+    var w = D.W / k, h = D.H / k, fx = (clientX - r.left) / (r.width || 1), fy = (clientY - r.top) / (r.height || 1);
+    z.k = k; z.cx = wx - fx * w + w / 2; z.cy = wy - fy * h + h / 2; setVB();
+  }
+  function worldAt(clientX, clientY) { var v = vbOf(), r = svg.getBoundingClientRect(); return { x: v.x + (clientX - r.left) / (r.width || 1) * v.w, y: v.y + (clientY - r.top) / (r.height || 1) * v.h }; }
+  function zoomStep(f) {
+    var r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, c = worldAt(cx, cy);
+    zoomTo(zk() * f, cx, cy, c.x, c.y); draw();
+  }
+  function zoomReset() { var z = Z[SC]; z.k = 1; z.cx = M[SC].W / 2; z.cy = M[SC].H / 2; draw(); }
+  function touchPair() { var k = Object.keys(PTR); return k.length >= 2 ? [PTR[k[0]], PTR[k[1]]] : null; }
+  function startPinch() {
+    var a = touchPair(); if (!a) return;
+    if (drag) {
+      if (drag.mv && drag.moved) { drag.mv.x = drag.ox; drag.mv.y = drag.oy; drag.kids.forEach(function (k) { k[0].x = drag.ox + k[1]; k[0].y = drag.oy + k[2]; }); }
+      var G = $('gplDraft'); if (G) G.innerHTML = ''; drag = null; draw();
+    }
+    PAN = null; LOCK = true;
+    var mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2, w = worldAt(mx, my);
+    PINCH = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, k0: zk(), wx: w.x, wy: w.y };
+  }
+  function movePinch() {
+    var a = touchPair(); if (!a || !PINCH) return;
+    var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+    zoomTo(PINCH.k0 * d / PINCH.d0, mx, my, PINCH.wx, PINCH.wy);
+  }
+  function movePan(e) {
+    var z = Z[SC], D = M[SC], w = D.W / z.k, h = D.H / z.k;
+    z.cx = PAN.cx - (e.clientX - PAN.sx) / PAN.rw * w; z.cy = PAN.cy - (e.clientY - PAN.sy) / PAN.rh * h; setVB();
+  }
+  function pDown(e) {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (e.pointerType === 'mouse') PTR = {};
+    PTR[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var cnt = Object.keys(PTR).length;
+    if (cnt >= 2) { startPinch(); return; }
+    LOCK = false; PINCH = null; PAN = null; onDown(e);
+  }
+  function pMove(e) {
+    if (PTR[e.pointerId]) { PTR[e.pointerId].x = e.clientX; PTR[e.pointerId].y = e.clientY; }
+    if (PINCH) { movePinch(); return; }
+    if (LOCK) return;
+    if (PAN) { movePan(e); return; }
+    onMove(e);
+  }
+  function pUp(e) {
+    delete PTR[e.pointerId];
+    var n = Object.keys(PTR).length;
+    if (PINCH) { if (n < 2) { PINCH = null; draw(); } }
+    else if (PAN) { PAN = null; draw(); }
+    else if (!LOCK) onUp(e);
+    if (!n) LOCK = false;
+  }
+  function onWheel(e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    var w = worldAt(e.clientX, e.clientY); zoomTo(zk() * Math.exp(-e.deltaY * .01), e.clientX, e.clientY, w.x, w.y); redrawSoon();
+  }
+  function zoomButtons() {
+    var all = el('div', null, 'gpl-zoom'), pl = el('button', null, 'gpl-zb'), mi = el('button', null, 'gpl-zb'), re = el('button', 'Alles zeigen', 'gpl-zall');
+    pl.type = mi.type = re.type = 'button';
+    pl.setAttribute('aria-label', 'Vergrößern'); mi.setAttribute('aria-label', 'Verkleinern');
+    pl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; mi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+    pl.onclick = function () { zoomStep(1.6); }; mi.onclick = function () { zoomStep(1 / 1.6); }; re.onclick = zoomReset;
+    all.append(re, mi, pl); zoomUI = { all: all, pl: pl, mi: mi, re: re };
+    return [all];
+  }
 
   // ---------- Bedienung ----------
   function pt(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; var q = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: q.x, y: q.y }; }
@@ -357,10 +441,11 @@
       var it = byId(g.getAttribute('data-id')); if (!it) return; e.preventDefault();
       if (SEL !== it.id) { SEL = it.id; draw(); g = svg.querySelector('[data-id="' + it.id + '"]'); }
       var kids = (it.t === 'bed' || it.t === 'room') ? D.items.filter(function (o) { return o !== it && (o.t === 'pl' || o.t === 'furn') && inside(it, o.x + o.w / 2, o.y + o.h * (o.t === 'pl' ? 1 : .5)); }) : [];
-      drag = { mv: it, el: g, dx: p.x - it.x, dy: p.y - it.y, kids: kids.map(function (k) { return [k, k.x - it.x, k.y - it.y]; }), moved: false };
+      drag = { mv: it, el: g, ox: it.x, oy: it.y, dx: p.x - it.x, dy: p.y - it.y, kids: kids.map(function (k) { return [k, k.x - it.x, k.y - it.y]; }), moved: false };
       svg.setPointerCapture(e.pointerId); return;
     }
     if (SC === 'in') { for (var i = 0; i < D.walls.length; i++) if (distSeg(p, D.walls[i]) < .3) { SEL = 'w' + i; draw(); return; } }
+    if (MODE === 'sel' && zk() > 1) { var r0 = svg.getBoundingClientRect(), z0 = Z[SC]; PAN = { sx: e.clientX, sy: e.clientY, cx: z0.cx, cy: z0.cy, rw: r0.width || 1, rh: r0.height || 1 }; svg.setPointerCapture(e.pointerId); }
     if (SEL) { SEL = null; draw(); }
   }
   function onMove(e) {
@@ -652,7 +737,9 @@
     bar = el('div', null, 'gpl-bar'); tray = el('div', null, 'gpl-tray');
     wrapOut.append(box, bar, tray);
     G.insertBefore(wrapOut, segB.nextSibling);
-    svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', onUp);
+    svg.addEventListener('pointerdown', pDown); svg.addEventListener('pointermove', pMove); svg.addEventListener('pointerup', pUp); svg.addEventListener('pointercancel', pUp);
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    zoomButtons().forEach(function (b) { box.append(b); });
     // Wenn die Liste neu gezeichnet wird, auch den Plan auffrischen
     var r0 = window.render;
     if (typeof r0 === 'function') window.render = function () { var x = r0.apply(this, arguments); if (VIEW !== 'liste' && !drag) { syncAreas(); draw(); } return x; };
