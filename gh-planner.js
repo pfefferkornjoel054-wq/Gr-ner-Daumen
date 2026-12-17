@@ -14,6 +14,7 @@
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function uid() { return 'i' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function isPro() { return localStorage.getItem('gpro') === '1'; }
   function toast(t) { if (window.toast) window.toast(t); }
   function persistApp() { try { if (window.save2) window.save2(); if (window.saveX) window.saveX(); } catch (e) {} }
 
@@ -30,6 +31,7 @@
   function save() { try { localStorage.setItem('gmap', JSON.stringify(M)); } catch (e) {} }
   load();
   window.GH_MAP = function () { return M; };
+  window.GH_PLANT_SVG = function (name, pot) { return '<svg viewBox="0 0 100 100" aria-hidden="true">' + plantSprite(name, hash(name), pot, true) + '</svg>'; };
 
   // ---------- Pflanzen-Aussehen ----------
   var FORMS = ['aufrecht', 'busch', 'rosette', 'monstera', 'halme', 'kaktus', 'baum', 'blume', 'ranke'];
@@ -461,8 +463,16 @@
       return;
     }
     if (MODE !== 'sel') { bar.append(btn(MODE === 'wall' ? 'Fertig mit Wänden' : 'Abbrechen', function () { PEND = null; setMode('sel'); }, MODE === 'wall' ? 'pri' : '')); return; }
-    if (SC === 'out') bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Objekt', function () { pick(OUT); }), btn('Beet ziehen', function () { setMode('bed'); }));
-    else bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('Raum ziehen', function () { setMode('room'); }), btn('Wand ziehen', function () { setMode('wall'); }), btn('+ Möbel', function () { pick(IN); }));
+    if (SC === 'out') { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Beet', function () { quickArea('bed'); }), btn('+ Objekt', function () { pick(OUT); })); if (isPro()) bar.append(btn('Beet ziehen', function () { setMode('bed'); })); }
+    else { bar.append(btn('+ Pflanze', addPlant, 'pri'), btn('+ Raum', function () { quickArea('room'); }), btn('+ Möbel', function () { pick(IN); })); if (isPro()) bar.append(btn('Raum ziehen', function () { setMode('room'); }), btn('Wand ziehen', function () { setMode('wall'); })); }
+  }
+  var RS = { kueche: [3.5, 3], bad: [2.5, 2.5], wohn: [4.5, 4], schlaf: [3.5, 3.5], buero: [3, 3], kinder: [3, 3.5], ess: [3.5, 3], flur: [1.6, 4], '': [3, 3] };
+  // Raum oder Beet ohne Zeichnen: Namen wählen, Platz und Größe sucht die App
+  function quickArea(kind) {
+    askName(kind === 'room' ? 'Welcher Raum?' : 'Wie heißt das Beet?', kind === 'room' ? ['Küche', 'Wohnzimmer', 'Schlafzimmer', 'Bad', 'Büro', 'Kinderzimmer', 'Esszimmer', 'Flur'] : ['Gemüsebeet', 'Kräuterbeet', 'Blumenbeet', 'Hochbeet'], function (n) {
+      var sz = kind === 'room' ? RS[roomKind(n)] : [2.4, 1.4], spot = freeSpot(SC, sz[0], sz[1], { bed: 1, room: 1, obj: 1 });
+      addArea(kind, n, spot, /hochbeet/i.test(n));
+    });
   }
   function removeItem(it) {
     var D = M[SC];
@@ -540,6 +550,55 @@
     build(sh, close); ov.append(sh); document.body.append(ov);
   }
 
+  // ---------- Pflanze hinzufügen (der eine Weg) ----------
+  function addFlow() {
+    sheet('Pflanze hinzufügen', function (sh, close) {
+      var body = el('div'); sh.append(body);
+      function step1(val) {
+        body.textContent = '';
+        var stage = el('div', null, 'gpl-stage'), inp = el('input'), go = el('button', 'Weiter'), foto = el('button', 'Lieber per Foto erkennen', 'alt'), sugg = el('div', null, 'gpl-chips');
+        inp.type = 'text'; inp.placeholder = 'Name, z. B. Tomate oder Monstera'; inp.value = val || ''; go.disabled = !inp.value.trim();
+        ['Tomate', 'Rose', 'Basilikum', 'Lavendel', 'Monstera', 'Orchidee'].forEach(function (n) { var c = el('button', n, 'gpl-chip txt'); c.type = 'button'; c.onclick = function () { inp.value = n; prev(); }; sugg.append(c); });
+        function prev() { var n = inp.value.trim(); go.disabled = !n; stage.innerHTML = n ? window.GH_PLANT_SVG(n, false) : '<p class="note">Hier erscheint Ihre Pflanze.</p>'; if (n) refineLook(n, function () { if (inp.value.trim() === n) stage.innerHTML = window.GH_PLANT_SVG(n, false); }); }
+        inp.oninput = prev; inp.onkeydown = function (e) { if (e.key === 'Enter' && !go.disabled) go.click(); };
+        go.onclick = function () { var n = inp.value.trim(); if (n) step2(n.charAt(0).toUpperCase() + n.slice(1)); };
+        foto.onclick = function () { close(); var f = $('foto'); if (f) f.click(); };
+        body.append(stage, inp, sugg, go, foto); prev(); setTimeout(function () { inp.focus(); }, 60);
+      }
+      function step2(name) {
+        body.textContent = '';
+        body.append(el('p', 'Wo steht ' + name + '?', 'gpl-q'));
+        var row = el('div', null, 'gpl-chips');
+        bedsList().forEach(function (b) { var c = el('button', (isRoom(b) ? '' : '🟫 ') + b, 'gpl-chip txt'); c.type = 'button'; c.onclick = function () { done(name, b); }; row.append(c); });
+        var nb = el('button', '+ Neues Beet', 'gpl-chip txt'), nr = el('button', '+ Neuer Raum', 'gpl-chip txt'), no = el('button', 'Weiß ich noch nicht', 'gpl-chip txt');
+        nb.type = nr.type = no.type = 'button';
+        nb.onclick = function () { newPlace(name, false); }; nr.onclick = function () { newPlace(name, true); }; no.onclick = function () { done(name, ''); };
+        row.append(nb, nr, no); body.append(row);
+        var back = el('button', 'Zurück', 'alt small'); back.onclick = function () { step1(name); }; body.append(back);
+      }
+      function newPlace(name, room) {
+        body.textContent = ''; body.append(el('p', room ? 'Welcher Raum?' : 'Wie heißt das neue Beet?', 'gpl-q'));
+        var inp = el('input'); inp.type = 'text'; inp.placeholder = room ? 'z. B. Wohnzimmer' : 'z. B. Gemüsebeet';
+        var row = el('div', null, 'gpl-chips');
+        (room ? ['Wohnzimmer', 'Küche', 'Schlafzimmer', 'Bad', 'Büro'] : ['Gemüsebeet', 'Kräuterbeet', 'Blumenbeet', 'Hochbeet']).forEach(function (n) { var c = el('button', n, 'gpl-chip txt'); c.type = 'button'; c.onclick = function () { inp.value = n; ok.click(); }; row.append(c); });
+        var ok = el('button', 'Übernehmen');
+        ok.onclick = function () { var v = inp.value.trim().replace(RM, ''); if (!v) return; v = v.charAt(0).toUpperCase() + v.slice(1); var b = room ? '🏠 ' + v : v; if (bedsList().indexOf(b) < 0) bedsList().push(b); done(name, b); };
+        inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
+        body.append(row, inp, ok); setTimeout(function () { inp.focus(); }, 60);
+      }
+      function done(name, bed) {
+        close();
+        var np = { name: name, diag: '', todos: [], bed: bed, at: Date.now() };
+        plants().push(np); window.OPEN = window.OPEN || {}; window.OPEN['b:' + bed] = true;
+        persistApp(); if (window.mk) window.mk(np, 1); if (window.render) window.render();
+        toast(name + ' ist angelegt. Der Pflegeplan erscheint gleich im Plan.');
+        if (typeof drawToday === 'function') setTimeout(drawToday, 400);
+      }
+      step1('');
+    });
+  }
+  window.GH_ADD_PLANT = addFlow;
+
   // ---------- Garten-Seite neu ordnen ----------
   var G = $('garten-s');
   function setView(v) {
@@ -556,8 +615,8 @@
     var first = G.querySelector('h2'); if (first) first.classList.add('gpl-hide-h');
     G.insertBefore(segB, G.children[1] || null);
     // Formulare hinter "+ Neu anlegen"
-    var form = el('div', null, 'card gpl-new hide'), tog = el('button', '+ Neu anlegen', 'gpl-newbtn'); tog.type = 'button';
-    tog.onclick = function () { form.classList.toggle('hide'); tog.textContent = form.classList.contains('hide') ? '+ Neu anlegen' : 'Schließen'; };
+    var form = el('div', null, 'card gpl-new hide'), tog = el('button', '+ Pflanze hinzufügen', 'gpl-newbtn'); tog.type = 'button';
+    tog.onclick = addFlow;
     var H = Array.prototype.filter.call(G.querySelectorAll('h2'), function (h) { return /Neu anlegen|Innen/.test(h.textContent); });
     ['bedname', 'bBed', 'pname', 'pbed', 'bAdd', 'roomname', 'roomlage', 'bRoom'].forEach(function (id, n) {
       var e = $(id); if (!e) return;
@@ -607,7 +666,7 @@
     var L = weekTasks(), hd = el('div', null, 'gpl-thd');
     hd.append(el('h3', 'Diese Woche'), el('span', L.length ? (L.length === 1 ? '1 Aufgabe offen' : L.length + ' Aufgaben offen') : 'Alles erledigt', 'note'));
     today.append(hd);
-    if (!L.length) { today.append(el('p', plants().length ? 'Gut gemacht. Neue Aufgaben erscheinen hier von selbst.' : 'Legen Sie Ihre erste Pflanze an, dann erscheinen hier die Aufgaben.', 'note')); }
+    if (!L.length) { today.append(el('p', plants().length ? 'Gut gemacht. Neue Aufgaben erscheinen hier von selbst.' : 'Legen Sie Ihre erste Pflanze an, dann erscheinen hier die Aufgaben.', 'note')); if (!plants().length) { var fp = el('button', '+ Erste Pflanze hinzufügen'); fp.type = 'button'; fp.onclick = addFlow; today.append(fp); return; } }
     L.slice(0, 4).forEach(function (x) {
       var row = el('label', null, 'gpl-task'), k = el('input'); k.type = 'checkbox';
       k.onchange = function () { x.t.done = true; row.classList.add('done'); persistApp(); try { if (window.GH_TKSAVE) window.GH_TKSAVE(); } catch (e) {} setTimeout(function () { drawToday(); if (window.render) window.render(); }, 450); };
@@ -621,7 +680,7 @@
   if (home) {
     today = el('div', null, 'card gpl-today');
     var rem = $('remind'); if (rem) { rem.classList.add('gpl-hide-rem'); rem.before(today); } else home.append(today);
-    ['bAsk', 'bWoche', 'bGarten', 'bGarten2'].forEach(function (id) { var t = $(id); if (t) t.classList.add('gpl-dup'); });
+    ['bAsk', 'bWoche', 'bGarten'].forEach(function (id) { var t = $(id); if (t) t.classList.add('gpl-dup'); });
     var t3 = $('bGarten3');
     if (t3) {
       var em = t3.querySelector('.em'), keep = em ? em.outerHTML : '';

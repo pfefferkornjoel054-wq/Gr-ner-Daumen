@@ -50,14 +50,13 @@
       ['home', 'Start', 'home', function () { window.show('home'); }],
       ['leaf', 'Garten', 'garten-s', function () { var b = $('bGarten'); if (b) b.click(); else window.show('garten-s'); }],
       ['plan', 'Plan', 'woche-s', function () { var b = $('bWoche'); if (b) b.click(); else window.show('woche-s'); }],
-      ['list', 'Liste', 'shop-s', function () { if (window.GH_SHOP) window.GH_SHOP.open(); else window.show('shop-s'); }],
       ['chat', 'Chat', 'ask-s', function () { var b = $('bAsk'); if (b) b.click(); else window.show('ask-s'); }]
     ];
     TABS.forEach(function (t) {
       var b = el('button'); b.type = 'button'; var ic = el('i'); ic.innerHTML = svg(t[0]); b.append(ic, t[1]); b.onclick = t[3]; b.dataset.s = t[2]; nav.append(b);
     });
   }
-  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'garten-s', 'woche-s': 'woche-s', 'kal-s': 'woche-s', 'shop-s': 'shop-s', 'ask-s': 'ask-s' };
+  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'garten-s', 'woche-s': 'woche-s', 'kal-s': 'woche-s', 'shop-s': 'home', 'ask-s': 'ask-s' };
   function sync(id) {
     title(id);
     if (!nav) return;
