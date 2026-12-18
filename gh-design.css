@@ -271,3 +271,9 @@ body.gh-simple #plan2 .card{border-left:1px solid var(--bd)!important}
 body.gh-simple .gpl-task .pd{display:none}
 .gpl-size{display:flex;gap:10px}.gpl-size label{flex:1}.gpl-size span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}.gpl-size input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:12px}
 .tu-pick{margin-top:30px}
+
+/* Statusleiste und Ränder: Kopfleiste deckend in der Grundfarbe, damit sie nahtlos in die Statusleiste
+   des Handys übergeht (deren Farbe setzt gh-statusbar.js). Auch Ränder unten bekommen die Grundfarbe. */
+html{background:var(--bg)}
+#topbar{background:var(--bg)}
+.sunm #topbar{background:#fff}
