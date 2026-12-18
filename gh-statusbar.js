@@ -1,9 +1,9 @@
 // Färbt Statusleiste (oben) und Fensterrand des Handys genau in der Farbe der Kopfleiste,
 // auch bei Dunkelmodus, Sonnen-Kontrast und anderer Farbwahl.
 (function () {
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
-  Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"][media]'), function (m) { m.remove(); });
+  // Die festen Farben aus index.html gelten nur bis hierher; ab jetzt eine Farbe, die immer zur Kopfleiste passt.
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.remove(); });
+  var meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta);
   function upd() {
     var t = document.getElementById('topbar') || document.body;
     var c = getComputedStyle(t).backgroundColor;
