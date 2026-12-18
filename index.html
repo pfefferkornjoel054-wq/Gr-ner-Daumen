@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Gartenhelfer</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#2f6b3a">
+<meta name="theme-color" content="#e8ece7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1612" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -401,7 +402,7 @@ if(fo.length>1){var cm=el('div',null,'card'),w=el('div'),a=el('img'),b2=el('img'
 var zb=el('button','▶ Zeitraffer abspielen','alt'),zi=el('img'),zc=el('div',null,'note');zi.style.cssText='width:100%;border-radius:14px;display:none;margin-top:8px;aspect-ratio:4/3;object-fit:cover';zb.onclick=function(){clearInterval(tm);var i=0,n=0;zi.style.display='block';function s(){zi.src=fo[i].img;zc.textContent='Tag '+Math.round((fo[i].d-fo[0].d)/864e5)+' · '+dt(fo[i]);i=(i+1)%fo.length;if(++n>fo.length*2)clearInterval(tm)}s();tm=setInterval(s,1000)};B.append(zb,zi,zc)}
 fo.slice().reverse().forEach(function(ph){var i=fo.indexOf(ph),c=el('div',null,'card'),im=el('img'),rm=el('button','Foto entfernen','small alt');im.src=ph.img;im.style.cssText='width:100%;border-radius:14px;margin-bottom:8px';c.append(im,el('b',(i===0?'🌱 Start':'📸 Kontrolle '+i)+' · '+dt(ph)),el('div',ph.note||''));rm.style.marginTop='8px';rm.onclick=function(){if(rm.dataset.s!=='1'){rm.dataset.s='1';rm.textContent='Wirklich entfernen?';rm.style.borderColor='#c92a2a';setTimeout(function(){rm.dataset.s='';rm.textContent='Foto entfernen';rm.style.borderColor=''},4000);return}p.fotos=fo.filter(function(x){return x!==ph});save2();paintG()};c.append(rm);B.append(c)})}
 window.paintG=paintG;
-var tile=el('button',null,'tile t5 wide'),sm=el('small');tile.append(el('span','🖼','em'),'Galerie und Erfolge',sm);function rt(){sm.textContent='⭐ '+ST+' · '+lvl()[1]}rt();tile.onclick=function(){GP=GP||gp[0]||null;paintG();show('gal-s')};$('home').querySelector('.grid').append(tile);
+var tile=el('button',null,'tile t5 wide'),sm=el('small');tile.append(el('span','🖼','em'),'Galerie und Erfolge',sm);function rt(){sm.textContent='⭐ '+ST+' · '+lvl()[1]}rt();tile.onclick=function(){GP=GP||gp[0]||null;paintG();show('gal-s')};window.GH_GAL=function(t){GT=t||'f';GP=GP||gp[0]||null;paintG();show('gal-s')};window.GH_STARS=function(){return {n:ST,lvl:lvl()}};$('home').querySelector('.grid').append(tile);
 ensure();
 })();
 </script>
@@ -487,6 +488,8 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/gh-account.js"></script>
 <link rel="stylesheet" href="/gh-design.css">
 <script src="/gh-design.js"></script>
+<script src="/gh-statusbar.js"></script>
+<script src="/gh-home-layout.js"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});</script>
 </body>
 </html>
