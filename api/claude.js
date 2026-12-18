@@ -8,8 +8,27 @@ const MODELS = {
 const MAX_PROMPT = 6000;          // Zeichen
 const MAX_IMAGES = 2;
 const MAX_IMAGE_B64 = 2000000;    // ca. 1,5 MB pro Bild
-const LIMIT_PER_HOUR = 120;        // Anfragen pro IP und Stunde (pro Serverinstanz, nur Grobschutz)
+const LIMIT_PER_HOUR = 40;         // Notbremse pro IP und Stunde (pro Serverinstanz)
 const hits = new Map();
+// Supabase: zählt KI-Anfragen pro Konto bzw. Gast und Tag (siehe supabase-update-2.sql).
+// Die Werte sind öffentlich (gleich wie in supabase-config.js); per Umgebungsvariable überschreibbar.
+const SB_URL = (process.env.SUPABASE_URL || 'https://jzmqqbwkipmsesqnopbl.supabase.co').replace(/\/+$/, '');
+const SB_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_Uc63UOgFY41_KamY16NfBQ_BGo7UvYC';
+
+// true = erlaubt, false = Tageslimit erreicht, null = Zähler nicht erreichbar
+async function quota(token, ip) {
+  async function ask(tok) {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/use_ai_quota', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: SB_KEY, authorization: 'Bearer ' + (tok || SB_KEY) },
+      body: JSON.stringify({ p_ip: ip }),
+    });
+    if (r.status === 401 && tok) return ask(''); // abgelaufene Anmeldung: wie Gast zählen
+    if (!r.ok) throw new Error('Zähler HTTP ' + r.status);
+    return (await r.json()) === true;
+  }
+  try { return await ask(token); } catch (e) { console.error('KI-Zähler', e && e.message); return null; }
+}
 
 // Werkzeug, mit dem die KI Beete, Pflanzen und Aufgaben vorschlägt. Die App trägt sie ein und prüft auf Duplikate.
 const TOOL = {
@@ -77,10 +96,16 @@ module.exports = async (req, res) => {
   }
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'Server nicht eingerichtet' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unbekannt';
-  if (limited(ip)) return res.status(429).json({ error: 'Zu viele Anfragen' });
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unbekannt';
+  if (limited(ip)) return res.status(429).json({ error: 'Zu viele Anfragen', code: 'limit' });
 
   const b = req.body || {};
+  const auth = String(req.headers.authorization || '');
+  const token = /^Bearer [\w.-]{20,}$/.test(auth) ? auth.slice(7) : '';
+  const ok = await quota(token, ip);
+  if (ok === false) {
+    return res.status(429).json({ error: token ? 'Tageslimit erreicht' : 'Tageslimit ohne Konto erreicht', code: token ? 'daily' : 'guest' });
+  }
   if (typeof b.prompt !== 'string' || !b.prompt.trim() || b.prompt.length > MAX_PROMPT) {
     return res.status(400).json({ error: 'Ungültige Anfrage' });
   }

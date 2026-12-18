@@ -9,6 +9,14 @@
       r.readAsDataURL(blob);
     });
   }
+  // Anmeldung aus dem Speicher lesen, falls das Konto-Modul noch nicht geladen ist (KI-Anfragen gleich beim Start)
+  function savedToken() {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^sb-.+-auth-token$/.test(k)) { try { return JSON.parse(localStorage.getItem(k)).access_token || ''; } catch (e) {} }
+    }
+    return '';
+  }
   async function call(prompt, opts, json) {
     opts = opts || {};
     var LN = { en: 'Englisch', fr: 'Französisch', it: 'Italienisch', tr: 'Türkisch' }, ln = LN[localStorage.getItem('gl')];
@@ -18,11 +26,21 @@
       var bl = opts.images[i];
       imgs.push({ media_type: bl.type || 'image/jpeg', data: await b64(bl) });
     }
+    var headers = { 'Content-Type': 'application/json' };
+    try { var tk = window.GH_TOKEN ? await window.GH_TOKEN() : savedToken(); if (tk) headers.Authorization = 'Bearer ' + tk; } catch (e) {}
     var r = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: headers,
       body: JSON.stringify({ prompt: prompt, images: imgs, tier: opts.modelTier === 'quick' ? 'quick' : 'standard', json: json, max: opts.maxTokens, history: opts.history, system: opts.system, actions: !!opts.actions })
     });
+    if (r.status === 429) {
+      var info = {}; try { info = await r.json(); } catch (e) {}
+      var msg = info.code === 'guest' ? 'Ohne Konto sind heute keine KI-Fragen mehr frei. Mit einem kostenlosen Konto geht es weiter.'
+        : info.code === 'daily' ? 'Für heute sind alle KI-Fragen aufgebraucht. Morgen geht es weiter.'
+        : 'Gerade kommen zu viele Anfragen. Bitte versuchen Sie es gleich noch einmal.';
+      if (window.toast) window.toast(msg);
+      var er = new Error(msg); er.limit = true; throw er;
+    }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
