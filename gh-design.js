@@ -23,9 +23,11 @@
     map: '<path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2Z"/><path d="M9 4.5v13M15 6.5v13"/>',
     gallery: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4.5 3.5"/>',
     settings: '<path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/>',
+    trophy: '<path d="M8 4.5h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13.5v3.5M8.5 20h7M9.5 20l.5-3h4l.5 3"/>',
     sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
   };
   function svg(n) { return '<svg class="ghi-svg" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
+  window.GH_SVG = svg;
   var EMO = { '📷': 'camera', '💬': 'chat', '📅': 'plan', '🌱': 'leaf', '🛒': 'list', '🗺️': 'map', '🗺': 'map', '🖼': 'gallery', '🖼️': 'gallery' };
   Array.prototype.forEach.call(document.querySelectorAll('.tile .em'), function (e) { var n = EMO[e.textContent.trim()]; if (n) e.innerHTML = svg(n); });
   var gr = $('gear'); if (gr) gr.innerHTML = svg('settings');
@@ -46,17 +48,19 @@
   var nav = $('nav');
   if (nav) {
     nav.textContent = '';
+    // Fünf Reiter, Start in der Mitte
     var TABS = [
-      ['home', 'Start', 'home', function () { window.show('home'); }],
       ['leaf', 'Garten', 'garten-s', function () { var b = $('bGarten'); if (b) b.click(); else window.show('garten-s'); }],
       ['plan', 'Plan', 'woche-s', function () { var b = $('bWoche'); if (b) b.click(); else window.show('woche-s'); }],
+      ['home', 'Start', 'home', function () { window.show('home'); }],
+      ['gallery', 'Galerie', 'gal-s', function () { if (window.GH_GAL) window.GH_GAL('f'); }],
       ['chat', 'Chat', 'ask-s', function () { var b = $('bAsk'); if (b) b.click(); else window.show('ask-s'); }]
     ];
     TABS.forEach(function (t) {
       var b = el('button'); b.type = 'button'; var ic = el('i'); ic.innerHTML = svg(t[0]); b.append(ic, t[1]); b.onclick = t[3]; b.dataset.s = t[2]; nav.append(b);
     });
   }
-  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'garten-s', 'woche-s': 'woche-s', 'kal-s': 'woche-s', 'shop-s': 'home', 'ask-s': 'ask-s' };
+  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'gal-s', 'woche-s': 'woche-s', 'kal-s': 'woche-s', 'shop-s': 'home', 'ask-s': 'ask-s' };
   function sync(id) {
     title(id);
     if (!nav) return;
