@@ -53,8 +53,8 @@
       ['leaf', 'Garten', 'garten-s', function () { var b = $('bGarten'); if (b) b.click(); else window.show('garten-s'); }],
       ['plan', 'Plan', 'woche-s', function () { var b = $('bWoche'); if (b) b.click(); else window.show('woche-s'); }],
       ['home', 'Start', 'home', function () { window.show('home'); }],
-      ['gallery', 'Galerie', 'gal-s', function () { if (window.GH_GAL) window.GH_GAL('f'); }],
-      ['chat', 'Chat', 'ask-s', function () { var b = $('bAsk'); if (b) b.click(); else window.show('ask-s'); }]
+      ['chat', 'Chat', 'ask-s', function () { var b = $('bAsk'); if (b) b.click(); else window.show('ask-s'); }],
+      ['gallery', 'Galerie', 'gal-s', function () { if (window.GH_GAL) window.GH_GAL('f'); }]
     ];
     TABS.forEach(function (t) {
       var b = el('button'); b.type = 'button'; var ic = el('i'); ic.innerHTML = svg(t[0]); b.append(ic, t[1]); b.onclick = t[3]; b.dataset.s = t[2]; nav.append(b);
