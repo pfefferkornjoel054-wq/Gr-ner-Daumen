@@ -1,5 +1,6 @@
-// Startseite "Kacheln": Begrüßung, darunter der Tipp der Woche, dann vier gleich große Kacheln
-// (Foto machen, Diese Woche mit Zahl der offenen Aufgaben, Einkaufszettel, Gartenplan).
+// Startseite "Kacheln": Begrüßung, darunter der Tipp der Woche, dann Kacheln: links Foto machen und
+// Einkaufszettel, rechts eine hohe Kachel "Diese Woche" mit den nächsten 2 Aufgaben zum Abhaken,
+// darunter Gartenplan als breiter Streifen.
 // Leiste unten: Garten, Plan, Start (Mitte), Chat, Galerie (mit Erfolgen).
 (function () {
   'use strict';
@@ -22,7 +23,20 @@
     '#home .gh-kgrid .tile{min-height:150px;margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left}' +
     '#home .gh-kgrid .tile .em{margin:0 0 auto}' +
     '#home .gh-kgrid .tile.gh-pro{grid-column:1/-1;min-height:0}' +
-    '#home .gh-kgrid #bWoche{display:flex}' +
+    '#home .gh-kgrid #bWoche{display:none!important}' +
+    // Hohe Kachel "Diese Woche" rechts, Gartenplan als breiter Streifen unten
+    '#home .gh-kgrid .tile.t1{grid-column:1;grid-row:1}#home .gh-kgrid #bGarten2{grid-column:1;grid-row:2}' +
+    '#home .gh-kgrid .gh-week{grid-column:2;grid-row:1/3;cursor:pointer;min-height:0}' +
+    '#home .gh-kgrid .gh-week .em{margin:0 0 10px}' +
+    '#home .gh-kgrid .gh-week .gh-wl{width:100%;text-align:left;font-family:var(--sans);font-weight:400}' +
+    '#home .gh-week .gpl-today{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;border-radius:0!important}' +
+    '#home .gh-week .gpl-thd,#home .gh-week .gpl-today>button,#home .gh-week .gpl-today>.note{display:none}' +
+    '#home .gh-week .gpl-task{font-size:15.5px;padding:8px 0!important;gap:8px!important}#home .gh-week .gpl-task small{font-size:13px}' +
+    '#home .gh-week .gpl-task:nth-of-type(n+3){display:none}' +
+    '#home .gh-week .gh-wdone{font-size:15px;color:var(--mut);font-family:var(--sans);font-weight:400;margin:4px 0}' +
+    '#home .gh-week .gh-wmore{margin-top:auto;padding-top:6px;color:var(--gr);font-weight:700;font-size:15px;font-family:var(--sans)}' +
+    '#home .gh-kgrid #bGarten3{grid-column:1/-1;grid-row:3;min-height:92px;display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:0;align-items:center;align-content:center}' +
+    '#home .gh-kgrid #bGarten3 .em{margin:0;grid-row:1/3;width:52px;height:52px}#home .gh-kgrid #bGarten3 small{grid-column:2;margin:0}' +
     '.gh-kbadge{position:absolute;top:16px;right:16px;min-width:30px;height:30px;border-radius:15px;padding:0 9px;background:var(--brass);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;display:grid;place-items:center}' +
     '.gh-kbadge:empty{display:none}' +
     '.gh-ktip{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px 118px 18px 18px;box-shadow:var(--sh);min-height:120px;margin:0 0 14px}' +
@@ -53,9 +67,17 @@
   // Vier Kacheln
   grid.classList.add('gh-kgrid');
   foto.classList.remove('wide'); week.classList.remove('gpl-dup', 'wide'); shop.classList.remove('wide'); plan.classList.remove('wide');
-  var em = week.querySelector('.em'); if (em && window.GH_SVG) em.innerHTML = window.GH_SVG('plan');
-  var badge = el('span', 'gh-kbadge'); week.append(badge);
-  grid.prepend(foto, week, shop, plan);
+  // Die hohe Kachel ist ein eigenes Element (kein Knopf), damit man die Aufgaben darin abhaken kann
+  var wk = el('div', 'tile t3 gh-week'); wk.setAttribute('role', 'button'); wk.tabIndex = 0;
+  var wem = el('span', 'em'); wem.innerHTML = window.GH_SVG ? window.GH_SVG('plan') : '📅';
+  var badge = el('span', 'gh-kbadge'), list = el('div', 'gh-wl'), done = el('div', 'gh-wdone'), more = el('div', 'gh-wmore');
+  more.textContent = 'Alle Aufgaben →';
+  wk.append(wem, document.createTextNode('Diese Woche'), badge, list, more);
+  function openPlan() { week.click(); }
+  wk.onclick = openPlan;
+  wk.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlan(); } };
+  list.addEventListener('click', function (e) { e.stopPropagation(); });
+  grid.prepend(foto, wk, shop, plan);
   card.after(grid);
 
   // Zahl der offenen Aufgaben; die Wochenkarte nur zeigen, solange noch keine Pflanze eingetragen ist
@@ -67,8 +89,20 @@
     if (more) open = Math.max(open, +more[1]);
     var bt = open ? String(open) : ''; if (badge.textContent !== bt) badge.textContent = bt;
     var empty = !t.querySelector('.gpl-task') && !!t.querySelector('button:not(.small)');
-    if (t.classList.contains('gh-khide') === empty) t.classList.toggle('gh-khide', !empty);
-    if (empty && t.previousElementSibling !== grid) grid.after(t);
+    if (empty) {
+      // Noch keine Pflanze: Karte mit "Erste Pflanze hinzufügen" unter den Kacheln zeigen
+      if (t.classList.contains('gh-khide')) t.classList.remove('gh-khide');
+      if (t.previousElementSibling !== grid) grid.after(t);
+      var msg = 'Noch keine Aufgaben. Tragen Sie eine Pflanze ein, dann erscheinen sie hier.';
+      if (done.textContent !== msg) done.textContent = msg;
+      if (!done.parentNode) list.after(done);
+      return;
+    }
+    if (t.classList.contains('gh-khide')) t.classList.remove('gh-khide');
+    if (t.parentNode !== list) list.append(t);
+    var none = !t.querySelector('.gpl-task');
+    if (none && !done.parentNode) { done.textContent = 'Alles erledigt. Gut gemacht!'; list.after(done); }
+    if (!none && done.parentNode) done.remove();
   }
   sync();
   new MutationObserver(function () { setTimeout(sync, 0); }).observe(H, { childList: true, subtree: true });
