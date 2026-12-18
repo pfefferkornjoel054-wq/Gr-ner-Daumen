@@ -23,7 +23,7 @@
     if (ln && !opts.raw) prompt += '\n\nWICHTIG: Schreibe alle Texte deiner Antwort auf ' + ln + '. Nur wenn du das JSON-Feld "diagnose" ausfüllst und die Pflanze gesund ist, schreibe dort exakt das deutsche Wort gesund.';
     var imgs = [];
     for (var i = 0; i < (opts.images || []).length; i++) {
-      var bl = opts.images[i];
+      var bl = await opts.images[i]; // kann auch ein Foto aus dem Bildspeicher sein (Promise)
       imgs.push({ media_type: bl.type || 'image/jpeg', data: await b64(bl) });
     }
     var headers = { 'Content-Type': 'application/json' };
