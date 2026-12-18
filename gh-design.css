@@ -6,7 +6,7 @@
 
 :root{
   --bg:#e8ece7;--card:#fbfcfa;--tx:#14231c;--mut:#4a584f;--bd:#d2d9d3;
-  --gr-soft:#dfe9e2;--brass:#9a7742;--brass-soft:#efe4d1;
+  --gr-soft:#dfe9e2;--brass:#7f612e;--brass-soft:#efe4d1;
   --serif:'GH Serif',Georgia,'Times New Roman',serif;--sans:'GH Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --sh:0 1px 2px rgba(20,35,28,.06),0 10px 28px -16px rgba(20,35,28,.28);
   --sh2:0 2px 6px rgba(20,35,28,.08),0 22px 48px -20px rgba(20,35,28,.38);--r:20px;
@@ -277,3 +277,6 @@ body.gh-simple .gpl-task .pd{display:none}
 html{background:var(--bg)}
 #topbar{background:var(--bg)}
 .sunm #topbar{background:#fff}
+
+/* Barrierefreiheit: Wer in den Systemeinstellungen "Bewegung reduzieren" gewählt hat, bekommt keine Animationen. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

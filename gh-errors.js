@@ -1,7 +1,7 @@
 // Schickt unerwartete Fehler der App an den eigenen Server (/api/log), damit sie im Vercel-Protokoll
 // sichtbar werden. Höchstens 5 pro Sitzung, jeder Fehler nur einmal, ohne persönliche Daten.
 (function () {
-  var sent = {}, n = 0, VER = 'gh-v9';
+  var sent = {}, n = 0, VER = 'gh-v10';
   function own(src) { return !src || src.indexOf(location.origin) === 0 || src.charAt(0) === '/'; }
   function report(msg, src, line, col, stack) {
     try {

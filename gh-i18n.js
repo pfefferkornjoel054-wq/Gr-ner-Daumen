@@ -27,6 +27,7 @@
     var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Die App wird übersetzt, und die KI antwortet in dieser Sprache.';
     c.append(h, window.GH_LANGROW(), n); sd.parentNode.before(c);
   }
+  window.GH_T = function (t) { return t; }; // Übersetzen für Texte außerhalb der Seite (z. B. Hinweisfenster)
   if (lang === 'de') return;
 
   // Datum und Sprachausgabe in der gewählten Sprache
@@ -52,7 +53,11 @@
     add: { en: '$ has been added. Its care plan will appear in the plan shortly.', fr: '$ est ajoutée. Le plan d\'entretien apparaîtra bientôt.', it: '$ è stata aggiunta. Il piano di cura comparirà a breve.', tr: '$ eklendi. Bakım planı birazdan planda görünecek.' },
     where: { en: 'Where is $?', fr: 'Où se trouve $ ?', it: 'Dove si trova $?', tr: '$ nerede duruyor?' },
     photo: { en: '📷 New photo of $', fr: '📷 Nouvelle photo de $', it: '📷 Nuova foto di $', tr: '📷 $ için yeni fotoğraf' },
-    pl1: { en: 'plant', fr: 'plante', it: 'pianta', tr: 'bitki' }, pl2: { en: 'plants', fr: 'plantes', it: 'piante', tr: 'bitki' }
+    pl1: { en: 'plant', fr: 'plante', it: 'pianta', tr: 'bitki' }, pl2: { en: 'plants', fr: 'plantes', it: 'piante', tr: 'bitki' },
+    wk: { en: 'Week from $1 to $2', fr: 'Semaine du $1 au $2', it: 'Settimana dal $1 al $2', tr: '$1 – $2 haftası' },
+    acc: { en: 'Signed in as $. Your data is backed up and available on every device.', fr: 'Connecté en tant que $. Vos données sont sauvegardées et disponibles sur tous vos appareils.', it: 'Accesso come $. I tuoi dati sono salvati e disponibili su ogni dispositivo.', tr: '$ olarak giriş yapıldı. Verileriniz yedeklenir ve her cihazda kullanılabilir.' },
+    rem: { en: '🔔 Reminder: $', fr: '🔔 Rappel : $', it: '🔔 Promemoria: $', tr: '🔔 Hatırlatma: $' },
+    did: { en: 'Have you done this yet? $', fr: 'L\'avez-vous déjà fait ? $', it: 'L\'hai già fatto? $', tr: 'Bunu yaptınız mı? $' }
   };
   function nm(n) { var r = /^(🏠 )(.+)$/.exec(n); if (r) return r[1] + (DICT[r[2]] || r[2]); return DICT[n] || n; }
   function rule(c) {
@@ -62,12 +67,18 @@
     if ((m = /^Wo steht (.+)\?$/.exec(c))) return W.where[lang].replace('$', nm(m[1]));
     if ((m = /^📷 Neues Foto von (.+)$/.exec(c))) return W.photo[lang].replace('$', nm(m[1]));
     if ((m = /^(🟫 )?(.+) · \{#\} (Pflanze|Pflanzen)(\s+[▴▾])?$/.exec(c))) return (m[1] || '') + nm(m[2]) + ' · {#} ' + W[m[3] === 'Pflanze' ? 'pl1' : 'pl2'][lang] + (m[4] || '');
+    if ((m = /^Woche vom (.+) bis (.+)$/.exec(c))) return W.wk[lang].replace('$1', m[1]).replace('$2', m[2]);
+    if ((m = /^Angemeldet als (.+)\. Ihre Daten werden gesichert und sind auf jedem Gerät da\.$/.exec(c))) return W.acc[lang].replace('$', m[1]);
+    if ((m = /^🔔 Erinnerung: (.+)$/.exec(c))) return W.rem[lang].replace('$', nm(m[1]));
+    if ((m = /^Haben Sie das schon erledigt\? (.+)$/.exec(c))) return W.did[lang].replace('$', DICT[m[1]] || m[1]);
+    if ((m = /^(🔒|🏅|⬜) (.+)$/.exec(c)) && !DICT[c]) return m[1] + ' ' + (DICT[m[2]] || m[2]);
     if ((m = /^Woche ab (.+)$/.exec(c))) return lang === 'tr' ? m[1] + ' haftası' : { en: 'Week from ', fr: 'Semaine du ', it: 'Settimana dal ' }[lang] + m[1];
     if ((m = /^(🌱|🟫) (.+)$/.exec(c)) && c.indexOf(' · ') < 0) return m[1] + ' ' + nm(m[2]);
     if (c.indexOf(' · ') > 0) { var ps = c.split(' · '), ch = false; ps = ps.map(function (x) { var y = DICT[x] || rule(x); if (y && y !== x) { ch = true; return y; } return x; }); if (ch) return ps.join(' · '); }
     return '';
   }
   function save() { try { localStorage.setItem(CK, JSON.stringify(cache)); } catch (e) { cache = {}; } }
+  window.GH_T = function (t) { var q = norm(String(t)), h = cache[q[0]] || rule(q[0]); return h ? back(h, q[1]) : t; };
   function norm(s) { var nums = []; return [s.replace(/\d+(?:[.,]\d+)?/g, function (m) { nums.push(m); return '{#}'; }), nums]; }
   function back(t, nums) { var i = 0; return t.replace(/\{#\}/g, function () { return i < nums.length ? nums[i++] : ''; }); }
   function handle(map, key, val, set) {

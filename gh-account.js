@@ -306,7 +306,7 @@
       }
       try { await sb.auth.signOut(); } catch (e) {}
       wipe(); localStorage.removeItem('gh_tut');
-      alert('Ihr Konto und alle gesicherten Daten wurden gelöscht.');
+      var bye = 'Ihr Konto und alle gesicherten Daten wurden gelöscht.'; alert(window.GH_T ? window.GH_T(bye) : bye);
       location.reload();
     };
     return d;

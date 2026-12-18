@@ -90,3 +90,11 @@ test('Unerwartete Fehler werden an /api/log gemeldet', async ({ page }) => {
   await page.evaluate(() => setTimeout(() => { throw new Error('Absichtlicher Testfehler'); }, 0));
   await expect.poll(() => logs.join('')).toContain('Absichtlicher Testfehler');
 });
+
+test('Englisch: feste Texte sind sofort übersetzt, ohne KI', async ({ page }) => {
+  let aiCalls = 0;
+  await openApp(page, { local: { gl: 'en', gh2: PLANTS }, ai: (r) => { aiCalls++; return r.fulfill({ status: 503, body: '{}' }); } });
+  await expect(page.locator('.gh-ktip small')).toHaveText('Tip of the week');
+  await expect(page.locator('#nav button').nth(2)).toHaveText('Home');
+  await expect(page.locator('.gh-week .gh-wmore')).toHaveText('All tasks →');
+});
