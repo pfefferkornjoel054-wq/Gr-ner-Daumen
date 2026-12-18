@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Gartenhelfer</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Deutschsprachige Garten-App mit großer Schrift und einfacher Sprache. Man legt Beete und Pflanzen an, lässt Pflanzen per Foto von der KI prüfen und bekommt einen Pflegeplan mit Aufgaben in einem Kalender. Mit Einstellungen, Belohnungen und Fotogalerie. Ähnlich einer Gartentagebuch- oder Pflanzenpflege-App.">
 <style>
 :root{--bg:#f6f3ea;--card:#fff;--tx:#1d2a1d;--mut:#5b665b;--gr:#2f6b3a;--grtx:#fff;--bd:#d9d4c3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -115,10 +120,11 @@ main{padding-bottom:110px}
 <div class="card"><h3>🎨 Aussehen</h3><b>Schriftgröße</b><div class="seg" id="g_fz"></div><b style="margin-top:10px">Darstellung</b><div class="seg" id="g_the"></div><b style="margin-top:10px">Farbe</b><div class="seg" id="g_col"></div><b style="margin-top:10px">Kontrast</b><div class="seg" id="g_con"></div><b style="margin-top:10px">Schriftart</b><div class="seg" id="g_fnt"></div><b style="margin-top:10px">Zeilenabstand</b><div class="seg" id="g_lh"></div><b style="margin-top:10px">Startbild oben</b><div class="seg" id="g_hero"></div></div>
 <div class="card"><h3>🔊 Vorlesen</h3><b>Tempo</b><div class="seg" id="g_rate"></div><b style="margin-top:10px">Foto-Ergebnis automatisch vorlesen</b><div class="seg" id="g_auto"></div></div>
 <div class="card"><h3>🔔 Erinnerungen</h3><b>Erinnerungen auf der Startseite</b><div class="seg" id="g_rem"></div></div>
-<div class="card"><h3>🗂 Meine Daten</h3><p class="note">Pflanzen, Beete, Einkaufsliste und Einstellungen sind nur auf diesem Gerät gespeichert. Es gibt keine Anmeldung.</p><button class="alt" id="sDel">Alle Daten löschen</button></div>
+<div class="card"><h3>🗂 Meine Daten</h3><p class="note">Pflanzen, Beete, Einkaufsliste und Einstellungen sind auf diesem Gerät gespeichert. Mit Konto werden sie zusätzlich in Ihrem Konto gesichert, und „Alle Daten löschen“ leert auch diese Sicherung. Das Konto selbst löschen Sie unter „Mein Konto“.</p><button class="alt" id="sDel">Alle Daten löschen</button></div>
 <div class="card"><h3>ℹ️ Über Gartenhelfer</h3><div class="note">Version 1.0. Die KI kann sich irren. Fragen Sie im Zweifel im Gartencenter nach.</div></div>
 </section>
 </main>
+<script src="/gh-storage.js"></script>
 <script src="/claude-shim.js"></script>
 <script>
 var S=["home","foto-s","ask-s","woche-s","garten-s"];
@@ -221,7 +227,7 @@ $('bSave').onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.
 (function(){var d=new Date(),h=d.getHours(),m=d.getMonth()+1;$('hdate').textContent=$('datum').textContent;$('hgreet').textContent=h<11?'Guten Morgen!':h<18?'Guten Tag!':'Guten Abend!';$('hsun').textContent=(h>=19||h<6)?'🌙':'☀️';var T=m>=3&&m<=5?'Frühling: Jetzt aussäen und Beete vorbereiten. Gießen Sie lieber morgens.':m>=6&&m<=8?'Sommer: Gießen Sie früh am Morgen und mulchen Sie die Beete gegen Austrocknung.':m>=9&&m<=11?'Herbst: Jetzt Tulpenzwiebeln stecken und Laub von den Beeten rechen.':'Winter: Vogelfutter auffüllen und empfindliche Töpfe nah an die Hauswand stellen.';$('htip').textContent='💡 Tipp: '+T})();
 $('bGarten2').onclick=$('bGarten3').onclick=function(){$('bGarten').click()};
 function fehler(){cur=null;$('dName').textContent='Das hat leider nicht geklappt';$('dBar').style.width='0%';$('dSure').textContent='';$('stepsCard').textContent='Die KI ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal, am besten mit einem hellen Foto aus der Nähe.';$('bSave').classList.add('hide');$('bRead').classList.add('hide')}
-function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:var(--gr);color:var(--grtx);box-shadow:0 12px 30px -12px rgba(0,0,0,.45);padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},2200)}
+function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:var(--gr);color:var(--grtx);box-shadow:0 12px 30px -12px rgba(0,0,0,.45);padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},Math.max(2200,String(t).length*65))}
 var _bs=$('bSave').onclick;$('bSave').onclick=function(){if(!cur)return;_bs();toast('Zu „Mein Garten“ hinzugefügt ✔')};
 $('foto').removeAttribute('capture');
 function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b,i){b.classList.toggle('on',M[id]===i)})}
@@ -481,5 +487,6 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/gh-account.js"></script>
 <link rel="stylesheet" href="/gh-design.css">
 <script src="/gh-design.js"></script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});</script>
 </body>
 </html>

@@ -4,13 +4,48 @@
   if (!C || !C.url || !C.key || !window.supabase) return; // ohne Konfiguration läuft die App wie bisher
   var sb = supabase.createClient(String(C.url).trim().replace(/\/+$/, ''), String(C.key).trim());
   var KEYS = ['gset', 'gh2', 'gb', 'gs', 'gt', 'gstar', 'gz', 'gfd', 'gw', 'gl', 'gchat', 'gr', 'gmap'];
+  window.GH_TOKEN = async function () { try { var r = await sb.auth.getSession(); return r.data.session ? r.data.session.access_token : ''; } catch (e) { return ''; } };
+
+  // Merkt sich pro Bereich (Pflanzen, Beete, Aufgaben ...), wann er auf diesem Gerät zuletzt geändert wurde.
+  // So gewinnt beim Abgleich zwischen Geräten immer die neuere Änderung, statt dass ein Gerät alles überschreibt.
+  var TS = {}; try { TS = JSON.parse(localStorage.getItem('gh_ts') || '{}') || {}; } catch (e) {}
+  var quiet = false, SP = Storage.prototype, oSet = SP.setItem, oDel = SP.removeItem;
+  function saveTS() { oSet.call(localStorage, 'gh_ts', JSON.stringify(TS)); }
+  SP.setItem = function (k, v) {
+    if (this !== localStorage || quiet || KEYS.indexOf(k) < 0) return oSet.apply(this, arguments);
+    var before = localStorage.getItem(k);
+    oSet.apply(this, arguments);
+    if (before !== String(v)) { TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
+  };
+  SP.removeItem = function (k) {
+    if (this === localStorage && !quiet && KEYS.indexOf(k) > -1 && localStorage.getItem(k) !== null) { TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
+    return oDel.apply(this, arguments);
+  };
+  // Übernimmt neuere Bereiche aus der Cloud. Gibt true zurück, wenn sich auf diesem Gerät etwas geändert hat.
+  function merge(d) {
+    var rts = (d && d._ts) || {}, changed = false;
+    quiet = true;
+    try {
+      KEYS.forEach(function (k) {
+        var has = Object.prototype.hasOwnProperty.call(d, k);
+        var rt = +rts[k] || (has ? 1 : 0), lt = +TS[k] || 0;
+        if (rt <= lt) return;
+        var cur = localStorage.getItem(k);
+        if (has) { if (cur !== d[k]) { localStorage.setItem(k, d[k]); changed = true; } }
+        else if (cur !== null) { localStorage.removeItem(k); changed = true; }
+        TS[k] = rt;
+      });
+      saveTS();
+    } finally { quiet = false; }
+    return changed;
+  }
   var user = null, last = '', ready = false, started = false, card = null;
   var RECOV = /type=recovery/.test(location.hash);
   function $(i) { return document.getElementById(i); }
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
-  function canon(o) { return JSON.stringify(KEYS.filter(function (k) { return k in o; }).map(function (k) { return [k, o[k]]; })); }
-  function snap() { var o = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; }); return o; }
-  function wipe() { KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest']).forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.removeItem('ghPulled'); }
+  function canon(o) { return JSON.stringify(KEYS.filter(function (k) { return k in o; }).map(function (k) { return [k, o[k], (o._ts || {})[k] || 0]; })); }
+  function snap() { var o = {}, t = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; if (TS[k]) t[k] = TS[k]; }); o._ts = t; return o; }
+  function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
   function hide() { var o = $('ghAuth'); if (o) o.remove(); }
   function inp(type, ph, ac) { var i = el('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.className = 'ghi'; return i; }
   function layer() { hide(); var o = el('div'); o.id = 'ghAuth'; var w = el('div'); o.append(w); document.body.append(o); return w; }
@@ -21,29 +56,31 @@
   if (!localStorage.getItem('gh_guest')) layer().append(el('p', 'Einen Moment …', 'sub'));
 
   // ---------- Cloud-Sync ----------
+  var busy = false;
+  async function remote() {
+    var r = await sb.from('app_data').select('data').eq('user_id', user.id).maybeSingle();
+    if (r.error) throw r.error;
+    return r.data ? (r.data.data || {}) : null;
+  }
   async function push() {
-    if (!user || !ready) return;
-    var o = snap(), c = canon(o);
-    if (c === last) return;
-    var r = await sb.from('app_data').upsert({ user_id: user.id, data: o, updated_at: new Date().toISOString() });
-    if (!r.error) last = c;
+    if (!user || !ready || busy) return;
+    busy = true;
+    try {
+      var d = await remote(), changed = d ? merge(d) : false;
+      var o = snap(), c = canon(o);
+      if (c !== last) {
+        var r = await sb.from('app_data').upsert({ user_id: user.id, data: o, updated_at: new Date().toISOString() });
+        if (!r.error) last = c;
+      }
+      if (changed) { if (window.toast) window.toast('Änderungen von einem anderen Gerät übernommen'); setTimeout(function () { location.reload(); }, 900); }
+    } catch (e) { console.error(e); } finally { busy = false; }
   }
   window.GH_PUSH = function () { return push(); };
   async function pull() {
-    var r = await sb.from('app_data').select('data').eq('user_id', user.id).maybeSingle();
-    if (r.error) { console.error(r.error); return 'err'; }
-    if (!r.data) { last = ''; return 'new'; }
-    var d = r.data.data || {};
-    if (!sessionStorage.getItem('ghPulled')) { // pro Tab einmal: Cloud-Stand übernehmen
-      sessionStorage.setItem('ghPulled', '1');
-      var keepL = localStorage.getItem('gl');
-      KEYS.forEach(function (k) { localStorage.removeItem(k); });
-      Object.keys(d).forEach(function (k) { if (KEYS.indexOf(k) > -1) localStorage.setItem(k, d[k]); });
-      if (keepL && !('gl' in d)) localStorage.setItem('gl', keepL);
-      location.reload();
-      return 'reload';
-    }
-    last = canon(d);
+    var d;
+    try { d = await remote(); } catch (e) { console.error(e); return 'err'; }
+    if (!d) { last = ''; return 'new'; }
+    if (merge(d)) { location.reload(); return 'reload'; }
     return 'ok';
   }
   async function start(u) {
@@ -77,7 +114,7 @@
   function showAuth(m) {
     var w = layer();
     var em = inp('email', 'E-Mail-Adresse', 'email');
-    var pw = inp('password', 'Passwort (mindestens 6 Zeichen)', m === 'in' ? 'current-password' : 'new-password');
+    var pw = inp('password', 'Passwort (mindestens 8 Zeichen)', m === 'in' ? 'current-password' : 'new-password');
     var msg = el('p', null, 'note');
     var go = el('button', m === 'in' ? 'Anmelden' : m === 'up' ? 'Konto erstellen' : 'Neues Passwort speichern');
     w.append(el('h1', '🌿 Gartenhelfer'), el('p', m === 'pw' ? 'Bitte wählen Sie ein neues Passwort.' : m === 'in' ? 'Melden Sie sich an, dann ist Ihr Garten auf jedem Gerät da.' : 'Erstellen Sie Ihr Konto. Das dauert nur eine Minute.', 'sub'));
@@ -95,7 +132,7 @@
       msg.textContent = '';
       var e = em.value.trim(), p = pw.value, r;
       if (m !== 'pw' && !e) { msg.textContent = 'Bitte tragen Sie Ihre E-Mail-Adresse ein.'; return; }
-      if (p.length < 6) { msg.textContent = 'Das Passwort braucht mindestens 6 Zeichen.'; return; }
+      if (p.length < 8) { msg.textContent = 'Das Passwort braucht mindestens 8 Zeichen.'; return; }
       go.disabled = true;
       try {
         if (m === 'in') r = await sb.auth.signInWithPassword({ email: e, password: p });
@@ -124,6 +161,16 @@
     var no = el('button', 'Ohne Konto weitermachen', 'alt');
     no.onclick = function () { localStorage.setItem('gh_guest', '1'); hide(); acct(); };
     w.append(no);
+    if (m === 'up') w.append(el('p', 'Mit der Registrierung stimmen Sie der Datenschutzerklärung zu.', 'note'));
+    w.append(legal());
+  }
+  function legal() {
+    var p = el('p', null, 'note gh-legal');
+    [['Datenschutz', '/datenschutz.html'], ['Impressum', '/impressum.html']].forEach(function (x, i) {
+      if (i) p.append(' · ');
+      var a = el('a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--gr)'; p.append(a);
+    });
+    return p;
   }
 
   // ---------- Bestätigung mit Code aus der E-Mail ----------
@@ -229,12 +276,38 @@
       card.append(el('p', 'Angemeldet als ' + (user.email || 'Ihr Konto') + '. Ihre Daten werden gesichert und sind auf jedem Gerät da.', 'note'));
       b = el('button', 'Abmelden', 'alt');
       b.onclick = async function () { await push(); await sb.auth.signOut(); wipe(); location.reload(); };
+      card.append(b);
+      b = delBtn();
     } else {
       card.append(el('p', 'Sie nutzen die App ohne Konto. Ihre Daten bleiben nur auf diesem Gerät.', 'note'));
       b = el('button', 'Anmelden oder Konto erstellen');
       b.onclick = function () { localStorage.removeItem('gh_guest'); showAuth('in'); };
     }
-    card.append(b);
+    card.append(b, legal());
+  }
+  // Konto löschen: zweimal tippen, dann wird das Konto mit allen gesicherten Daten entfernt.
+  function delBtn() {
+    var d = el('button', 'Konto löschen', 'alt'), armed = false, tm = 0;
+    d.onclick = async function () {
+      if (!armed) {
+        armed = true; d.textContent = 'Konto und alle gesicherten Daten endgültig löschen? Noch einmal tippen'; d.style.borderColor = '#c92a2a';
+        tm = setTimeout(function () { armed = false; d.textContent = 'Konto löschen'; d.style.borderColor = ''; }, 6000);
+        return;
+      }
+      clearTimeout(tm); d.disabled = true; d.textContent = 'Wird gelöscht …';
+      ready = false;
+      var r = await sb.rpc('delete_my_account');
+      if (r.error) {
+        console.error(r.error); ready = true; d.disabled = false; armed = false; d.textContent = 'Konto löschen'; d.style.borderColor = '';
+        if (window.toast) window.toast('Das Löschen hat nicht geklappt. Bitte versuchen Sie es später noch einmal.');
+        return;
+      }
+      try { await sb.auth.signOut(); } catch (e) {}
+      wipe(); localStorage.removeItem('gh_tut');
+      alert('Ihr Konto und alle gesicherten Daten wurden gelöscht.');
+      location.reload();
+    };
+    return d;
   }
   acct();
 
