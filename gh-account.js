@@ -85,12 +85,13 @@
   }
   async function start(u) {
     if (started) return;
-    started = true; user = u; hide(); acct();
+    started = true; user = u; window.GH_SB_CLIENT = sb; window.GH_USER = u; hide(); acct();
     if (RECOV) { showAuth('pw'); return; }
     var p = await pull();
     if (p === 'reload' || p === 'err') return;
     if (p === 'new' && !localStorage.getItem('gh_onb')) { onboard(); return; }
     ready = true; push();
+    if (window.GH_PHOTOS_SYNC) window.GH_PHOTOS_SYNC();
   }
   setInterval(push, 15000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) push(); });
@@ -296,6 +297,7 @@
       }
       clearTimeout(tm); d.disabled = true; d.textContent = 'Wird gelöscht …';
       ready = false;
+      try { if (window.GH_PHOTOS_DELETE_CLOUD) await window.GH_PHOTOS_DELETE_CLOUD(); } catch (e) { console.error(e); }
       var r = await sb.rpc('delete_my_account');
       if (r.error) {
         console.error(r.error); ready = true; d.disabled = false; armed = false; d.textContent = 'Konto löschen'; d.style.borderColor = '';
