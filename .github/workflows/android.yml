@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,3 +40,13 @@ jobs:
         with:
           name: gartenhelfer-aab
           path: android/app/build/outputs/bundle/release/*.aab
+      # Legt die Datei zusätzlich als Entwurf unter GitHub → Releases ab (nur für Sie sichtbar).
+      - name: Als Release-Entwurf ablegen
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/claude/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-entwurf --yes --cleanup-tag || true
+          gh release create android-entwurf --draft --target "$GITHUB_SHA" \
+            --title "Android-Datei (Entwurf)" --notes "Automatisch gebaut, unsigniert." \
+            android/app/build/outputs/bundle/release/*.aab
