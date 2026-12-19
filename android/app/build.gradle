@@ -1,0 +1,52 @@
+// Android-Hülle (Trusted Web Activity) für die Web-App auf Vercel.
+// Die App selbst bleibt die Web-App; diese Hülle öffnet sie bildschirmfüllend.
+plugins {
+    id 'com.android.application'
+}
+
+def appHost = 'my-projekt-ruby.vercel.app'
+
+android {
+    namespace 'at.gruenerdaumen.gartenhelfer'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'at.gruenerdaumen.gartenhelfer'
+        minSdk 23
+        targetSdk 36
+        // Bei jedem neuen Hochladen in den Play Store um 1 erhöhen.
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [hostName: appHost, launchUrl: "https://${appHost}/"]
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ANDROID_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}
