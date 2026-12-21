@@ -14,7 +14,7 @@ Garten-App mit großer Schrift und einfacher Sprache. Läuft als Web-App auf Ver
 
 ## Aufbau
 Die App zieht Bildschirm für Bildschirm auf das Framework Preact um.
-- `src/` – neuer Code. Schon umgezogen: Startseite (`src/home/`) und Einkaufszettel (`src/shop/`)
+- `src/` – neuer Code. Schon umgezogen: Startseite (`src/home/`), Einkaufszettel (`src/shop/`) und Chat (`src/chat/`)
 - `src/legacy.js` – einzige Verbindung zwischen neuem und altem Code
 - `app/` – daraus erzeugte Dateien, nicht von Hand ändern. Nach Änderungen in `src/`: `npm run bundle` und `app/` mit einchecken
 - `index.html` und `gh-*.js` – alle anderen Bildschirme

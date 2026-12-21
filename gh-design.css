@@ -106,7 +106,7 @@ select{width:100%;margin-bottom:10px}
 .tile.t1 small{color:rgba(248,245,236,.78)}
 
 /* Seiten, die per Reiter erreichbar sind */
-#ask-s>.back,#woche-s>.back,#garten-s>.back,#shop-s>.back,#ask-s>h2{display:none}
+#woche-s>.back,#garten-s>.back,#shop-s>.back{display:none}
 #garten-s h2:first-of-type{margin-top:8px}
 
 /* Foto-Check: Bild im Bogen, wie die Startseite */

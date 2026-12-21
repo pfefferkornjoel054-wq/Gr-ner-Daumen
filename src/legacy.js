@@ -12,6 +12,7 @@ export function saveShopping(list = shopping()) {
   window.shop = list;
   window.saveX();
 }
+export const beds = () => window.beds || [];
 export const icon = (name) => window.GH_SVG(name);
 
 export function settings() {
@@ -28,11 +29,26 @@ export function saveTasks() {
   window.save2();
   window.GH_TKSAVE();
 }
+// Alles sichern und die alten Bildschirme auffrischen
+export function saveGarden() {
+  saveTasks();
+  window.saveX();
+  window.render();
+}
+// Beet in der Garten-Liste aufgeklappt zeigen
+export function unfoldBed(bed) {
+  window.OPEN = window.OPEN || {};
+  window.OPEN['b:' + bed] = true;
+}
+
+export const gardenerPrompt = () => window.GB;
+export const askAI = async (prompt, options) => (await window.claude.use('sample'))(prompt, options);
+export const speak = (text) => window.speak(text);
+
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
 export const redrawGarden = () => window.render();
 
-// Neue Funktionen für die alten Skripte bereitstellen
-export function provide(name, value) { window[name] = value; }
+// Neuen Bildschirm für die alten Skripte erreichbar machen
 export function provideScreen(name, id) { window.GH_GO[name] = () => window.show(id); }
 
 // Ruft fn mit der Kennung jedes geöffneten Bildschirms auf; gibt eine Funktion zum Abmelden zurück
