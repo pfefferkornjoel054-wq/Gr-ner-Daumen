@@ -13,7 +13,7 @@ function monday() {
   return d;
 }
 
-// keep: gerade abgehakte Aufgaben, die noch kurz durchgestrichen stehen bleiben
+// keep: gerade abgehakte Aufgaben, die noch durchgestrichen stehen bleiben
 export function weekTasks(plants, own, keep) {
   const start = isoDay(monday());
   const end = isoDay(monday().getTime() + 6 * DAY);

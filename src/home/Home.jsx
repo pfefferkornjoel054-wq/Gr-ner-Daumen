@@ -32,7 +32,7 @@ function FirstPlant() {
 }
 
 export function Home() {
-  const redraw = useGardenData();
+  useGardenData();
   const now = new Date();
   const { name, hero } = settings();
   const time = season(now);
@@ -53,7 +53,7 @@ export function Home() {
       )}
       <div class="grid gh-kgrid">
         <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen lassen" />
-        <WeekTile redraw={redraw} />
+        <WeekTile />
         <Tile class="t5 gh-shop" icon="list" title="Einkaufszettel" sub={toBuy ? toBuy + ' offen' : 'Was fehlt noch?'} onClick={() => go('einkauf')} />
         <Tile class="t6 gh-plan" icon="map" title="Gartenplan" sub="Garten und Wohnung" onClick={() => go('karte')} />
       </div>

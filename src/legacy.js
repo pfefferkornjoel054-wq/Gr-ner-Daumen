@@ -23,6 +23,13 @@ export function saveTasks() {
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
 export const redrawGarden = () => window.render();
 
+// Ruft fn mit der Kennung jedes geöffneten Bildschirms auf; gibt eine Funktion zum Abmelden zurück
+export function onShow(fn) {
+  const handler = (e) => fn(e.detail);
+  window.addEventListener('gh-show', handler);
+  return () => window.removeEventListener('gh-show', handler);
+}
+
 // Zeichnet den Bildschirm neu, sobald sich Daten oder Einstellungen ändern
 export function useGardenData() {
   const [, redraw] = useReducer((n) => n + 1, 0);
@@ -30,5 +37,4 @@ export function useGardenData() {
     window.addEventListener('gh-change', redraw);
     return () => window.removeEventListener('gh-change', redraw);
   }, []);
-  return redraw;
 }
