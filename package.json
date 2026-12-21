@@ -2,9 +2,12 @@
   "name": "gartenhelfer",
   "private": true,
   "scripts": {
+    "bundle": "esbuild src/main.jsx --bundle --minify --charset=utf8 --target=es2020 --jsx=automatic --jsx-import-source=preact --outfile=app/gh-app.js",
     "test": "playwright test"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "preact": "11.3.0"
   }
 }

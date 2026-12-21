@@ -170,7 +170,7 @@
     var d = el('div', null, 'cb n'), row = el('div', null, 'cact');
     x.t.split('\n').forEach(function (l) { d.append(el('div', l)); });
     if (x.undo) { var u = el('button', '↩ Rückgängig', 'alt'); u.onclick = function () { x.undo(); x.undo = null; x.go = false; x.shop = false; x.t = '↩ Rückgängig gemacht.'; save(); render(); }; row.append(u); }
-    if (x.go) { var g = el('button', '🌱 Mein Garten', 'alt'); g.onclick = function () { var b = $('bGarten'); if (b) b.click(); }; row.append(g); }
+    if (x.go) { var g = el('button', '🌱 Mein Garten', 'alt'); g.onclick = function () { window.GH_GO.garten(); }; row.append(g); }
     if (x.shop) { var sb = el('button', '🛒 Einkaufsliste', 'alt'); sb.onclick = function () { if (window.GH_SHOP) window.GH_SHOP.open(); }; row.append(sb); }
     if (row.children.length) d.append(row);
     return d;
@@ -241,6 +241,6 @@
     try { rec.start(); } catch (e) { stat.textContent = 'Die Spracherkennung hat nicht geklappt. Bitte tippen Sie Ihre Frage.'; }
   };
 
-  $('bAsk').onclick = function () { show('ask-s'); render(); };
+  window.GH_GO.chat = function () { show('ask-s'); render(); };
   render();
 })();

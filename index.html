@@ -36,7 +36,6 @@ body{background:linear-gradient(180deg,#e3f3d6 0,var(--bg) 340px) no-repeat var(
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#1f3a24 0,var(--bg) 340px) no-repeat var(--bg)}}
 :root[data-theme="dark"] body{background:linear-gradient(180deg,#1f3a24 0,var(--bg) 340px) no-repeat var(--bg)}
 h2{color:var(--gr)}.card{border-radius:22px;box-shadow:0 3px 10px rgba(0,0,0,.07)}
-#datum{display:none}
 main{padding-bottom:110px}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);border-top:2px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
 #nav button{flex:1;margin:0;background:none;color:var(--mut);padding:8px 2px;border-radius:14px;font-size:14px;line-height:1.2;width:auto}
@@ -51,24 +50,14 @@ main{padding-bottom:110px}
 .tile.wide{grid-column:1/3;min-height:130px}
 .t1{background:linear-gradient(135deg,#2f9e44,#69c25b)}.t2{background:linear-gradient(135deg,#f08c00,#ffb347)}.t3{background:linear-gradient(135deg,#1c7ed6,#4dabf7)}.t4{background:linear-gradient(135deg,#d6336c,#f783ac)}.t5{background:linear-gradient(135deg,#7048e8,#9775fa)}.t6{background:linear-gradient(135deg,#0ca678,#38d9a9)}
 </style>
+<link rel="stylesheet" href="/app/gh-app.css">
 </head>
 <body>
 <main>
 
-<section id="home">
-  <div class="hero"><div class="sun" id="hsun">☀️</div><h1 id="hgreet">Guten Tag!</h1><p id="hdate"></p><div class="tip" id="htip"></div></div>
-  <p class="sub" id="datum"></p>
-  <div id="remind"></div>
-  <div class="grid">
-    <label class="tile t1 wide"><span class="em">📷</span>Foto machen<small>Pflanze prüfen lassen</small><input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
-    <button class="tile t2" id="bAsk"><span class="em">💬</span>Chat<small>Fragen stellen</small></button>
-    <button class="tile t3" id="bWoche"><span class="em">📅</span>Diese Woche<small>Was ist zu tun?</small></button>
-    <button class="tile t4" id="bGarten"><span class="em">🌱</span>Mein Garten<small>Pflanzen und Aufgaben</small></button>
-    <button class="tile t5" id="bGarten2"><span class="em">🛒</span>Einkaufszettel<small>Was fehlt noch?</small></button>
-    <button class="tile t6 wide" id="bGarten3"><span class="em">🗺️</span>Gartenplan<small>Meine Beete im Überblick</small></button>
-  </div>
-  <p class="note">Die KI kann sich irren. Fragen Sie im Zweifel im Gartencenter nach.</p>
-</section>
+<!-- Startseite: wird von Preact gezeichnet, siehe src/home/ -->
+<section id="home"></section>
+<input id="foto" type="file" accept="image/*" hidden>
 
 <section id="foto-s" class="hide">
   <button class="back" data-home>← Zurück</button>
@@ -134,12 +123,13 @@ var S=["home","foto-s","ask-s","woche-s","garten-s"];
 function show(id){S.forEach(function(s){document.getElementById(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
 function $(i){return document.getElementById(i)}
 document.querySelectorAll("[data-home]").forEach(function(b){b.onclick=function(){show("home")}});
-$("datum").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
 
 $("foto").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$("prev").src=r.result;show("foto-s")};r.readAsDataURL(f);e.target.value=""};
-$("bAsk").onclick=function(){$("ans").innerHTML="";show("ask-s")};
-$("bWoche").onclick=function(){show("woche-s")};
-$("bGarten").onclick=function(){render();show("garten-s")};
+// Wege zu den Bildschirmen; die Skripte weiter unten tragen ihre eigenen ein
+var GH_GO={start:function(){show("home")}};
+// Meldet der Startseite, dass sich Daten geändert haben
+function changed(){window.dispatchEvent(new Event("gh-change"))}
+GH_GO.garten=function(){render();show("garten-s")};
 
 var KB=[
  [["tomat","gelb"],"Gelbe Tomatenblätter haben meist eine von drei Ursachen: Nährstoffmangel (vor allem Stickstoff), zu viel oder zu wenig Wasser oder die Krautfäule. Untere Blätter gelb: oft Mangel, düngen Sie mit Tomatendünger. Braune Flecken dazu: Krautfäule, Blätter entfernen und trocken gießen."],
@@ -179,7 +169,7 @@ $("bSend").onclick=async function(){var t=$("q").value.trim();if(!t)return;var o
  try{var sm=await window.claude.use("sample");if(!sm)throw 0;a=(await sm(GB+"Antworte in einfachem Deutsch, höchstens 5 Sätze, ohne Fachjargon und ohne Aufzählung. Frage: "+t,{cache:false,modelTier:"quick"})).text}catch(e){a=antwort(t)}
  p.textContent=a;var v=document.createElement("button");v.className="small alt";v.textContent="🔊 Vorlesen";v.onclick=function(){try{var u=new SpeechSynthesisUtterance(a);u.lang="de-DE";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};o.append(v)};
 var gp=[];try{gp=JSON.parse(localStorage.getItem("gh2")||"null")||pl.map(function(n){return{name:n,diag:"",todos:[]}})}catch(e){}
-function save2(){try{localStorage.setItem("gh2",JSON.stringify(gp))}catch(e){}}
+function save2(){try{localStorage.setItem("gh2",JSON.stringify(gp))}catch(e){}changed()}
 function render(){var L=$("liste");L.textContent="";if(!gp.length){L.innerHTML='<p class="sub">Noch keine Pflanzen eingetragen.</p>';return}
  gp.forEach(function(p,i){var c=document.createElement("div");c.className="card";var b=document.createElement("b");b.textContent="🌱 "+p.name;c.append(b);
   if(p.diag){var d=document.createElement("div");d.textContent="Problem: "+p.diag;c.append(d)}
@@ -189,18 +179,17 @@ function render(){var L=$("liste");L.textContent="";if(!gp.length){L.innerHTML='
 $("bAdd").onclick=function(){var v=$("pname").value.trim();if(!v)return;gp.push({name:v,diag:"",todos:[]});$("pname").value="";save2();render()};
 $("bSave").onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.diagnose==="gesund"?"":cur.diagnose,todos:cur.schritte.map(function(s){return{t:s,done:false}})});save2();render();show("garten-s")};
 var curThumb='',beds=[],shop=[];try{beds=JSON.parse(localStorage.getItem('gb')||'[]');shop=JSON.parse(localStorage.getItem('gs')||'[]')}catch(e){}
-function saveX(){try{localStorage.setItem('gb',JSON.stringify(beds));localStorage.setItem('gs',JSON.stringify(shop))}catch(e){}}
+function saveX(){try{localStorage.setItem('gb',JSON.stringify(beds));localStorage.setItem('gs',JSON.stringify(shop))}catch(e){}changed()}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function el(tag,txt,cls){var e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
 async function ai(p,o){var sm=await window.claude.use('sample');if(!sm)throw 0;return o&&o.json?sm.json(p,o):sm(p,o)}
 function small(f,m){m=m||1024;return new Promise(function(res,rej){var im=new Image();im.onload=function(){var s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej()},'image/jpeg',.8)};im.onerror=rej;im.src=URL.createObjectURL(f)})}
 function durl(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)})}
 function d2b(u){var a=u.split(','),m=a[0].match(/:(.*?);/)[1],s=atob(a[1]),n=s.length,x=new Uint8Array(n);while(n--)x[n]=s.charCodeAt(n);return new Blob([x],{type:m})}
-function show(id){S.forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0);if(id==='home')remind();navAct(id)}
+function show(id){S.forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0);if(id==='home')changed();navAct(id)}
 function setDiag(d){$('bSave').classList.remove('hide');$('bRead').classList.remove('hide');d.mittel=(d.mittel||(d.diagnose==='Echter Mehltau'?['Mittel gegen Mehltau aus dem Gartencenter','Gartenschere']:[])).slice(0,4).map(String);cur=d;$('dName').textContent=d.diagnose==='gesund'?d.pflanze+': sieht gesund aus':d.pflanze+': wahrscheinlich '+d.diagnose;$('dBar').style.width=d.sicherheit+'%';$('dSure').textContent='Ich bin zu '+d.sicherheit+' % sicher.';$('stepsCard').innerHTML='<b>Was Sie tun können</b>'+d.schritte.map(function(s,i){return (i+1)+'. '+esc(s)}).join('<br>')+(d.mittel.length?'<br><b style="margin-top:10px">Das brauchen Sie</b>'+d.mittel.map(esc).join('<br>'):'');d.say=d.pflanze+(d.diagnose==='gesund'?' sieht gesund aus. ':' hat wahrscheinlich '+d.diagnose+'. Ich bin zu '+d.sicherheit+' Prozent sicher. Das können Sie tun: ')+d.schritte.join('. ');if(window.GH_AUTO!==0)speak(d.say)}
 $('bRead').onclick=function(){if(cur)speak(cur.say)};
 function chk(t,cb){var l=el('label');l.style.cssText='display:flex;gap:12px;align-items:flex-start;margin:10px 0';var k=el('input');k.type='checkbox';k.checked=!!t.done;k.style.cssText='width:28px;height:28px;flex:none';k.onchange=function(){t.done=k.checked;save2();saveX();cb()};var s=el('span',t.t);if(t.done)s.style.textDecoration='line-through';l.append(k,s);return l}
-function remind(){var R=$('remind');R.textContent='';gp.forEach(function(p){var t=(p.todos||[]).filter(function(x){return !x.done})[0];if(!t)return;var c=el('div',null,'card');c.append(el('b','🔔 Erinnerung: '+p.name));c.append(el('div','Haben Sie das schon erledigt? '+t.t));var b=el('button','✔ Ja, erledigt','small');b.style.marginTop='8px';b.onclick=function(){t.done=true;save2();remind()};c.append(b);R.append(c)})}
 async function kontroll(p,btn){var inp=el('input');inp.type='file';inp.accept='image/*';inp.onchange=async function(){var f=inp.files[0];if(!f)return;btn.textContent='Ich vergleiche …';var txt;try{var b=await small(f,800);var r=await ai(GB+'Das erste Bild zeigt die Pflanze "'+p.name+'" ('+(p.diag||'ohne Befund')+') vorher, das zweite nachher. Antworte NUR mit JSON: {"urteil":"besser, gleich oder schlechter","text":"höchstens 3 Sätze in einfachem Deutsch mit dem nächsten Schritt"}',{json:true,images:[d2b(p.img),b],cache:false});txt=String(r.urteil)+': '+String(r.text)}catch(e){txt='Der Vergleich ist hier nicht möglich.'+(p.img?'':' Es gibt noch kein erstes Foto.')}p.check=txt;save2();speak(txt);render()};inp.click()}
 async function kal(p,btn){btn.textContent='Einen Moment …';try{p.cal=(await ai(GB+'Heute ist der '+new Date().toLocaleDateString('de-DE')+'. Nenne in 3 bis 4 kurzen Zeilen, was bei der Pflanze "'+p.name+'" in den nächsten 4 Wochen zu tun ist. Einfaches Deutsch, jede Zeile beginnt mit einer Woche oder einem Datum.',{cache:false,modelTier:'quick'})).text}catch(e){p.cal='Der Kalender ist hier nicht verfügbar.'}save2();render()}
 async function teilen(p){var t='🌿 Gartenhelfer: '+p.name+(p.diag?' ('+p.diag+')':'')+'\n'+(p.todos||[]).map(function(x){return (x.done?'✅ ':'⬜ ')+x.t}).join('\n');try{if(navigator.share){await navigator.share({text:t});return}throw 0}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(t);alert('Der Text ist kopiert. Fügen Sie ihn in WhatsApp ein.')}catch(e2){prompt('Text zum Kopieren:',t)}}}
@@ -227,17 +216,13 @@ function render(){var L=$('liste'),SH=$('shop'),P=$('plan');L.textContent='';SH.
  beds.concat(['']).forEach(function(b){var m=gp.filter(function(p){return (p.bed||'')===b});if(b===''&&!m.length)return;var c=el('div',null,'card');c.style.display='none';fin(b,m);c.append(el('b','🟫 '+(b||'Ohne Beet')));c.append(el('div',m.length?m.map(function(p){return '🌱 '+p.name}).join('   '):'Noch leer'));P.append(c)})}
 $('bBed').onclick=function(){var v=$('bedname').value.trim();if(!v||beds.indexOf(v)>-1)return;beds.push(v);$('bedname').value='';saveX();render()};
 $('bSave').onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.diagnose==='gesund'?'':cur.diagnose,todos:cur.schritte.map(function(s){return {t:s,done:false}}),img:curThumb,at:Date.now()});cur.mittel.forEach(function(m){if(!shop.some(function(x){return x.t===m}))shop.push({t:m,done:false,src:'foto'})});save2();saveX();render();show('garten-s')};
-(function(){var d=new Date(),h=d.getHours(),m=d.getMonth()+1;$('hdate').textContent=$('datum').textContent;$('hgreet').textContent=h<11?'Guten Morgen!':h<18?'Guten Tag!':'Guten Abend!';$('hsun').textContent=(h>=19||h<6)?'🌙':'☀️';var T=m>=3&&m<=5?'Frühling: Jetzt aussäen und Beete vorbereiten. Gießen Sie lieber morgens.':m>=6&&m<=8?'Sommer: Gießen Sie früh am Morgen und mulchen Sie die Beete gegen Austrocknung.':m>=9&&m<=11?'Herbst: Jetzt Tulpenzwiebeln stecken und Laub von den Beeten rechen.':'Winter: Vogelfutter auffüllen und empfindliche Töpfe nah an die Hauswand stellen.';$('htip').textContent='💡 Tipp: '+T})();
-$('bGarten2').onclick=$('bGarten3').onclick=function(){$('bGarten').click()};
 function fehler(){cur=null;$('dName').textContent='Das hat leider nicht geklappt';$('dBar').style.width='0%';$('dSure').textContent='';$('stepsCard').textContent='Die KI ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal, am besten mit einem hellen Foto aus der Nähe.';$('bSave').classList.add('hide');$('bRead').classList.add('hide')}
 function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:var(--gr);color:var(--grtx);box-shadow:0 12px 30px -12px rgba(0,0,0,.45);padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},Math.max(2200,String(t).length*65))}
 var _bs=$('bSave').onclick;$('bSave').onclick=function(){if(!cur)return;_bs();toast('Zu „Mein Garten“ hinzugefügt ✔')};
-$('foto').removeAttribute('capture');
 function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b,i){b.classList.toggle('on',M[id]===i)})}
-var nav=el('nav');nav.id='nav';[['🏠','Start',function(){show('home')}],['🎤','Fragen',function(){$('bAsk').click()}],['📅','Woche',function(){$('bWoche').click()}],['🌱','Garten',function(){$('bGarten').click()}]].forEach(function(a){var b=el('button');b.append(el('i',a[0]),a[1]);b.onclick=a[2];nav.append(b)});document.body.append(nav);navAct('home');
+var nav=el('nav');nav.id='nav';[['🏠','Start',function(){show('home')}],['🎤','Fragen',function(){GH_GO.chat()}],['📅','Woche',function(){GH_GO.woche()}],['🌱','Garten',function(){GH_GO.garten()}]].forEach(function(a){var b=el('button');b.append(el('i',a[0]),a[1]);b.onclick=a[2];nav.append(b)});document.body.append(nav);navAct('home');
 var Z=1;try{Z=+localStorage.getItem('gz')||1}catch(e){}
 function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;try{localStorage.setItem('gz',Z)}catch(e){}}setZ(Z);
-(function(){var p=el('p','Schriftgröße  ','note');p.style.textAlign='center';[['A−',-.1],['A+',.1]].forEach(function(a){var b=el('button',a[0],'small alt');b.style.padding='8px 16px';b.onclick=function(){setZ(Z+a[1])};p.append(b)});$('home').append(p)})();
 (function(){var r=el('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px';['Tomaten gelb','Rosen schneiden','Schnecken','Frost'].forEach(function(t){var b=el('button',t,'small alt');b.style.margin='0';b.onclick=function(){$('q').value=t;$('bSend').click()};r.append(b)});$('q').after(r)})();
 ['q','pname','bedname'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){var m={q:'bSend',pname:'bAdd',bedname:'bBed'};$(m[i]).click()}})});
 var SAIS={w:[['🐦','Vögel füttern','Futterstelle auffüllen und sauber halten.'],['🪴','Töpfe schützen','Empfindliche Pflanzen nah an die Hauswand stellen.'],['✂️','Bäume prüfen','Bei frostfreiem Wetter totes Holz entfernen.'],['💧','Immergrüne gießen','An frostfreien Tagen etwas gießen.']],f:[['🌱','Aussaat planen','Salat, Radieschen und Kräuter können Sie jetzt säen.'],['🌹','Rosen schneiden','Wenn die Forsythien blühen, Rosen kräftig zurückschneiden.'],['🧤','Beete lockern','Boden auflockern und Kompost einarbeiten.'],['🐌','Schnecken im Blick','Junge Pflanzen früh schützen.']],s:[['💧','Früh gießen','Am besten morgens, direkt am Boden.'],['🍅','Tomaten ausgeizen','Seitentriebe entfernen und hochbinden.'],['🌿','Mulchen','Eine Schicht Rasenschnitt hält die Erde feucht.'],['🌸','Verblühtes entfernen','So blühen viele Pflanzen länger.']],h:[['🍂','Laub rechen','Von Rasen und Beeten entfernen.'],['🌷','Zwiebeln stecken','Tulpen und Narzissen bis zum ersten Frost.'],['🌹','Rosen anhäufeln','Etwas Erde schützt vor Frost.'],['🌺','Dahlien ausgraben','Knollen trocknen lassen, kühl lagern.']]};
@@ -246,8 +231,6 @@ function rw(list,note){var T=$('todos');T.textContent='';list.forEach(function(t
 var wkKey='',wkData=null;
 async function woche(){var d=new Date(),names=gp.map(function(p){return p.name}).join(', '),key=d.toDateString()+names;$('wsub').textContent=d.toLocaleDateString('de-DE',{month:'long',year:'numeric'});if(wkKey===key&&wkData){rw(wkData);return}rw(SAIS[sais()],'Persönlicher Plan wird erstellt …');
  try{var r=await ai(GB+'Heute ist der '+d.toLocaleDateString('de-DE')+'. Erstelle fünf Gartenaufgaben für diese Woche.'+(names?' Im Garten wachsen: '+names+'.':'')+' Antworte NUR mit JSON: {"aufgaben":[{"emoji":"ein Emoji","titel":"kurz","text":"ein Satz in einfachem Deutsch"}]}',{json:true,cache:false});var L=(r.aufgaben||[]).slice(0,6).map(function(a){return [String(a.emoji||'🌿'),String(a.titel||''),String(a.text||'')]}).filter(function(a){return a[1]});if(!L.length)throw 0;wkKey=key;wkData=L;rw(L)}catch(e){rw(SAIS[sais()],'Allgemeine Aufgaben für die Jahreszeit')}}
-$('bWoche').onclick=function(){show('woche-s');woche()};
-remind();
 </script>
 <style>
 #gear,#sunbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:25;width:46px;height:46px;border-radius:50%;padding:0;margin:0;font-size:26px;line-height:1;background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 10px rgba(0,0,0,.15)}
@@ -268,22 +251,19 @@ remind();
 var DEF={name:'',theme:'auto',rate:.9,auto:1,rem:1,reg:'',erf:'',col:'g',con:0,fnt:'',lh:1.5,hero:1},SET=Object.assign({},DEF);
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gset')||'{}'))}catch(e){}
 function sv(){try{localStorage.setItem('gset',JSON.stringify(SET))}catch(e){}}
-var S0=$('hgreet').textContent,GB0=GB,RATE=.9;
+var GB0=GB,RATE=.9;
 S.push('set-s');
 try{var sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){try{u.rate=RATE}catch(e){}sp(u)}}catch(e){}
-var R0=remind;remind=function(){if(!SET.rem){$('remind').textContent='';return}R0();gp.forEach(function(p){if(p.at&&p.todos&&p.todos.length&&p.todos.every(function(t){return t.done})&&!p.check&&Date.now()-p.at>6048e5){var c=el('div',null,'card');c.append(el('b','📸 Kontrollfoto: '+p.name),el('div','Wie geht es der Pflanze? Ein neues Foto zeigt, ob es besser ist.'));var b=el('button','Zu meinem Garten','small');b.style.marginTop='8px';b.onclick=function(){$('bGarten').click()};c.append(b);$('remind').append(c)}})};
 var CO={g:['#1f4d3a','#8cc4a8','#1f4d3a','#6f9c8a'],b:['#1d3f5c','#93b9d8','#1d3f5c','#6f8fa8'],r:['#6b2a40','#d9a3b6','#5e2639','#a8707f'],o:['#6e4314','#d8b07a','#5e3a12','#a8855a']};
 function look(){var d=document.documentElement,st=d.style,dark=SET.theme==='dark'||(SET.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=CO[SET.col]||CO.g;if(SET.con===2)dark=false;
 st.setProperty('--gr',dark?c[1]:c[0]);st.setProperty('--grtx',dark?'#0d1612':'#fff');st.setProperty('--h1',c[2]);st.setProperty('--h2',c[3]);
 var V=dark?{'--tx':'#fff','--mut':'#e6e6e6','--bd':'#9aa896','--bg':'#000','--card':'#111'}:{'--tx':'#000','--mut':'#222','--bd':'#5c5c4c','--bg':'#fff','--card':'#fff'};
 Object.keys(V).forEach(function(k){if(SET.con)st.setProperty(k,V[k]);else st.removeProperty(k)});
-d.classList.toggle('hc',!!SET.con);d.classList.toggle('sunm',SET.con===2);document.body.style.fontFamily=SET.fnt;document.body.style.lineHeight=SET.lh;
-var h=$('home').querySelector('.hero'),v=SET.hero?'':'none';h.querySelector('.sun').style.display=h.querySelector('.tip').style.display=v;h.querySelector('h1').style.paddingRight=SET.hero?'':'0'}
+d.classList.toggle('hc',!!SET.con);d.classList.toggle('sunm',SET.con===2);document.body.style.fontFamily=SET.fnt;document.body.style.lineHeight=SET.lh;}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){look()})}catch(e){}
 function app(){var d=document.documentElement;if(SET.theme==='auto')d.removeAttribute('data-theme');else d.setAttribute('data-theme',SET.theme);
-$('hgreet').textContent=SET.name?S0.replace('!',', '+SET.name+'!'):S0;
 GB=GB0+(SET.reg?'Der Garten liegt hier: '+SET.reg+'. ':'')+(SET.erf?'Erfahrung der Person: '+SET.erf+'. Passe die Erklärungen daran an. ':'');
-RATE=SET.rate;window.GH_AUTO=SET.auto;look();remind()}
+RATE=SET.rate;window.GH_AUTO=SET.auto;look();changed()}
 window.regSel=function(v,fn){var i=document.createElement('input');i.type='text';i.value=v||'';i.style.cssText='font:inherit;width:100%;padding:14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)';i.onchange=function(){fn(i.value.trim())};return i};
 var C=[['g_reg','reg',[['Keine Angabe',''],['Norden','Norddeutschland'],['Mitte','Mitteldeutschland'],['Süden','Süddeutschland'],['Alpen','Alpenraum']]],
 ['g_erf','erf',[['Keine Angabe',''],['Anfänger','Anfänger'],['Etwas','mit etwas Erfahrung'],['Viel','sehr erfahren']]],
@@ -297,8 +277,6 @@ var fz=$('g_fz');[['A−',-.1],['A+',.1]].forEach(function(a){var b=el('button',
 $('sName').value=SET.name;$('sName').oninput=function(){SET.name=this.value.trim().slice(0,20);sv();app()};
 var g=el('button','⚙️');g.id='gear';g.setAttribute('aria-label','Einstellungen');g.onclick=function(){draw();show('set-s')};document.body.append(g);var sb=el('button','☀️');sb.id='sunbtn';sb.setAttribute('aria-label','Sonnenmodus ein oder aus');sb.onclick=function(){SET.con=SET.con===2?0:2;sv();app();draw()};document.body.append(sb);
 $('sBack').onclick=function(){show('home')};
-$('bGarten2').onclick=function(){if(!shop.length){toast('Die Einkaufsliste ist noch leer. Sie füllt sich nach einer Foto-Prüfung.');return}$('bGarten').click();setTimeout(function(){$('shop').scrollIntoView()},60)};
-$('bGarten3').onclick=function(){$('bGarten').click();setTimeout(function(){$('bedname').previousElementSibling.scrollIntoView()},60)};
 var dl=$('sDel');function dr(){dl.dataset.s='';dl.textContent='Alle Daten löschen';dl.style.borderColor=''}
 dl.onclick=function(){if(dl.dataset.s!=='1'){dl.dataset.s='1';dl.textContent='Wirklich alles löschen? Noch einmal tippen';dl.style.borderColor='#c92a2a';setTimeout(dr,5000);return}
 gp.length=0;beds.length=0;shop.length=0;pl.length=0;save();save2();saveX();Object.assign(SET,DEF);sv();setZ(1);dr();$('sName').value='';app();draw();render();toast('Alle Daten gelöscht ✔')};
@@ -343,7 +321,7 @@ var nb=el('button','➡ Nächste Woche','small alt');nb.style.margin='0';nb.oncl
 if(it.own){var d=el('button','Löschen','small alt');d.style.margin='0';d.onclick=function(){if(d.dataset.s!=='1'){d.dataset.s='1';d.textContent='Wirklich löschen?';d.style.borderColor='#c92a2a';setTimeout(function(){d.dataset.s='';d.textContent='Löschen';d.style.borderColor=''},4000);return}TK.splice(TK.indexOf(x),1);st();wk()};r.append(d)}
 c.append(r);list.append(c)});
 if(later)list.append(el('p',later+(later===1?' weitere Aufgabe':' weitere Aufgaben')+' für spätere Wochen.','note'));if(window.reward)reward(L,list)}
-$('bWoche').onclick=function(){show('woche-s');wk()};
+GH_GO.woche=function(){show('woche-s');wk()};
 })();
 </script>
 <script>
@@ -355,7 +333,7 @@ function cl(n,d,m){n=Math.round(+n);return n>=1&&n<=(m||3)?n:d}
 window.mk=async function(p,b){try{var r=await ai(GB+'Heute ist der '+new Date().toLocaleDateString('de-DE')+'. Pflanze: "'+p.name+'"'+(p.diag?' (Problem: '+p.diag+')':'')+'. Erstelle einen Pflegeplan für die nächsten 4 Wochen mit höchstens 2 Aufgaben pro Woche und bewerte, wie wichtig die Pflanze jetzt ist. Antworte NUR mit JSON: {"prioritaet":Zahl 1 bis 3 (3 ist dringend),"aufgaben":[{"woche":Zahl 1 bis 4,"text":"kurz in einfachem Deutsch","prioritaet":Zahl 1 bis 3,"aufwand":Zahl 1 bis 3}]}',{json:true,cache:false,modelTier:'quick'});
 p.pri=cl(r.prioritaet,2);p.cs=iso(mon());p.cal2=(r.aufgaben||[]).slice(0,8).map(function(x){return {t:String(x.text||'').slice(0,120),wk:cl(x.woche,1,4)-1,pri:cl(x.prioritaet,p.pri),eff:cl(x.aufwand,2),done:false}}).filter(function(x){return x.t});
 save2();render();toast('Plan und Priorität für '+p.name+' sind im Wochenplan')}catch(e){if(b)toast('Der Plan ist gerade nicht möglich. Bitte später noch einmal versuchen.')}};
-var KS=el('section');KS.id='kal-s';KS.className='hide';KS.innerHTML='<button class="back" id="kBack">← Zurück</button><h2>📆 Kalender</h2><div id="kPick" class="seg"></div><div id="kBody"></div>';$('garten-s').after(KS);S.push('kal-s');$('kBack').onclick=function(){$('bGarten').click()};
+var KS=el('section');KS.id='kal-s';KS.className='hide';KS.innerHTML='<button class="back" id="kBack">← Zurück</button><h2>📆 Kalender</h2><div id="kPick" class="seg"></div><div id="kBody"></div>';$('garten-s').after(KS);S.push('kal-s');$('kBack').onclick=function(){GH_GO.garten()};
 function paint(){var p=CP,B=$('kBody'),P=$('kPick');B.textContent='';P.textContent='';gp.forEach(function(q){var b=el('button',q.name,'alt'+(q===p?' on':''));b.onclick=function(){CP=q;paint()};P.append(b)});
 if(!p){B.append(el('p','Noch keine Pflanzen. Tragen Sie zuerst eine Pflanze ein.','sub'));return}
 if(!p.cal2){var c0=el('div',null,'card'),g=el('button','🔄 Plan erneut versuchen');c0.append(el('b','Der Plan für '+p.name+' wird automatisch erstellt.'));g.style.marginTop='10px';g.onclick=async function(){g.textContent='Einen Moment …';await mk(p,g);paint()};c0.append(g);B.append(c0);return}
@@ -378,7 +356,7 @@ var ST=0,GP=null,GT='f',tm=null,TR={};try{ST=+localStorage.getItem('gstar')||0}c
 function iso(z){z=new Date(z);return z.getFullYear()+'-'+('0'+(z.getMonth()+1)).slice(-2)+'-'+('0'+z.getDate()).slice(-2)}
 function mon(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function lvl(){return ST>=16?['🌳','Grüner Daumen',99]:ST>=8?['🌻','Gartenprofi',16]:ST>=3?['🌿','Hobbygärtner',8]:['🌱','Gartenneuling',3]}
-function star(){ST++;try{localStorage.setItem('gstar',ST)}catch(e){}rt()}
+function star(){ST++;try{localStorage.setItem('gstar',ST)}catch(e){}}
 function party(){for(var i=0;i<36;i++){var s=el('span',['🎉','🌸','🌿','⭐','🍅','🌻'][i%6]);s.style.cssText='position:fixed;top:-40px;left:'+Math.random()*95+'%;font-size:'+(22+Math.random()*22)+'px;z-index:60;pointer-events:none;animation:fall '+(2+Math.random()*2)+'s linear '+Math.random()*.8+'s forwards';document.body.append(s);setTimeout(function(e){e.remove()},5200,s)}}
 window.win=function(){gp.forEach(function(p){if(p.cal2&&p.cal2.length&&!p.won&&p.cal2.every(function(x){return x.done})){p.won=Date.now();save2();star();party();toast('🏅 Abzeichen für '+p.name+'!')}})};
 window.reward=function(L,list){var s=iso(mon());if(L.length&&L.every(function(i){return i.r.done})){var c=el('div',null,'card');c.append(el('b','🏆 Geschafft!'),el('div','Alle Aufgaben dieser Woche sind erledigt. Das gibt einen Wochenstern.'));c.style.borderColor='#f08c00';list.prepend(c);if(localStorage.getItem('gw')!==s){try{localStorage.setItem('gw',s)}catch(e){}star();party();toast('⭐ Wochenstern verdient!')}}win()};
@@ -404,7 +382,7 @@ if(fo.length>1){var cm=el('div',null,'card'),w=el('div'),a=el('img'),b2=el('img'
 var zb=el('button','▶ Zeitraffer abspielen','alt'),zi=el('img'),zc=el('div',null,'note');zi.style.cssText='width:100%;border-radius:14px;display:none;margin-top:8px;aspect-ratio:4/3;object-fit:cover';zb.onclick=function(){clearInterval(tm);var i=0,n=0;zi.style.display='block';function s(){zi.src=fo[i].img;zc.textContent='Tag '+Math.round((fo[i].d-fo[0].d)/864e5)+' · '+dt(fo[i]);i=(i+1)%fo.length;if(++n>fo.length*2)clearInterval(tm)}s();tm=setInterval(s,1000)};B.append(zb,zi,zc)}
 fo.slice().reverse().forEach(function(ph){var i=fo.indexOf(ph),c=el('div',null,'card'),im=el('img'),rm=el('button','Foto entfernen','small alt');im.src=ph.img;im.style.cssText='width:100%;border-radius:14px;margin-bottom:8px';c.append(im,el('b',(i===0?'🌱 Start':'📸 Kontrolle '+i)+' · '+dt(ph)),el('div',ph.note||''));rm.style.marginTop='8px';rm.onclick=function(){if(rm.dataset.s!=='1'){rm.dataset.s='1';rm.textContent='Wirklich entfernen?';rm.style.borderColor='#c92a2a';setTimeout(function(){rm.dataset.s='';rm.textContent='Foto entfernen';rm.style.borderColor=''},4000);return}p.fotos=fo.filter(function(x){return x!==ph});save2();paintG()};c.append(rm);B.append(c)})}
 window.paintG=paintG;
-var tile=el('button',null,'tile t5 wide'),sm=el('small');tile.append(el('span','🖼','em'),'Galerie und Erfolge',sm);function rt(){sm.textContent='⭐ '+ST+' · '+lvl()[1]}rt();tile.onclick=function(){GP=GP||gp[0]||null;paintG();show('gal-s')};window.GH_GAL=function(t){GT=t||'f';GP=GP||gp[0]||null;paintG();show('gal-s')};window.GH_STARS=function(){return {n:ST,lvl:lvl()}};$('home').querySelector('.grid').append(tile);
+window.GH_GAL=function(t){GT=t||'f';GP=GP||gp[0]||null;paintG();show('gal-s')};window.GH_STARS=function(){return {n:ST,lvl:lvl()}};
 ensure();
 })();
 </script>
@@ -421,7 +399,7 @@ ensure();
 var TK=[],VM=new Date(),SD,MODE='m',SI=0,OK={},SRT=[['pri',-1,'Priorität ↓'],['pri',1,'Priorität ↑'],['eff',-1,'Aufwand ↓'],['eff',1,'Aufwand ↑'],['az',1,'A bis Z']];
 try{TK=JSON.parse(localStorage.getItem('gt')||'[]')}catch(e){}
 var EF=['','Gering','Mittel','Hoch'];
-function stT(){try{localStorage.setItem('gt',JSON.stringify(TK))}catch(e){}}
+function stT(){try{localStorage.setItem('gt',JSON.stringify(TK))}catch(e){}changed()}
 window.GH_TK=TK;window.GH_TKSAVE=stT;
 function iso(z){z=new Date(z);return z.getFullYear()+'-'+('0'+(z.getMonth()+1)).slice(-2)+'-'+('0'+z.getDate()).slice(-2)}
 function D(s){return new Date(s+'T12:00:00')}
@@ -485,13 +463,12 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/gh-indoor.js"></script>
 <script src="/gh-planner.js"></script>
 <script src="/gh-simple.js"></script>
-<script src="/gh-home.js"></script>
 <script src="/gh-i18n.js"></script>
 <script src="/gh-account.js"></script>
 <link rel="stylesheet" href="/gh-design.css">
 <script src="/gh-design.js"></script>
 <script src="/gh-statusbar.js"></script>
-<script src="/gh-home-layout.js"></script>
+<script src="/app/gh-app.js"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});</script>
 </body>
 </html>

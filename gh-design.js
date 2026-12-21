@@ -28,8 +28,6 @@
   };
   function svg(n) { return '<svg class="ghi-svg" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
   window.GH_SVG = svg;
-  var EMO = { '📷': 'camera', '💬': 'chat', '📅': 'plan', '🌱': 'leaf', '🛒': 'list', '🗺️': 'map', '🗺': 'map', '🖼': 'gallery', '🖼️': 'gallery' };
-  Array.prototype.forEach.call(document.querySelectorAll('.tile .em'), function (e) { var n = EMO[e.textContent.trim()]; if (n) e.innerHTML = svg(n); });
   var gr = $('gear'); if (gr) gr.innerHTML = svg('settings');
   var sn = $('sunbtn'); if (sn) sn.innerHTML = svg('sun');
   var top = el('header'); top.id = 'topbar';
@@ -50,10 +48,10 @@
     nav.textContent = '';
     // Fünf Reiter, Start in der Mitte
     var TABS = [
-      ['leaf', 'Garten', 'garten-s', function () { var b = $('bGarten'); if (b) b.click(); else window.show('garten-s'); }],
-      ['plan', 'Plan', 'woche-s', function () { var b = $('bWoche'); if (b) b.click(); else window.show('woche-s'); }],
+      ['leaf', 'Garten', 'garten-s', function () { window.GH_GO.garten(); }],
+      ['plan', 'Plan', 'woche-s', function () { window.GH_GO.woche(); }],
       ['home', 'Start', 'home', function () { window.show('home'); }],
-      ['chat', 'Chat', 'ask-s', function () { var b = $('bAsk'); if (b) b.click(); else window.show('ask-s'); }],
+      ['chat', 'Chat', 'ask-s', function () { window.GH_GO.chat(); }],
       ['gallery', 'Galerie', 'gal-s', function () { if (window.GH_GAL) window.GH_GAL('f'); }]
     ];
     TABS.forEach(function (t) {

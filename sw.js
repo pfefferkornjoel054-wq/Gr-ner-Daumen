@@ -1,6 +1,6 @@
 // Service Worker: macht die App installierbar und offline nutzbar.
 // Nach jeder Änderung an der App die Versionsnummer erhöhen, damit alle Geräte die neue Fassung laden.
-var VERSION = 'gh-v10';
+var VERSION = 'gh-v11';
 var SHELL = [
     '/',
     '/index.html',
@@ -16,7 +16,6 @@ var SHELL = [
     '/gh-chat.js',
     '/gh-design.css',
     '/gh-design.js',
-    '/gh-home.js',
     '/gh-i18n.js',
     '/gh-indoor.js',
     '/gh-planner.js',
@@ -32,7 +31,8 @@ var SHELL = [
     '/gh-storage.js',
     '/gh-photos.js',
     '/gh-statusbar.js',
-    '/gh-home-layout.js',
+    '/app/gh-app.js',
+    '/app/gh-app.css',
     '/icons/icon-192.png',
     '/icons/icon-512.png'
 ];

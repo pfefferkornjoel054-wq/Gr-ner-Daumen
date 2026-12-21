@@ -98,3 +98,44 @@ test('Englisch: feste Texte sind sofort übersetzt, ohne KI', async ({ page }) =
   await expect(page.locator('#nav button').nth(2)).toHaveText('Home');
   await expect(page.locator('.gh-week .gh-wmore')).toHaveText('All tasks →');
 });
+
+test('Startseite: Einkaufszettel zählt offene Sachen sofort mit', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS, gs: JSON.stringify([{ t: 'Erde', done: false }, { t: 'Schere', done: false }]) } });
+  await expect(page.locator('.gh-shop small')).toHaveText('2 offen');
+  await page.evaluate(() => { window.shop[0].done = true; window.saveX(); });
+  await expect(page.locator('.gh-shop small')).toHaveText('1 offen');
+  await page.locator('.gh-shop').click();
+  await expect(page.locator('#shop-s')).not.toHaveClass(/hide/);
+});
+
+test('Startseite: abgehakte Aufgabe verschwindet und bleibt gespeichert', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS } });
+  await page.locator('.gh-week .gpl-task input').first().click();
+  await expect(page.locator('.gh-week .gpl-task')).toHaveCount(1);
+  await expect(page.locator('.gh-week .gpl-task')).toContainText('Rosen düngen');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gh2'))[0].todos[0].done)).toBe(true);
+  await page.locator('.gh-week .gpl-task input').click();
+  await expect(page.locator('.gh-wdone')).toHaveText('Alles erledigt. Gut gemacht!');
+});
+
+test('Startseite: erste Pflanze anlegen, Name in der Begrüßung', async ({ page }) => {
+  await openApp(page, { local: { gh2: '[]' } });
+  await page.locator('.gh-first button').click();
+  await page.getByPlaceholder('Name, z. B. Tomate oder Monstera').fill('Tomate');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.getByRole('button', { name: 'Weiß ich noch nicht' }).click();
+  await expect(page.locator('.gh-first')).toHaveCount(0);
+  await page.locator('#gear').click();
+  await page.locator('#sName').fill('Klaus');
+  await page.locator('#nav button', { hasText: 'Start' }).click();
+  await expect(page.locator('#home h1')).toContainText(', Klaus!');
+});
+
+test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS } });
+  const chooser = page.waitForEvent('filechooser');
+  await page.locator('.tile', { hasText: 'Foto machen' }).click();
+  await chooser;
+  await page.locator('.gh-plan').click();
+  await expect(page.locator('#garten-s')).toHaveClass(/gv-map/);
+});

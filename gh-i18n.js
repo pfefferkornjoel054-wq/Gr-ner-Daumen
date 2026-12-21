@@ -38,8 +38,6 @@
     if (d && d.set) Object.defineProperty(K.prototype, 'lang', { get: d.get, configurable: true, set: function (v) { d.set.call(this, v === 'de-DE' ? loc : v); } });
   });
 
-  // Datum oben in der gewählten Sprache (wurde vor diesem Skript auf Deutsch gesetzt)
-  ['datum', 'hdate'].forEach(function (id) { var e = document.getElementById(id); if (e) { e.textContent = new Date().toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }); e.setAttribute('translate', 'no'); } });
   // Übersetzung der Oberfläche
   var CK = 'gtr_' + lang, cache = {}, pend = {}, fail = {}, busy = false, tm = 0, t2 = 0, seen = new WeakMap(), seenP = new WeakMap();
   try { cache = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (e) {}

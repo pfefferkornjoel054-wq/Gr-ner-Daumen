@@ -186,14 +186,13 @@ img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 
 .gpl-tray .note{margin-top:2px}
 
 /* Startseite */
-.gpl-dup,.gpl-hide-rem{display:none!important}
-.gpl-today{padding:18px 18px 14px}
+.gh-first{padding:18px 18px 14px}
 .gpl-thd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}.gpl-thd h3{margin:0;font-size:23px}
 .gpl-task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}
 .gpl-task input{width:26px;height:26px;flex:none;margin:1px 0 0;accent-color:var(--gr)}
 .gpl-task span{display:block}.gpl-task small{display:block;color:var(--mut);font-size:14.5px}
 .gpl-task.done>span>span{text-decoration:line-through;color:var(--mut)}
-.gpl-today>button{margin:8px 0 0}
+.gh-first>button{margin:8px 0 0}
 
 /* ---------- Einfache Bedienung ---------- */
 body.gh-simple .gh-pro{display:none!important}

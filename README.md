@@ -12,6 +12,13 @@ Garten-App mit großer Schrift und einfacher Sprache. Läuft als Web-App auf Ver
 - `ALLOWED_ORIGIN` – Adresse der App, z. B. `https://deine-app.vercel.app`
 - Fehler der Nutzer: Vercel → Projekt → Logs, nach „App-Fehler“ filtern
 
+## Aufbau
+Die App zieht Bildschirm für Bildschirm auf das Framework Preact um.
+- `src/` – neuer Code. Schon umgezogen: Startseite (`src/home/`)
+- `src/legacy.js` – einzige Verbindung zwischen neuem und altem Code
+- `app/` – daraus erzeugte Dateien, nicht von Hand ändern. Nach Änderungen in `src/`: `npm run bundle` und `app/` mit einchecken
+- `index.html` und `gh-*.js` – alle anderen Bildschirme
+
 ## Tests
 ```
 npm install
