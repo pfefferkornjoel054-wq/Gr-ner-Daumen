@@ -168,7 +168,7 @@ test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) =>
   await page.locator('.tile', { hasText: 'Foto machen' }).click();
   await chooser;
   await page.locator('.gh-plan').click();
-  await expect(page.locator('#garten-s')).toHaveClass(/gv-map/);
+  await expect(page.locator('#garten-s .gpl-svg')).toBeVisible();
 });
 
 const openShop = async (page, opts) => { const errors = await openApp(page, opts); await page.locator('.tile.gh-shop').click(); return errors; };

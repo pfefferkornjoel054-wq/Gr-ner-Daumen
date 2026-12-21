@@ -28,7 +28,8 @@ export function showTutorial() {
 }
 
 export const go = (screen) => window.GH_GO[screen]();
-export const addPlant = () => window.GH_ADD_PLANT();
+export const openCamera = () => document.getElementById('foto').click();
+export const notifyChange = () => window.changed(); // ohne zu speichern
 export const toast = (text) => window.toast(text);
 export const zoom = (step) => window.setZ(window.Z + step);
 
@@ -37,21 +38,13 @@ export function saveTasks() {
   window.GH_TKSAVE();
 }
 export const savePlants = () => window.save2();
-// Alles sichern und die alten Bildschirme auffrischen
 export function saveGarden() {
   saveTasks();
   window.saveX();
-  window.render();
 }
 // Wochenstern und Abzeichen vergeben, wenn alles erledigt ist
 export const stars = () => window.GH_STARS();
 export const reward = (tasksThisWeek) => window.reward(tasksThisWeek);
-// Beet in der Garten-Liste aufgeklappt zeigen
-export function unfoldBed(bed) {
-  window.OPEN = window.OPEN || {};
-  window.OPEN['b:' + bed] = true;
-}
-
 export const gardenerPrompt = () => window.GB;
 export const askAI = async (prompt, options) => (await window.claude.use('sample'))(prompt, options);
 export const askJSON = async (prompt, options) => (await window.claude.use('sample')).json(prompt, options);
@@ -66,9 +59,6 @@ export async function deleteCloudPhotos() {
   try { if (window.GH_PHOTOS_DELETE_CLOUD) await window.GH_PHOTOS_DELETE_CLOUD(); }
   catch (e) { console.error(e); }
 }
-
-// Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
-export const redrawGarden = () => window.render();
 
 // Neuen Bildschirm für die alten Skripte erreichbar machen
 export function provideScreen(name, id) { window.GH_GO[name] = () => window.show(id); }

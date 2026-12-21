@@ -106,8 +106,7 @@ select{width:100%;margin-bottom:10px}
 .tile.t1 small{color:rgba(248,245,236,.78)}
 
 /* Seiten, die per Reiter erreichbar sind */
-#garten-s>.back,#shop-s>.back{display:none}
-#garten-s h2:first-of-type{margin-top:8px}
+#shop-s>.back{display:none}
 
 /* Foto-Check: Bild im Bogen, wie die Startseite */
 img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 50%,transparent),0 0 0 6px var(--card),var(--sh2);margin:8px 0 22px}
@@ -132,52 +131,6 @@ img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 
 .sunm img.prev{border-radius:16px;box-shadow:none}
 .hc .card,.hc .tile{box-shadow:none}
 
-/* ---------- Planer: Garten- und Wohnungsansicht ---------- */
-.gpl-seg{margin:4px 0 14px}
-.gpl-hide-h{display:none}
-#garten-s:not(.gv-map) .gpl-wrap{display:none}
-#garten-s.gv-map #liste,#garten-s.gv-map .gpl-newbtn,#garten-s.gv-map .gpl-new,#garten-s.gv-map #shop,#garten-s.gv-map #plan,#garten-s.gv-map>h2{display:none}
-.gpl-newbtn{background:none;color:var(--gr);border:1.5px dashed color-mix(in srgb,var(--gr) 55%,transparent);box-shadow:none;margin-top:6px}
-.gpl-new b{margin:12px 0 6px;color:var(--mut);font-size:15px}.gpl-new b:first-child{margin-top:0}
-.gpl-box{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--bd),0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--brass) 40%,transparent),var(--sh2);margin:6px 0 14px;background:var(--card)}
-.gpl-svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.gpl-wrap.drawing .gpl-svg{cursor:crosshair}
-.gpl-it{cursor:grab}.gpl-it.sel{cursor:grabbing}
-.gpl-selbox{fill:none;stroke:var(--brass);stroke-width:.07;stroke-dasharray:.2 .12}
-.gpl-handle{fill:#fff;stroke:var(--brass);stroke-width:.08;cursor:nwse-resize}
-.gpl-lab text{fill:#14231c;font-family:var(--sans);font-weight:650}
-.gpl-wall{stroke:#2b2f2c;stroke-width:.16;stroke-linecap:square}.gpl-wall.sel{stroke:var(--brass)}.gpl-wall.draft{stroke:var(--brass);stroke-dasharray:.25 .15}
-.gpl-draft{fill:color-mix(in srgb,var(--brass) 18%,transparent);stroke:var(--brass);stroke-width:.06;stroke-dasharray:.25 .15}
-.gpl-hint{position:absolute;left:10px;right:10px;top:10px;text-align:center;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:9px 12px;font-size:15.5px;font-weight:600;box-shadow:var(--sh);pointer-events:none}
-.gpl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-.gpl-bar button{margin:0;flex:1 1 auto}
-.gpl-bar button.pri{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
-.gpl-bar button.warn{color:#a3261f}
-.gpl-cap{flex-basis:100%;font-family:var(--serif);font-weight:600;font-size:21px}
-.gpl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
-.gpl-chip{display:flex;align-items:center;gap:6px;width:auto;margin:0;min-height:44px;padding:4px 12px 4px 4px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:999px;font-size:15.5px}
-.gpl-chip svg{width:36px;height:36px}.gpl-chip.txt{padding:8px 14px}
-.gpl-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gpl-pk{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:10px 4px;min-height:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none;font-size:14.5px;border-radius:16px}
-.gpl-pk svg{width:56px;height:56px}
-.gpl-ov{position:fixed;inset:0;z-index:70;background:rgba(10,20,15,.38);display:flex;align-items:flex-end;justify-content:center;animation:ghFade .2s}
-.gpl-sheet{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh2);animation:ghUp .28s cubic-bezier(.2,.8,.2,1)}
-.gpl-shd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.gpl-shd h3{flex:1;margin:0;font-size:24px}
-.gpl-x{width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
-.gpl-stage{height:200px;display:grid;place-items:center;border-radius:22px;background:radial-gradient(80% 70% at 50% 30%,#fff,var(--gr-soft));margin-bottom:6px}
-.gpl-stage svg{height:190px;width:190px}
-@keyframes ghUp{from{transform:translateY(40px);opacity:0}}@keyframes ghFade{from{opacity:0}}
-.gpl-sway{transform-box:fill-box;transform-origin:50% 100%;animation:ghSway 3.8s ease-in-out infinite alternate}
-@keyframes ghSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
-.gpl-grow.on{transform-box:fill-box;transform-origin:50% 100%;animation:ghGrow .9s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes ghGrow{from{transform:scale(.05)}}
-.gpl-ripple{transform-box:fill-box;transform-origin:50% 50%;animation:ghRip 3s ease-out infinite}
-@keyframes ghRip{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
-.gpl-fly{animation:ghFly 22s linear infinite}
-@keyframes ghFly{0%{transform:translate(2px,9px) scale(1.5)}25%{transform:translate(7px,4px) scale(1.5)}50%{transform:translate(13px,6px) scale(1.5)}75%{transform:translate(9px,10px) scale(1.5)}100%{transform:translate(2px,9px) scale(1.5)}}
-@media (prefers-reduced-motion:reduce){.gpl-sway,.gpl-grow.on,.gpl-ripple,.gpl-fly{animation:none}}
-.gpl-tray .note{margin-top:2px}
-
 /* Startseite */
 .gh-first{padding:18px 18px 14px}
 .gpl-thd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}.gpl-thd h3{margin:0;font-size:23px}
@@ -189,9 +142,6 @@ img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 
 
 /* ---------- Einfache Bedienung ---------- */
 body.gh-simple .gh-pro{display:none!important}
-.gpl-newbtn{background:var(--gr);color:var(--grtx);border:0;box-shadow:var(--sh)}
-.gpl-q{font-family:var(--serif);font-weight:600;font-size:23px;margin:4px 0 6px}
-.gpl-stage p{margin:0}
 .gh-sw{display:flex;align-items:center;gap:14px;padding:6px 0 14px;cursor:pointer}
 .gh-sw span{flex:1}.gh-sw small{display:block;color:var(--mut);font-size:15px;margin-top:2px}
 .gh-sw input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:32px;border-radius:32px;background:var(--bd);position:relative;cursor:pointer;transition:background .2s;margin:0}
@@ -261,7 +211,6 @@ body.gh-simple #woche-s .card{border-left:1px solid var(--bd)!important}
 .gpl-task[data-pri="3"] .pd{background:#c0503a}.gpl-task[data-pri="2"] .pd{background:var(--brass)}.gpl-task[data-pri="1"] .pd{background:var(--gr)}
 .gpl-task>span{flex:1}
 body.gh-simple .gpl-task .pd{display:none}
-.gpl-size{display:flex;gap:10px}.gpl-size label{flex:1}.gpl-size span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}.gpl-size input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:12px}
 .tu-pick{margin-top:30px}
 
 /* Statusleiste und Ränder: Kopfleiste deckend in der Grundfarbe, damit sie nahtlos in die Statusleiste

@@ -7,27 +7,8 @@
   function apply() { document.body.classList.toggle('gh-simple', !isPro()); }
   apply();
 
-  // ---------- Profi-Optionen markieren (Priorität, Aufwand, Sortieren, freie Tage) ----------
-  var PRO = /^(?:[🔴🟡🟢]\s*)?Prio|Aufwand|^⇅|Frei & Pläne|^Sortieren|schätzen|Kalender öffnen|Ideen der KI|^⏭/;
-  function tag(root) {
-    if (!root) return;
-    Array.prototype.forEach.call(root.querySelectorAll('button,select'), function (e) {
-      if (e.classList.contains('gh-pro')) return;
-      var t = e.tagName === 'SELECT' ? (e.options[0] ? e.options[0].textContent : '') : e.textContent.trim();
-      if (PRO.test(t)) e.classList.add('gh-pro');
-    });
-    Array.prototype.forEach.call(root.querySelectorAll('.note'), function (n) {
-      if (/^Bis wann\?/.test(n.textContent) && !n.classList.contains('gh-pro')) { n.classList.add('gh-pro'); var nx = n.nextElementSibling; if (nx && nx.tagName === 'INPUT') nx.classList.add('gh-pro'); }
-      if (/^Woche überspringen/.test(n.textContent)) n.classList.add('gh-pro');
-    });
-  }
-  ['garten-s', 'liste'].forEach(function (id) {
-    var r = $(id); if (!r) return; tag(r);
-    new MutationObserver(function () { tag(r); }).observe(r, { childList: true, subtree: true });
-  });
-
   // ---------- Wahl der Bedienung ----------
-  function setPro(on) { try { localStorage.setItem('gpro', on ? '1' : '0'); } catch (e) {} apply(); if (window.render) window.render(); try { window.dispatchEvent(new Event('gh-mode')); } catch (e) {} }
+  function setPro(on) { try { localStorage.setItem('gpro', on ? '1' : '0'); } catch (e) {} apply(); }
   function modePicker(onPick) {
     var w = el('div', null, 'gh-modes');
     [[false, 'Einfach', 'Das Wichtigste, groß und übersichtlich: Foto, Aufgaben der Woche, Garten und Chat.'],
@@ -46,7 +27,7 @@
     camera: '<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5Z"/><circle cx="12" cy="13.5" r="3.5"/>',
     chat: '<path d="M4.5 5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5.5 4V6a1 1 0 0 1 1-1Z"/><path d="M8.5 10.5h7"/>'
   };
-  function plant(n, pot) { return window.GH_PLANT_SVG ? window.GH_PLANT_SVG(n, pot) : ''; }
+  function plant(n, pot) { return window.GH_PLANT_SVG(n, pot); }
   var STEPS = [
     { t: 'Willkommen im Gartenhelfer', d: 'Ich helfe Ihnen, Ihre Pflanzen gesund zu halten. Die Einführung dauert eine Minute.',
       art: function () { return '<div class="tu-trio">' + plant('Lavendel') + plant('Sonnenblume') + plant('Tomate') + '</div>'; } },
@@ -69,7 +50,7 @@
     function finish(add) {
       try { localStorage.setItem('gh_tut', '1'); } catch (e) {}
       ov.remove(); document.body.classList.remove('tu-on'); mark(null); open = false;
-      if (add && window.GH_ADD_PLANT) window.GH_ADD_PLANT();
+      if (add) window.GH_ADD_PLANT();
     }
     function mark(s) { Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('tu-hl', !!s && b.dataset.s === s); }); }
     function paint() {

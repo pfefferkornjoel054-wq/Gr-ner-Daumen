@@ -1,5 +1,5 @@
 // Fotos einer Pflanze: lesen, entfernen, neues aufnehmen und von der KI mit dem letzten vergleichen
-import { askJSON, gardenerPrompt, photoToBlob, plants, redrawGarden, savePlants, shrinkPhoto, speak, toast, toDataURL } from '../legacy.js';
+import { askJSON, gardenerPrompt, photoToBlob, plants, savePlants, shrinkPhoto, speak, toast, toDataURL } from '../legacy.js';
 
 export function photosOf(plant) {
   if (plant.fotos) return plant.fotos;
@@ -40,7 +40,6 @@ export async function takePhoto(plant, onStart) {
     photo.img = await toDataURL(await shrinkPhoto(file, 500));
   } catch (e) {
     toast('Das Foto konnte nicht geladen werden.');
-    redrawGarden();
     return;
   }
   // Gleich sichern: der Vergleich dauert, und das Foto soll auch bleiben, wenn man die App vorher schließt
@@ -51,5 +50,4 @@ export async function takePhoto(plant, onStart) {
   plant.check = photo.note;
   savePlants();
   speak(photo.note);
-  redrawGarden();
 }

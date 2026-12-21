@@ -1,6 +1,6 @@
 // Hohe Kachel "Diese Woche" mit den zwei wichtigsten Aufgaben zum Abhaken
 import { useEffect, useRef } from 'preact/hooks';
-import { go, icon, onShow, ownTasks, plants, redrawGarden, saveTasks } from '../legacy.js';
+import { go, icon, onShow, ownTasks, plants, saveTasks } from '../legacy.js';
 import { tr } from '../i18n.js';
 import { weekTasks } from '../tasks.js';
 
@@ -17,7 +17,6 @@ export function WeekTile() {
     task.done = done;
     justDone.add(task);
     saveTasks();
-    redrawGarden();
   }
   function onKeyDown(e) {
     if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;

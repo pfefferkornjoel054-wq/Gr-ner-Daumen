@@ -1,0 +1,92 @@
+// Karte einer Pflanze in der Garten-Liste
+import { useState } from 'preact/hooks';
+import { takePhoto } from '../gallery/photos.js';
+import { tr } from '../i18n.js';
+import { beds, go, plants, savePlants } from '../legacy.js';
+import { nextLevel, PRIORITIES } from '../plan/labels.js';
+import { ConfirmButton } from '../ui/ConfirmButton.jsx';
+import { keyOf } from '../ui/keyOf.js';
+import { isOpen, plantKey, setOpen, tasksKey } from './folds.js';
+import { sharePlant } from './share.js';
+import { TaskList, TaskTick, Tick } from './Tasks.jsx';
+
+function Todos({ todos }) {
+  const done = todos.filter((task) => task.done).length;
+  return (
+    <>
+      {todos.map((task) => <TaskTick key={keyOf(task)} task={task} />)}
+      <div class="bar"><i style={{ width: Math.round(100 * done / todos.length) + '%' }} /></div>
+      {done === todos.length && <div {...tr('✅ Alles erledigt. Machen Sie in einer Woche ein Kontrollfoto.')} />}
+    </>
+  );
+}
+
+// Pflegeplan aus früheren Versionen: ein Text mit einer Aufgabe je Zeile, Erledigtes steht in plant.cd
+function OldCarePlan({ plant }) {
+  const lines = plant.cal.split('\n').filter((line) => line.trim());
+  return (
+    <>
+      <b {...tr('📆 Nächste 4 Wochen')} />
+      {lines.map((line, i) => (
+        <Tick key={i} text={line.replace(/^[-•*\s]+/, '')} done={plant.cd && plant.cd[i]} onChange={(done) => { plant.cd = { ...plant.cd, [i]: done }; }} />
+      ))}
+    </>
+  );
+}
+
+function PhotoButton({ plant }) {
+  const [busy, setBusy] = useState(false);
+  async function take() {
+    await takePhoto(plant, () => setBusy(true));
+    setBusy(false);
+  }
+  return <button class="small alt" disabled={busy} onClick={take} {...tr(busy ? 'Ich speichere und vergleiche …' : '📸 Kontrollfoto')} />;
+}
+
+function More({ plant }) {
+  const [, priority, dot] = PRIORITIES[(plant.pri || 2) - 1];
+  function change(values) {
+    Object.assign(plant, values);
+    savePlants();
+  }
+  function remove() {
+    plants().splice(plants().indexOf(plant), 1);
+    savePlants();
+  }
+  return (
+    <div>
+      <select aria-label="Beet" value={plant.bed || ''} onChange={(e) => change({ bed: e.currentTarget.value })}>
+        <option value="" {...tr('Kein Beet gewählt')} />
+        {beds().map((bed) => <option key={bed} value={bed} {...tr(bed)} />)}
+      </select>
+      <div class="buttons">
+        <PhotoButton plant={plant} />
+        <button class="small alt" onClick={() => go('woche')} {...tr('📆 Kalender')} />
+        <button class="small alt" onClick={() => change({ pri: nextLevel(plant.pri || 2) })} {...tr(`${dot} Pflanze: ${priority}`)} />
+        <button class="small alt" onClick={() => sharePlant(plant)} {...tr('👨‍👩‍👧 Familie')} />
+        <ConfirmButton text="Entfernen" ask="Wirklich entfernen?" action={remove} />
+      </div>
+    </div>
+  );
+}
+
+export function PlantCard({ plant, redraw }) {
+  const key = plantKey(plant);
+  const open = isOpen(key);
+  const todos = plant.todos || [];
+  return (
+    <div class="card">
+      <b {...tr('🌱 ' + plant.name)} />
+      {plant.diag && <div {...tr('Problem: ' + plant.diag)} />}
+      {plant.img && <img class="photo" src={plant.img} alt="Foto" />}
+      {todos.length > 0 && <Todos todos={todos} />}
+      {plant.check && <div class="check">📸 <span {...tr(plant.check)} /></div>}
+      {(plant.cal2 || []).length > 0 && <TaskList plants={[plant]} foldKey={tasksKey(key)} redraw={redraw} />}
+      {plant.cal
+        ? <OldCarePlan plant={plant} />
+        : <button class="alt extra gh-pro" onClick={() => go('woche')} {...tr('📆 Kalender öffnen')} />}
+      <button class="alt extra" aria-expanded={open} onClick={() => { setOpen(key, !open); redraw(); }} {...tr(open ? 'Weniger ▴' : 'Mehr ▾')} />
+      {open && <More plant={plant} />}
+    </div>
+  );
+}

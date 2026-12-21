@@ -16,8 +16,6 @@ var SHELL = [
     '/gh-design.css',
     '/gh-design.js',
     '/gh-i18n.js',
-    '/gh-indoor.js',
-    '/gh-planner.js',
     '/gh-simple.js',
     '/i18n/en.json',
     '/i18n/fr.json',

@@ -80,17 +80,8 @@ main{padding-bottom:110px}
 <!-- Plan: wird von Preact gezeichnet, siehe src/plan/ -->
 <section id="woche-s" class="hide"></section>
 
-<section id="garten-s" class="hide">
-  <button class="back" data-home>← Zurück</button>
-  <h2>Mein Garten</h2>
-  <input id="pname" type="text" placeholder="Pflanze eintragen, z. B. Rosen">
-  <button id="bAdd">+ Hinzufügen</button>
-  <div id="shop"></div><div id="liste"></div>
-  <h2>Gartenplan</h2>
-  <input id="bedname" type="text" placeholder="Neues Beet, z. B. Vorgarten">
-  <button class="alt" id="bBed">+ Beet anlegen</button>
-  <div id="plan"></div>
-</section>
+<!-- Garten: wird von Preact gezeichnet, siehe src/garden/ -->
+<section id="garten-s" class="hide"></section>
 
 <!-- Einstellungen: werden von Preact gezeichnet, siehe src/settings/ -->
 <section id="set-s" class="hide"></section>
@@ -117,14 +108,7 @@ $("foto").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new Fi
 var GH_GO={start:function(){show("home")}};
 // Meldet der Startseite, dass sich Daten geändert haben
 function changed(){window.dispatchEvent(new Event("gh-change"))}
-GH_GO.garten=function(){render();show("garten-s")};
-
 var pl=[];try{pl=JSON.parse(localStorage.getItem("gh")||"[]")}catch(e){}
-function save(){try{localStorage.setItem("gh",JSON.stringify(pl))}catch(e){}}
-function render(){$("liste").innerHTML=pl.length?pl.map(function(p,i){return '<div class="card"><b>🌱 '+p.replace(/</g,"&lt;")+'</b><button class="small alt" onclick="del('+i+')">Entfernen</button></div>'}).join(""):'<p class="sub">Noch keine Pflanzen eingetragen.</p>'}
-function del(i){pl.splice(i,1);save();render()}
-$("bAdd").onclick=function(){var v=$("pname").value.trim();if(!v)return;pl.push(v);$("pname").value="";save();render()};
-$("bSave").onclick=function(){pl.push("Pflanze mit Mehltau (Foto)");save();render();show("garten-s")};
 var cur=null,DEMO=["Befallene Blätter abschneiden und in den Hausmüll geben.","Pflanze morgens gießen, nicht abends, und nur am Boden.","Für mehr Luft zwischen den Pflanzen sorgen.","In einer Woche noch einmal nachschauen."];
 var GB="Du bist ein freundlicher Gartenberater für Menschen über 60 im deutschsprachigen Raum (DACH). ";
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -135,14 +119,6 @@ $("foto").onchange=async function(e){var f=e.target.files[0];e.target.value="";i
  catch(err){fehler()}};
 var gp=[];try{gp=JSON.parse(localStorage.getItem("gh2")||"null")||pl.map(function(n){return{name:n,diag:"",todos:[]}})}catch(e){}
 function save2(){try{localStorage.setItem("gh2",JSON.stringify(gp))}catch(e){}changed()}
-function render(){var L=$("liste");L.textContent="";if(!gp.length){L.innerHTML='<p class="sub">Noch keine Pflanzen eingetragen.</p>';return}
- gp.forEach(function(p,i){var c=document.createElement("div");c.className="card";var b=document.createElement("b");b.textContent="🌱 "+p.name;c.append(b);
-  if(p.diag){var d=document.createElement("div");d.textContent="Problem: "+p.diag;c.append(d)}
-  var T=p.todos||[];T.forEach(function(t){var l=document.createElement("label");l.style.cssText="display:flex;gap:12px;align-items:flex-start;margin:10px 0";var k=document.createElement("input");k.type="checkbox";k.checked=!!t.done;k.style.cssText="width:28px;height:28px;flex:none";k.onchange=function(){t.done=k.checked;save2();render()};var s=document.createElement("span");s.textContent=t.t;if(t.done)s.style.textDecoration="line-through";l.append(k,s);c.append(l)});
-  if(T.length){var n=T.filter(function(t){return t.done}).length,bar=document.createElement("div"),ii=document.createElement("i");bar.className="bar";ii.style.width=Math.round(100*n/T.length)+"%";bar.append(ii);c.append(bar);if(n===T.length){var ok=document.createElement("div");ok.textContent="✅ Alles erledigt. Schauen Sie in einer Woche nach, ob sich die Pflanze erholt.";ok.style.marginBottom="8px";c.append(ok)}}
-  var r=document.createElement("button");r.className="small alt";r.textContent="Entfernen";r.onclick=function(){gp.splice(i,1);save2();render()};c.append(r);L.append(c)})}
-$("bAdd").onclick=function(){var v=$("pname").value.trim();if(!v)return;gp.push({name:v,diag:"",todos:[]});$("pname").value="";save2();render()};
-$("bSave").onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.diagnose==="gesund"?"":cur.diagnose,todos:cur.schritte.map(function(s){return{t:s,done:false}})});save2();render();show("garten-s")};
 var curThumb='',beds=[],shop=[];try{beds=JSON.parse(localStorage.getItem('gb')||'[]');shop=JSON.parse(localStorage.getItem('gs')||'[]')}catch(e){}
 function saveX(){try{localStorage.setItem('gb',JSON.stringify(beds));localStorage.setItem('gs',JSON.stringify(shop))}catch(e){}changed()}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -154,40 +130,13 @@ function d2b(u){var a=u.split(','),m=a[0].match(/:(.*?);/)[1],s=atob(a[1]),n=s.l
 function show(id){S.forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0);if(id==='home')changed();window.dispatchEvent(new CustomEvent('gh-show',{detail:id}));navAct(id)}
 function setDiag(d){$('bSave').classList.remove('hide');$('bRead').classList.remove('hide');d.mittel=(d.mittel||(d.diagnose==='Echter Mehltau'?['Mittel gegen Mehltau aus dem Gartencenter','Gartenschere']:[])).slice(0,4).map(String);cur=d;$('dName').textContent=d.diagnose==='gesund'?d.pflanze+': sieht gesund aus':d.pflanze+': wahrscheinlich '+d.diagnose;$('dBar').style.width=d.sicherheit+'%';$('dSure').textContent='Ich bin zu '+d.sicherheit+' % sicher.';$('stepsCard').innerHTML='<b>Was Sie tun können</b>'+d.schritte.map(function(s,i){return (i+1)+'. '+esc(s)}).join('<br>')+(d.mittel.length?'<br><b style="margin-top:10px">Das brauchen Sie</b>'+d.mittel.map(esc).join('<br>'):'');d.say=d.pflanze+(d.diagnose==='gesund'?' sieht gesund aus. ':' hat wahrscheinlich '+d.diagnose+'. Ich bin zu '+d.sicherheit+' Prozent sicher. Das können Sie tun: ')+d.schritte.join('. ');if(window.GH_AUTO!==0)speak(d.say)}
 $('bRead').onclick=function(){if(cur)speak(cur.say)};
-function chk(t,cb){var l=el('label');l.style.cssText='display:flex;gap:12px;align-items:flex-start;margin:10px 0';var k=el('input');k.type='checkbox';k.checked=!!t.done;k.style.cssText='width:28px;height:28px;flex:none';k.onchange=function(){t.done=k.checked;save2();saveX();cb()};var s=el('span',t.t);if(t.done)s.style.textDecoration='line-through';l.append(k,s);return l}
-function kal(){GH_GO.woche()}
-async function teilen(p){var t='🌿 Gartenhelfer: '+p.name+(p.diag?' ('+p.diag+')':'')+'\n'+(p.todos||[]).map(function(x){return (x.done?'✅ ':'⬜ ')+x.t}).join('\n');try{if(navigator.share){await navigator.share({text:t});return}throw 0}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(t);alert('Der Text ist kopiert. Fügen Sie ihn in WhatsApp ein.')}catch(e2){prompt('Text zum Kopieren:',t)}}}
-function taskBox(ps,named,key,td){var all=[],fd=function(s){return new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'})};ps.forEach(function(p){if(td)(p.todos||[]).forEach(function(x){all.push({x:x,p:p,o:0,w:''})});(p.cal2||[]).forEach(function(x){var w=x.dd?fd(x.dd):(p.cs?'Woche ab '+new Date(new Date(p.cs+'T12:00:00').getTime()+x.wk*6048e5).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'');all.push({x:x,p:p,o:1+x.wk,w:w})})});
-var OP=window.OPEN=window.OPEN||{},k='t:'+key,n=all.filter(function(a){return a.x.done}).length,wrap=el('div'),btn=el('button','📋 Alle Aufgaben ('+n+' von '+all.length+' erledigt)'+(OP[k]!==false?'  ▴':'  ▾'),'alt'),body=el('div',null,OP[k]===false?'hide':'');btn.style.margin='8px 0';btn.onclick=function(){OP[k]=OP[k]===false;render()};
-if(!all.length)body.append(el('p','Noch keine Aufgaben.','sub'));
-all.sort(function(a,b){return a.o-b.o}).forEach(function(a){var r=el('div');r.append(chk(a.x,render));var meta=[named?'🌱 '+a.p.name:'',a.w].filter(Boolean).join(' · ');if(meta){var m=el('div',meta,'note');m.style.margin='-6px 0 6px 40px';r.append(m)}body.append(r)});wrap.append(btn,body);return wrap}
-function render(){var L=$('liste'),SH=$('shop'),P=$('plan');L.textContent='';SH.textContent='';P.textContent='';
-
- if(!gp.length&&!beds.length)L.append(el('p','Noch keine Beete. Legen Sie unten Ihr erstes Beet an.','sub'));
- window.BOX={};var OP=window.OPEN=window.OPEN||{};
- beds.concat(['']).forEach(function(b){var m=gp.filter(function(p){return (p.bed||'')===b});if(b===''&&!m.length)return;var k='b:'+b,body=el('div',null,OP[k]?'':'hide'),h=el('button','🟫 '+(b||'Ohne Beet')+' · '+m.length+(m.length===1?' Pflanze':' Pflanzen')+(OP[k]?'  ▴':'  ▾'),'alt');h.style.margin='0 0 12px';h.onclick=function(){OP[k]=!OP[k];render()};BOX[b]=body;if(m.length)body.append(taskBox(m,true,'bed'+b,1));L.append(h,body)});
- var ps=$('pbed'),pv=ps.value;if(beds.indexOf(pv)<0)pv='';ps.textContent='';[''].concat(beds).forEach(function(b){var o=el('option',b||'Kein Beet');o.value=b;ps.append(o)});ps.value=pv;
- gp.forEach(function(p){var c=el('div',null,'card');c.append(el('b','🌱 '+p.name));if(p.diag)c.append(el('div','Problem: '+p.diag));
-  if(p.img){var im=el('img');im.src=p.img;im.alt='Foto';im.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:8px 0';c.append(im)}
-  var T=p.todos||[];T.forEach(function(t){c.append(chk(t,render))});
-  if(T.length){var n=T.filter(function(t){return t.done}).length,bar=el('div',null,'bar'),ii=el('i');ii.style.width=Math.round(100*n/T.length)+'%';bar.append(ii);c.append(bar);if(n===T.length)c.append(el('div','✅ Alles erledigt. Machen Sie in einer Woche ein Kontrollfoto.'))}
-  if(p.check){var k=el('div','📸 '+p.check);k.style.margin='8px 0';c.append(k)}
-  if((p.cal2||[]).length)c.append(taskBox([p],false,p.name+(p.at||''),0));
-  if(p.cal){c.append(el('b','📆 Nächste 4 Wochen'));p.cal.split('\n').filter(function(x){return x.trim()}).forEach(function(x,i){c.append(chk({t:x.replace(/^[-•*\s]+/,''),get done(){return !!(p.cd&&p.cd[i])},set done(v){p.cd=p.cd||{};p.cd[i]=v}},render))})}else{var kb=el('button','📆 Kalender öffnen','alt');kb.style.margin='8px 0 0';kb.onclick=function(){kal(p,kb)};c.append(kb)}
-  var sel=el('select');sel.style.cssText='font:inherit;padding:12px;border-radius:12px;width:100%;margin:8px 0;background:var(--card);color:var(--tx);border:2px solid var(--bd)';[''].concat(beds).forEach(function(b){var o=el('option',b||'Kein Beet gewählt');o.value=b;if((p.bed||'')===b)o.selected=true;sel.append(o)});sel.onchange=function(){p.bed=sel.value;save2();render()};var more=el('div'),ok=p.name+(p.at||'');window.OPEN=window.OPEN||{};more.className=OPEN[ok]?'':'hide';var mb=el('button',OPEN[ok]?'Weniger ▴':'Mehr ▾','alt');mb.style.margin='8px 0 0';mb.onclick=function(){more.classList.toggle('hide');OPEN[ok]=!more.classList.contains('hide');mb.textContent=OPEN[ok]?'Weniger ▴':'Mehr ▾'};c.append(mb,more);more.append(sel);
-  var row=el('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
-  [['📸 Kontrollfoto',function(b){kontroll(p,b)}],['📆 Kalender',function(b){kal(p,b)}],[DOT[p.pri||2]+' Pflanze: '+PL[p.pri||2],function(){p.pri=(p.pri||2)%3+1;save2();render()}],['👨‍👩‍👧 Familie',function(){teilen(p)}],['Entfernen',function(b){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Wirklich entfernen?';b.style.borderColor='#c92a2a';setTimeout(function(){b.dataset.s='';b.textContent='Entfernen';b.style.borderColor=''},4000);return}gp.splice(gp.indexOf(p),1);save2();render()}]].forEach(function(a){var b=el('button',a[0],'small alt');b.style.margin='0';b.onclick=function(){a[1](b)};row.append(b)});more.append(row);(BOX[p.bed||'']||L).append(c)});
- beds.concat(['']).forEach(function(b){var m=gp.filter(function(p){return (p.bed||'')===b});if(b===''&&!m.length)return;var c=el('div',null,'card');c.style.display='none';fin(b,m);c.append(el('b','🟫 '+(b||'Ohne Beet')));c.append(el('div',m.length?m.map(function(p){return '🌱 '+p.name}).join('   '):'Noch leer'));P.append(c)})}
-$('bBed').onclick=function(){var v=$('bedname').value.trim();if(!v||beds.indexOf(v)>-1)return;beds.push(v);$('bedname').value='';saveX();render()};
-$('bSave').onclick=function(){if(!cur)return;gp.push({name:cur.pflanze,diag:cur.diagnose==='gesund'?'':cur.diagnose,todos:cur.schritte.map(function(s){return {t:s,done:false}}),img:curThumb,at:Date.now()});cur.mittel.forEach(function(m){if(!shop.some(function(x){return x.t===m}))shop.push({t:m,done:false,src:'foto'})});save2();saveX();render();show('garten-s')};
+$('bSave').onclick=function(){if(!cur)return;var np={name:cur.pflanze,diag:cur.diagnose==='gesund'?'':cur.diagnose,todos:cur.schritte.map(function(s){return {t:s,done:false}}),img:curThumb,at:Date.now()};gp.push(np);GH_CAREPLAN(np);cur.mittel.forEach(function(m){if(!shop.some(function(x){return x.t===m}))shop.push({t:m,done:false,src:'foto'})});save2();saveX();GH_GO.garten();toast('Zu „Mein Garten“ hinzugefügt ✔')};
 function fehler(){cur=null;$('dName').textContent='Das hat leider nicht geklappt';$('dBar').style.width='0%';$('dSure').textContent='';$('stepsCard').textContent='Die KI ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal, am besten mit einem hellen Foto aus der Nähe.';$('bSave').classList.add('hide');$('bRead').classList.add('hide')}
 function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;right:16px;bottom:100px;background:var(--gr);color:var(--grtx);box-shadow:0 12px 30px -12px rgba(0,0,0,.45);padding:14px;border-radius:16px;text-align:center;z-index:30;font-weight:700';document.body.append(e);setTimeout(function(){e.remove()},Math.max(2200,String(t).length*65))}
-var _bs=$('bSave').onclick;$('bSave').onclick=function(){if(!cur)return;_bs();toast('Zu „Mein Garten“ hinzugefügt ✔')};
 function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b,i){b.classList.toggle('on',M[id]===i)})}
 var nav=el('nav');nav.id='nav';[['🏠','Start',function(){show('home')}],['🎤','Fragen',function(){GH_GO.chat()}],['📅','Woche',function(){GH_GO.woche()}],['🌱','Garten',function(){GH_GO.garten()}]].forEach(function(a){var b=el('button');b.append(el('i',a[0]),a[1]);b.onclick=a[2];nav.append(b)});document.body.append(nav);navAct('home');
 var Z=1;try{Z=+localStorage.getItem('gz')||1}catch(e){}
 function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;try{localStorage.setItem('gz',Z)}catch(e){}}setZ(Z);
-['pname','bedname'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){var m={pname:'bAdd',bedname:'bBed'};$(m[i]).click()}})});
 </script>
 <style>
 #gear,#sunbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:25;width:46px;height:46px;border-radius:50%;padding:0;margin:0;font-size:26px;line-height:1;background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 10px rgba(0,0,0,.15)}
@@ -224,27 +173,7 @@ app();
 </script>
 <script>
 (function(){
-var PL=window.PL=['','Niedrig','Mittel','Hoch'],DOT=window.DOT=['','🟢','🟡','🔴'],PC=window.PC=['','#2f9e44','#f08c00','#d63a3a'];
-var G=$('garten-s'),H2=G.querySelectorAll('h2'),ps=el('select');ps.id='pbed';ps.style.cssText='font:inherit;padding:14px;border-radius:12px;width:100%;margin:0 0 12px;background:var(--card);color:var(--tx);border:2px solid var(--bd)';
-H2[1].textContent='Neu anlegen';$('liste').after(H2[1],$('bedname'),$('bBed'),$('pname'),ps,$('bAdd'));$('plan').style.display='none';
-$('bAdd').onclick=function(){var v=$('pname').value.trim();if(!v)return;var np={name:v,diag:'',todos:[],bed:ps.value,at:Date.now()};gp.push(np);mk(np,1);OPEN['b:'+ps.value]=true;$('pname').value='';save2();render()};
-window.fin=function(b,m){var x=BOX[b];if(!x)return;if(!m.length)x.append(el('p','Noch keine Pflanzen in diesem Beet.','note'));if(!b)return;var d=el('button','Beet entfernen','small alt');d.style.marginTop='8px';d.onclick=function(){if(d.dataset.s!=='1'){d.dataset.s='1';d.textContent='Wirklich? Pflanzen bleiben erhalten';d.style.borderColor='#c92a2a';setTimeout(function(){d.dataset.s='';d.textContent='Beet entfernen';d.style.borderColor=''},4000);return}beds.splice(beds.indexOf(b),1);gp.forEach(function(p){if(p.bed===b)p.bed=''});save2();saveX();render()};x.append(d)};
-})();
-</script>
-<script>
-(function(){
-function iso(z){z=new Date(z);return z.getFullYear()+'-'+('0'+(z.getMonth()+1)).slice(-2)+'-'+('0'+z.getDate()).slice(-2)}
-function mon(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
-function cl(n,d,m){n=Math.round(+n);return n>=1&&n<=(m||3)?n:d}
-window.mk=async function(p,b){try{var r=await ai(GB+'Heute ist der '+new Date().toLocaleDateString('de-DE')+'. Pflanze: "'+p.name+'"'+(p.diag?' (Problem: '+p.diag+')':'')+'. Erstelle einen Pflegeplan für die nächsten 4 Wochen mit höchstens 2 Aufgaben pro Woche und bewerte, wie wichtig die Pflanze jetzt ist. Antworte NUR mit JSON: {"prioritaet":Zahl 1 bis 3 (3 ist dringend),"aufgaben":[{"woche":Zahl 1 bis 4,"text":"kurz in einfachem Deutsch","prioritaet":Zahl 1 bis 3,"aufwand":Zahl 1 bis 3}]}',{json:true,cache:false,modelTier:'quick'});
-p.pri=cl(r.prioritaet,2);p.cs=iso(mon());p.cal2=(r.aufgaben||[]).slice(0,8).map(function(x){return {t:String(x.text||'').slice(0,120),wk:cl(x.woche,1,4)-1,pri:cl(x.prioritaet,p.pri),eff:cl(x.aufwand,2),done:false}}).filter(function(x){return x.t});
-save2();render();toast('Plan und Priorität für '+p.name+' sind im Wochenplan')}catch(e){if(b)toast('Der Plan ist gerade nicht möglich. Bitte später noch einmal versuchen.')}};
-var B0=$('bSave').onclick;$('bSave').onclick=function(){var n=gp.length;B0();if(gp.length>n)mk(gp[gp.length-1],1)};
-})();
-</script>
-<script>
-(function(){
-var ST=0,TR={};try{ST=+localStorage.getItem('gstar')||0}catch(e){}
+var ST=0;try{ST=+localStorage.getItem('gstar')||0}catch(e){}
 function iso(z){z=new Date(z);return z.getFullYear()+'-'+('0'+(z.getMonth()+1)).slice(-2)+'-'+('0'+z.getDate()).slice(-2)}
 function mon(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 window.GH_STARS=function(){return ST};
@@ -252,9 +181,6 @@ function star(){ST++;try{localStorage.setItem('gstar',ST)}catch(e){}}
 function party(){for(var i=0;i<36;i++){var s=el('span',['🎉','🌸','🌿','⭐','🍅','🌻'][i%6]);s.style.cssText='position:fixed;top:-40px;left:'+Math.random()*95+'%;font-size:'+(22+Math.random()*22)+'px;z-index:60;pointer-events:none;animation:fall '+(2+Math.random()*2)+'s linear '+Math.random()*.8+'s forwards';document.body.append(s);setTimeout(function(e){e.remove()},5200,s)}}
 window.win=function(){gp.forEach(function(p){if(p.cal2&&p.cal2.length&&!p.won&&p.cal2.every(function(x){return x.done})){p.won=Date.now();save2();star();party();toast('🏅 Abzeichen für '+p.name+'!')}})};
 window.reward=function(tasks){var s=iso(mon());if(tasks.length&&tasks.every(function(t){return t.done})&&localStorage.getItem('gw')!==s){try{localStorage.setItem('gw',s)}catch(e){}star();party();toast('⭐ Wochenstern verdient!')}win()};
-function ensure(){gp.forEach(function(p){var k=p.name+(p.at||'');if(!p.cal2&&!TR[k]){TR[k]=1;mk(p)}})}
-var R1=render;render=function(){R1();ensure()};
-ensure();
 })();
 </script>
 <script>
@@ -266,8 +192,6 @@ window.GH_TK=TK;window.GH_TKSAVE=function(){try{localStorage.setItem('gt',JSON.s
 </script>
 <script src="/supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/gh-indoor.js"></script>
-<script src="/gh-planner.js"></script>
 <script src="/gh-simple.js"></script>
 <script src="/gh-i18n.js"></script>
 <script src="/gh-account.js"></script>
