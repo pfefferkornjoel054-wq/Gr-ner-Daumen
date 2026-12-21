@@ -52,7 +52,7 @@
       ['plan', 'Plan', 'woche-s', function () { window.GH_GO.woche(); }],
       ['home', 'Start', 'home', function () { window.show('home'); }],
       ['chat', 'Chat', 'ask-s', function () { window.GH_GO.chat(); }],
-      ['gallery', 'Galerie', 'gal-s', function () { if (window.GH_GAL) window.GH_GAL('f'); }]
+      ['gallery', 'Galerie', 'gal-s', function () { window.GH_GO.galerie(); }]
     ];
     TABS.forEach(function (t) {
       var b = el('button'); b.type = 'button'; var ic = el('i'); ic.innerHTML = svg(t[0]); b.append(ic, t[1]); b.onclick = t[3]; b.dataset.s = t[2]; nav.append(b);

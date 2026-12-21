@@ -29,6 +29,7 @@ export function saveTasks() {
   window.save2();
   window.GH_TKSAVE();
 }
+export const savePlants = () => window.save2();
 // Alles sichern und die alten Bildschirme auffrischen
 export function saveGarden() {
   saveTasks();
@@ -36,6 +37,7 @@ export function saveGarden() {
   window.render();
 }
 // Wochenstern und Abzeichen vergeben, wenn alles erledigt ist
+export const stars = () => window.GH_STARS();
 export const reward = (tasksThisWeek) => window.reward(tasksThisWeek);
 // Beet in der Garten-Liste aufgeklappt zeigen
 export function unfoldBed(bed) {
@@ -45,8 +47,13 @@ export function unfoldBed(bed) {
 
 export const gardenerPrompt = () => window.GB;
 export const askAI = async (prompt, options) => (await window.claude.use('sample'))(prompt, options);
-export const askJSON = async (prompt) => (await window.claude.use('sample')).json(prompt);
+export const askJSON = async (prompt, options) => (await window.claude.use('sample')).json(prompt, options);
 export const speak = (text) => window.speak(text);
+
+// Fotos: verkleinern (längste Seite in Pixeln), als Text speichern, wieder als Bild lesen
+export const shrinkPhoto = (file, size) => window.small(file, size);
+export const toDataURL = (blob) => window.durl(blob);
+export const photoToBlob = async (img) => window.d2b(img);
 
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
 export const redrawGarden = () => window.render();

@@ -410,3 +410,50 @@ test('Plan: Wochenansicht, Blättern und Heute, auf Englisch ohne KI', async ({ 
   await page.getByRole('button', { name: 'Today' }).click();
   await expect(page.locator('#woche-s .dc.today')).toHaveClass(/sel/);
 });
+
+const OLD = Date.parse('2026-04-01T10:00:00');
+const withPhotos = (...notes) => JSON.stringify([{ name: 'Tomate', diag: '', todos: [], cal2: [{ t: 'Gießen', wk: 0, done: true }, { t: 'Düngen', wk: 1, done: false }], cs: '2026-05-04',
+  fotos: notes.map((note, i) => ({ d: OLD + i * 10 * 864e5, img: JPG, note })) }]);
+const openGallery = async (page, opts) => {
+  const errors = await openApp(page, opts);
+  await page.locator('#nav button').nth(4).click();
+  return errors;
+};
+
+test('Galerie: neues Foto wird sofort gesichert und danach verglichen', async ({ page }) => {
+  let answer;
+  const errors = await openGallery(page, { local: { gh2: withPhotos('Alt') }, ai: (route) => { answer = () => route.fulfill({ body: '{"data":{"urteil":"besser","text":"Weiter so."}}', contentType: 'application/json' }); } });
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: '📷 Neues Foto von Tomate' }).click();
+  await (await chooser).setFiles({ name: 'neu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(JPG.split(',')[1], 'base64') });
+  await expect(page.getByText('Ich speichere und vergleiche …')).toBeVisible();
+  await expect.poll(async () => (await stored(page, 'gh2'))[0].fotos.length).toBe(2);
+  await expect.poll(() => !!answer).toBe(true);
+  await answer();
+  await expect(page.locator('#gal-s .card', { hasText: 'Kontrolle 1' })).toContainText('besser: Weiter so.');
+  expect((await stored(page, 'gh2'))[0].check).toBe('besser: Weiter so.');
+  expect(errors).toEqual([]);
+});
+
+test('Galerie: Vorher und Nachher, Zeitraffer, Foto entfernen erst beim zweiten Tippen', async ({ page }) => {
+  await openGallery(page, { local: { gh2: withPhotos('Eins', 'Zwei', 'Drei') } });
+  await page.locator('#gal-s input[type=range]').fill('80');
+  await expect(page.locator('.compare img').nth(1)).toHaveCSS('clip-path', 'inset(0px 0px 0px 80%)');
+  await page.getByRole('button', { name: '▶ Zeitraffer abspielen' }).click();
+  await expect(page.getByText('Tag 10')).toBeVisible();
+  const second = page.locator('#gal-s .card', { hasText: 'Kontrolle 1' });
+  await second.getByRole('button', { name: 'Foto entfernen' }).click();
+  expect((await stored(page, 'gh2'))[0].fotos.length).toBe(3);
+  await second.getByRole('button', { name: 'Wirklich entfernen?' }).click();
+  expect((await stored(page, 'gh2'))[0].fotos.map((f) => f.note)).toEqual(['Eins', 'Drei']);
+});
+
+test('Galerie: Erfolge zeigen Stufe und Aufgaben je Pflanze', async ({ page }) => {
+  await openGallery(page, { local: { gh2: withPhotos(), gstar: '5' } });
+  await page.getByRole('button', { name: '🏆 Erfolge' }).click();
+  await expect(page.locator('#gal-s')).toContainText('🌿 Hobbygärtner');
+  await expect(page.locator('#gal-s')).toContainText('Noch 3 bis zur nächsten Stufe.');
+  await expect(page.locator('.badge')).toContainText('1 von 2 Aufgaben erledigt');
+  await page.locator('.badge').click();
+  await expect(page.locator('.badge')).toContainText('⬜ Düngen');
+});
