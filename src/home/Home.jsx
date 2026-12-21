@@ -36,7 +36,7 @@ export function Home() {
   const now = new Date();
   const { name, hero } = settings();
   const time = season(now);
-  const toBuy = shopping().filter((x) => !x.done).length;
+  const toBuy = shopping().filter((item) => !item.done).length;
 
   return (
     <>

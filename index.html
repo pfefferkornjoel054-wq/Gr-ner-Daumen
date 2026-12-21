@@ -113,13 +113,15 @@ main{padding-bottom:110px}
 <div class="card"><h3>🗂 Meine Daten</h3><p class="note">Pflanzen, Beete, Einkaufsliste und Einstellungen sind auf diesem Gerät gespeichert. Mit Konto werden sie zusätzlich in Ihrem Konto gesichert, und „Alle Daten löschen“ leert auch diese Sicherung. Das Konto selbst löschen Sie unter „Mein Konto“.</p><button class="alt" id="sDel">Alle Daten löschen</button></div>
 <div class="card"><h3>ℹ️ Über Gartenhelfer</h3><div class="note">Version 1.0. Die KI kann sich irren. Fragen Sie im Zweifel im Gartencenter nach.</div></div>
 </section>
+<!-- Einkaufszettel: wird von Preact gezeichnet, siehe src/shop/ -->
+<section id="shop-s" class="hide"></section>
 </main>
 <script src="/gh-errors.js"></script>
 <script src="/gh-storage.js"></script>
 <script src="/gh-photos.js"></script>
 <script src="/claude-shim.js"></script>
 <script>
-var S=["home","foto-s","ask-s","woche-s","garten-s"];
+var S=["home","foto-s","ask-s","woche-s","garten-s","shop-s"];
 function show(id){S.forEach(function(s){document.getElementById(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
 function $(i){return document.getElementById(i)}
 document.querySelectorAll("[data-home]").forEach(function(b){b.onclick=function(){show("home")}});
@@ -460,7 +462,6 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/gh-region.js"></script>
-<script src="/gh-shop.js"></script>
 <script src="/gh-chat.js"></script>
 <script src="/gh-indoor.js"></script>
 <script src="/gh-planner.js"></script>

@@ -170,3 +170,61 @@ test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) =>
   await page.locator('.gh-plan').click();
   await expect(page.locator('#garten-s')).toHaveClass(/gv-map/);
 });
+
+const openShop = async (page, opts) => { const errors = await openApp(page, opts); await page.locator('.tile.gh-shop').click(); return errors; };
+const SHOP = JSON.stringify([{ t: 'Erde', done: false }, { t: 'Schere', done: true, src: 'foto' }]);
+const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('gs')));
+
+test('Einkaufszettel: aufschreiben, abhaken, Doppeltes erkennen', async ({ page }) => {
+  const errors = await openShop(page, { local: { gs: '[]' } });
+  const input = page.locator('#shop-s input');
+  await input.fill('tomaten');
+  await input.press('Enter');
+  await expect(page.locator('.zrow')).toHaveText(['Tomaten✕']);
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  await input.fill('die Tomate');
+  await page.getByRole('button', { name: 'Aufschreiben', exact: true }).click();
+  await expect(page.getByText('Steht schon auf dem Zettel')).toBeVisible();
+  await page.locator('.znote', { hasText: 'Dünger' }).click();
+  await expect(page.locator('.zfoot')).toHaveText('2 Sachen fehlen noch');
+  await page.locator('.zrow').first().click();
+  await expect(page.locator('.zrow').first()).toHaveClass(/done/);
+  await expect(page.locator('.zfoot')).toHaveText('1 Sache fehlt noch');
+  expect(await saved(page)).toEqual([{ t: 'Tomaten', done: true }, { t: 'Dünger', done: false }]);
+  expect(errors).toEqual([]);
+});
+
+test('Einkaufszettel: entfernen erst beim zweiten Tippen', async ({ page }) => {
+  await openShop(page, { local: { gs: SHOP } });
+  await expect(page.locator('.zsrc')).toHaveText('📷 aus dem Foto-Check');
+  const del = page.locator('.zrow').first().locator('.zdel');
+  await del.click();
+  await expect(del).toHaveText('weg?');
+  await expect(page.locator('.zrow')).toHaveCount(2);
+  await del.click();
+  await expect(page.locator('.zrow')).toHaveCount(1);
+  await page.getByText('🧹 Erledigtes abreißen').click();
+  await page.getByText('Wirklich entfernen?').click();
+  await expect(page.locator('.zrow')).toHaveCount(0);
+  expect(await saved(page)).toEqual([]);
+});
+
+test('Einkaufszettel: Eintrag aus dem Chat lässt sich rückgängig machen', async ({ page }) => {
+  await openShop(page, { local: { gs: SHOP } });
+  await page.evaluate(() => { window.r1 = window.GH_SHOP.add('Mulch', 'chat'); window.r2 = window.GH_SHOP.add('Scheren', 'chat'); });
+  await expect(page.locator('.zrow')).toHaveCount(3);
+  await expect(page.locator('.zrow.done')).toHaveCount(0);
+  await page.evaluate(() => { window.r1.undo(); window.r2.undo(); });
+  expect(await saved(page)).toEqual(JSON.parse(SHOP));
+  await expect(page.locator('.zrow')).toHaveCount(2);
+});
+
+test('Einkaufszettel auf Englisch, ohne KI', async ({ page }) => {
+  let aiCalls = 0;
+  await openShop(page, { local: { gl: 'en', gh2: '[]', gs: SHOP }, ai: (r) => { aiCalls++; return r.fulfill({ status: 503, body: '{}' }); } });
+  await expect(page.locator('.zhead h1')).toHaveText('Shopping list');
+  await expect(page.locator('.zfoot')).toHaveText('1 item still missing');
+  await expect(page.locator('.zsrc')).toHaveText('📷 from the photo check');
+  await expect(page.locator('#shop-s input')).toHaveAttribute('placeholder', 'Add something else …');
+});

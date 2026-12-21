@@ -4,7 +4,14 @@ import { useEffect, useReducer } from 'preact/hooks';
 
 export const plants = () => window.gp || [];
 export const ownTasks = () => window.GH_TK || [];
-export const shopping = () => window.shop || [];
+export function shopping() {
+  if (!Array.isArray(window.shop)) window.shop = [];
+  return window.shop;
+}
+export function saveShopping(list = shopping()) {
+  window.shop = list;
+  window.saveX();
+}
 export const icon = (name) => window.GH_SVG(name);
 
 export function settings() {
@@ -14,6 +21,7 @@ export function settings() {
 
 export const go = (screen) => window.GH_GO[screen]();
 export const addPlant = () => window.GH_ADD_PLANT();
+export const toast = (text) => window.toast(text);
 export const zoom = (step) => window.setZ(window.Z + step);
 
 export function saveTasks() {
@@ -22,6 +30,10 @@ export function saveTasks() {
 }
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
 export const redrawGarden = () => window.render();
+
+// Neue Funktionen für die alten Skripte bereitstellen
+export function provide(name, value) { window[name] = value; }
+export function provideScreen(name, id) { window.GH_GO[name] = () => window.show(id); }
 
 // Ruft fn mit der Kennung jedes geöffneten Bildschirms auf; gibt eine Funktion zum Abmelden zurück
 export function onShow(fn) {
@@ -37,4 +49,5 @@ export function useGardenData() {
     window.addEventListener('gh-change', redraw);
     return () => window.removeEventListener('gh-change', redraw);
   }, []);
+  return redraw;
 }
