@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { onShow, shopping, toast, useGardenData } from '../legacy.js';
 import { tr } from '../i18n.js';
+import { keyOf } from '../ui/keyOf.js';
 import { useConfirm } from '../ui/useConfirm.js';
 import { addItem, asText, clearFresh, isFresh, removeDone, removeItem, toggleItem } from './items.js';
 import './shop.css';
@@ -9,14 +10,6 @@ import './shop.css';
 const IDEAS = ['Blumenerde', 'Dünger', 'Saatgut', 'Schneckenkorn', 'Handschuhe', 'Mulch'];
 const SOURCES = { chat: '💬 aus dem Chat', foto: '📷 aus dem Foto-Check' };
 const MIN_LINES = 5; // so viele Zeilen hat der Zettel mindestens
-
-// Einträge haben keine eigene Nummer; Preact braucht aber je Eintrag einen festen Schlüssel
-const keys = new WeakMap();
-let nextKey = 0;
-function keyOf(item) {
-  if (!keys.has(item)) keys.set(item, ++nextKey);
-  return keys.get(item);
-}
 
 function write(text) {
   const result = addItem(text);

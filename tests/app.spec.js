@@ -339,3 +339,74 @@ test('Chat: sagt nicht „eingetragen“, wenn es schon auf dem Zettel steht', a
   await page.locator('.cb.n button').click();
   await expect(page.locator('.zrow')).toHaveCount(1);
 });
+
+// Mittwoch, 6. Mai 2026
+const openPlan = async (page, opts) => {
+  await page.clock.setFixedTime(new Date('2026-05-06T10:00:00'));
+  const errors = await openApp(page, opts);
+  await page.locator('#nav button', { hasText: 'Plan' }).click();
+  return errors;
+};
+const stored = (page, key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+const planTask = (page, text) => page.locator('#pn .task', { hasText: text });
+const dayButton = (page, n) => page.locator('#woche-s .dc:not(.out)').filter({ hasText: new RegExp(`^${n}$`) });
+
+test('Plan: eigene Aufgabe anlegen, verschieben und löschen', async ({ page }) => {
+  const errors = await openPlan(page, { local: { gh2: '[]', gpro: '1' } });
+  await expect(page.locator('#pn')).toContainText('An diesem Tag steht nichts an.');
+  await dayButton(page, 8).click();
+  await page.locator('#pn .add').click();
+  await page.getByPlaceholder('Aufgabe, z. B. Neues Beet bauen').fill('Zaun streichen');
+  await page.locator('.new-task select').first().selectOption('3');
+  await page.locator('.new-task .submit').click();
+  await expect(planTask(page, 'Zaun streichen')).toBeVisible();
+  await expect(dayButton(page, 8).locator('.dd i')).toHaveCount(1);
+  expect(await stored(page, 'gt')).toEqual([{ t: 'Zaun streichen', pri: 3, eff: 2, dd: '2026-05-08', due: '2026-05-08' }]);
+  await planTask(page, 'Zaun streichen').locator('.more').click();
+  await planTask(page, 'Zaun streichen').locator('input[type=date]').first().fill('2026-06-10');
+  await expect(page.locator('#woche-s .head')).toContainText('Juni 2026');
+  await expect(dayButton(page, 10)).toHaveClass(/sel/);
+  await planTask(page, 'Zaun streichen').getByRole('button', { name: 'Löschen' }).click();
+  await expect(planTask(page, 'Zaun streichen')).toHaveCount(1);
+  await planTask(page, 'Zaun streichen').getByRole('button', { name: 'Wirklich?' }).click();
+  await expect(planTask(page, 'Zaun streichen')).toHaveCount(0);
+  expect(await stored(page, 'gt')).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('Plan: freie Tage bleiben frei, Wochen überspringen rückt den Pflegeplan vor', async ({ page }) => {
+  const cal2 = [{ t: 'Gießen', wk: 0, done: false }, { t: 'Düngen', wk: 1, done: false }, { t: 'Schneiden', wk: 2, done: false }];
+  await openPlan(page, { local: { gpro: '1', gh2: JSON.stringify([{ name: 'Tomate', diag: '', todos: [], cs: '2026-05-04', cal2 }]) } });
+  const days = async () => (await stored(page, 'gh2'))[0].cal2.map((t) => [t.t, t.wk, t.dd]);
+  expect(await days()).toEqual([['Gießen', 0, '2026-05-06'], ['Düngen', 1, '2026-05-11'], ['Schneiden', 2, '2026-05-18']]);
+  await page.getByRole('button', { name: '🌴 Frei & Pläne' }).click();
+  await page.locator('.freedays').getByRole('button', { name: 'Mo', exact: true }).click();
+  await page.locator('.freedays').getByRole('button', { name: 'Mi', exact: true }).click();
+  expect(await days()).toEqual([['Gießen', 0, '2026-05-07'], ['Düngen', 1, '2026-05-12'], ['Schneiden', 2, '2026-05-19']]);
+  const skip = page.locator('.free-panel button', { hasText: '⏭ 11. Mai' });
+  await skip.click();
+  await page.locator('.free-panel').getByRole('button', { name: 'Wirklich?' }).click();
+  expect(await days()).toEqual([['Gießen', 0, '2026-05-07'], ['Schneiden', 1, '2026-05-12']]);
+});
+
+test('Plan: letzte Aufgabe der Woche bringt genau einen Wochenstern', async ({ page }) => {
+  const gt = JSON.stringify([{ t: 'Rasen mähen', done: false, dd: '2026-05-06', due: '2026-05-06' }]);
+  await openPlan(page, { local: { gh2: '[]', gt } });
+  const box = planTask(page, 'Rasen mähen').locator('input[type=checkbox]');
+  await box.click();
+  await expect(page.getByText('⭐ Wochenstern verdient!')).toBeVisible();
+  await box.click();
+  await box.click();
+  expect(await page.evaluate(() => localStorage.getItem('gstar'))).toBe('1');
+});
+
+test('Plan: Wochenansicht, Blättern und Heute, auf Englisch ohne KI', async ({ page }) => {
+  await openPlan(page, { local: { gh2: '[]', gl: 'en' } });
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
+  await expect(page.locator('#woche-s .dc')).toHaveCount(7);
+  await expect(page.locator('#woche-s .head')).toContainText('Week from 4 May');
+  await page.getByRole('button', { name: '›' }).or(page.getByLabel('Weiterblättern')).first().click();
+  await expect(page.locator('#woche-s .head')).toContainText('Week from 11 May');
+  await page.getByRole('button', { name: 'Today' }).click();
+  await expect(page.locator('#woche-s .dc.today')).toHaveClass(/sel/);
+});

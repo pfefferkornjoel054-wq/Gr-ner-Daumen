@@ -53,6 +53,7 @@
     photo: { en: '📷 New photo of $', fr: '📷 Nouvelle photo de $', it: '📷 Nuova foto di $', tr: '📷 $ için yeni fotoğraf' },
     pl1: { en: 'plant', fr: 'plante', it: 'pianta', tr: 'bitki' }, pl2: { en: 'plants', fr: 'plantes', it: 'piante', tr: 'bitki' },
     wk: { en: 'Week from $1 to $2', fr: 'Semaine du $1 au $2', it: 'Settimana dal $1 al $2', tr: '$1 – $2 haftası' },
+    span: { en: '🕐 Period: $1 to $2', fr: '🕐 Période : du $1 au $2', it: '🕐 Periodo: dal $1 al $2', tr: '🕐 Zaman aralığı: $1 – $2' },
     acc: { en: 'Signed in as $. Your data is backed up and available on every device.', fr: 'Connecté en tant que $. Vos données sont sauvegardées et disponibles sur tous vos appareils.', it: 'Accesso come $. I tuoi dati sono salvati e disponibili su ogni dispositivo.', tr: '$ olarak giriş yapıldı. Verileriniz yedeklenir ve her cihazda kullanılabilir.' },
     rem: { en: '🔔 Reminder: $', fr: '🔔 Rappel : $', it: '🔔 Promemoria: $', tr: '🔔 Hatırlatma: $' },
     did: { en: 'Have you done this yet? $', fr: 'L\'avez-vous déjà fait ? $', it: 'L\'hai già fatto? $', tr: 'Bunu yaptınız mı? $' }
@@ -70,7 +71,8 @@
     if ((m = /^🔔 Erinnerung: (.+)$/.exec(c))) return W.rem[lang].replace('$', nm(m[1]));
     if ((m = /^Haben Sie das schon erledigt\? (.+)$/.exec(c))) return W.did[lang].replace('$', DICT[m[1]] || m[1]);
     if ((m = /^(🔒|🏅|⬜) (.+)$/.exec(c)) && !DICT[c]) return m[1] + ' ' + (DICT[m[2]] || m[2]);
-    if ((m = /^Woche ab (.+)$/.exec(c))) return lang === 'tr' ? m[1] + ' haftası' : { en: 'Week from ', fr: 'Semaine du ', it: 'Settimana dal ' }[lang] + m[1];
+    if ((m = /^🕐 Zeitraum: (.+) bis (.+)$/.exec(c))) return W.span[lang].replace('$1', m[1]).replace('$2', m[2]);
+    if ((m = /^Woche (?:ab|vom) (.+)$/.exec(c))) return lang === 'tr' ? m[1] + ' haftası' : { en: 'Week from ', fr: 'Semaine du ', it: 'Settimana dal ' }[lang] + m[1];
     if ((m = /^(🌱|🟫) (.+)$/.exec(c)) && c.indexOf(' · ') < 0) return m[1] + ' ' + nm(m[2]);
     if (c.indexOf(' · ') > 0) { var ps = c.split(' · '), ch = false; ps = ps.map(function (x) { var y = DICT[x] || rule(x); if (y && y !== x) { ch = true; return y; } return x; }); if (ch) return ps.join(' · '); }
     return '';

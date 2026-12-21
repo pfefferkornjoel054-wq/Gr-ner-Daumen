@@ -106,7 +106,7 @@ select{width:100%;margin-bottom:10px}
 .tile.t1 small{color:rgba(248,245,236,.78)}
 
 /* Seiten, die per Reiter erreichbar sind */
-#woche-s>.back,#garten-s>.back,#shop-s>.back{display:none}
+#garten-s>.back,#shop-s>.back{display:none}
 #garten-s h2:first-of-type{margin-top:8px}
 
 /* Foto-Check: Bild im Bogen, wie die Startseite */
@@ -114,12 +114,6 @@ img.prev{border-radius:24px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 
 #dName{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15;margin-bottom:6px}
 #foto-s .bar{height:10px}#foto-s .bar i{background:linear-gradient(90deg,var(--gr),var(--brass))}
 
-/* Plan und Zeitleiste: Messing statt Orange für "heute" */
-.pg .dc{border:1px solid var(--bd);border-radius:12px;font-weight:600;min-height:0}
-.pg .dc.today{border-color:var(--brass);border-width:2px}
-.pg .hd{font-weight:600}
-.wkn.now::before{background:var(--brass);color:#fff}
-.tl{border-left-width:2px}
 
 /* Chat */
 .cb{border-radius:18px;font-size:17px;padding:12px 16px;box-shadow:var(--sh)}
@@ -263,7 +257,7 @@ body.tu-on #nav{z-index:81;pointer-events:none}
 .gh-mode small{display:block;color:var(--mut);font-weight:500;font-size:15px;line-height:1.4;margin-top:3px}
 .gh-mode.on{border-color:var(--gr);background:var(--gr-soft);box-shadow:0 0 0 1px var(--gr) inset}
 .tu-pick{text-align:left}.tu-pick .gh-modes{margin:0}
-body.gh-simple #plan2 .card{border-left:1px solid var(--bd)!important}
+body.gh-simple #woche-s .card{border-left:1px solid var(--bd)!important}
 .gpl-task .pd{width:10px;height:10px;border-radius:50%;flex:none;margin-top:9px;background:var(--bd)}
 .gpl-task[data-pri="3"] .pd{background:#c0503a}.gpl-task[data-pri="2"] .pd{background:var(--brass)}.gpl-task[data-pri="1"] .pd{background:var(--gr)}
 .gpl-task>span{flex:1}

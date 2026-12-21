@@ -10,7 +10,7 @@
   var TITLES = {
     'home': ['Gartenhelfer', ''], 'ask-s': ['Chat', 'Fragen an den Gartenhelfer'], 'woche-s': ['Plan', 'Was ist wann zu tun?'],
     'garten-s': ['Mein Garten', 'Pflanzen und Beete'], 'shop-s': ['Einkaufszettel', 'Was fehlt noch?'], 'foto-s': ['Foto-Check', ''],
-    'set-s': ['Einstellungen', ''], 'kal-s': ['Kalender', ''], 'gal-s': ['Galerie', '']
+    'set-s': ['Einstellungen', ''], 'gal-s': ['Galerie', '']
   };
   // Feine Linien-Icons statt Emojis
   var P = {
@@ -58,7 +58,7 @@
       var b = el('button'); b.type = 'button'; var ic = el('i'); ic.innerHTML = svg(t[0]); b.append(ic, t[1]); b.onclick = t[3]; b.dataset.s = t[2]; nav.append(b);
     });
   }
-  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'gal-s', 'woche-s': 'woche-s', 'kal-s': 'woche-s', 'shop-s': 'home', 'ask-s': 'ask-s' };
+  var OWN = { 'home': 'home', 'garten-s': 'garten-s', 'gal-s': 'gal-s', 'woche-s': 'woche-s', 'shop-s': 'home', 'ask-s': 'ask-s' };
   function sync(id) {
     title(id);
     if (!nav) return;

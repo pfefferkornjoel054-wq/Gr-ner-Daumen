@@ -35,6 +35,8 @@ export function saveGarden() {
   window.saveX();
   window.render();
 }
+// Wochenstern und Abzeichen vergeben, wenn alles erledigt ist
+export const reward = (tasksThisWeek) => window.reward(tasksThisWeek);
 // Beet in der Garten-Liste aufgeklappt zeigen
 export function unfoldBed(bed) {
   window.OPEN = window.OPEN || {};
@@ -43,6 +45,7 @@ export function unfoldBed(bed) {
 
 export const gardenerPrompt = () => window.GB;
 export const askAI = async (prompt, options) => (await window.claude.use('sample'))(prompt, options);
+export const askJSON = async (prompt) => (await window.claude.use('sample')).json(prompt);
 export const speak = (text) => window.speak(text);
 
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
