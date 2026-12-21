@@ -8,22 +8,26 @@
 
   // Merkt sich pro Bereich (Pflanzen, Beete, Aufgaben ...), wann er auf diesem Gerät zuletzt geändert wurde.
   // So gewinnt beim Abgleich zwischen Geräten immer die neuere Änderung, statt dass ein Gerät alles überschreibt.
-  var TS = {}; try { TS = JSON.parse(localStorage.getItem('gh_ts') || '{}') || {}; } catch (e) {}
+  var TS = {};
+  // Vor jeder Verwendung neu lesen: ein zweites Fenster kann sie inzwischen geändert haben
+  function readTS() { try { TS = JSON.parse(localStorage.getItem('gh_ts') || '{}') || {}; } catch (e) {} }
+  readTS();
   var quiet = false, SP = Storage.prototype, oSet = SP.setItem, oDel = SP.removeItem;
   function saveTS() { oSet.call(localStorage, 'gh_ts', JSON.stringify(TS)); }
   SP.setItem = function (k, v) {
     if (this !== localStorage || quiet || KEYS.indexOf(k) < 0) return oSet.apply(this, arguments);
     var before = localStorage.getItem(k);
     oSet.apply(this, arguments);
-    if (before !== String(v)) { TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
+    if (before !== localStorage.getItem(k)) { readTS(); TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
   };
   SP.removeItem = function (k) {
-    if (this === localStorage && !quiet && KEYS.indexOf(k) > -1 && localStorage.getItem(k) !== null) { TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
+    if (this === localStorage && !quiet && KEYS.indexOf(k) > -1 && localStorage.getItem(k) !== null) { readTS(); TS[k] = Date.now(); try { saveTS(); } catch (e) {} }
     return oDel.apply(this, arguments);
   };
   // Übernimmt neuere Bereiche aus der Cloud. Gibt true zurück, wenn sich auf diesem Gerät etwas geändert hat.
   function merge(d) {
     var rts = (d && d._ts) || {}, changed = false;
+    readTS();
     quiet = true;
     try {
       KEYS.forEach(function (k) {
@@ -44,7 +48,7 @@
   function $(i) { return document.getElementById(i); }
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
   function canon(o) { return JSON.stringify(KEYS.filter(function (k) { return k in o; }).map(function (k) { return [k, o[k], (o._ts || {})[k] || 0]; })); }
-  function snap() { var o = {}, t = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; if (TS[k]) t[k] = TS[k]; }); o._ts = t; return o; }
+  function snap() { readTS(); var o = {}, t = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; if (TS[k]) t[k] = TS[k]; }); o._ts = t; return o; }
   function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
   function hide() { var o = $('ghAuth'); if (o) o.remove(); }
   function inp(type, ph, ac) { var i = el('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.className = 'ghi'; return i; }

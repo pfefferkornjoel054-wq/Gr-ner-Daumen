@@ -25,8 +25,8 @@ function historyFor(chat) {
 
 async function ask(chat, text) {
   const reply = await askAI(text, { modelTier: 'quick', maxTokens: 1100, raw: true, history: historyFor(chat), system: systemPrompt(), actions: true });
-  const answer = stripMarkdown(reply.text) || (hasActions(reply.actions) ? 'Ich habe das für Sie eingetragen.' : '');
-  if (!answer) throw new Error('Leere Antwort');
+  const answer = stripMarkdown(reply.text);
+  if (!answer && !hasActions(reply.actions)) throw new Error('Leere Antwort');
   return { answer, cut: !!reply.truncated, actions: reply.actions };
 }
 
@@ -179,12 +179,14 @@ export function Chat() {
     const visible = () => store.current === target && store.view === 'chat';
     try {
       const { answer, cut, actions } = await ask(target, question);
-      target.m.push({ r: 'a', t: answer, cut });
       const note = enter(actions);
+      // Ohne eigenen Text der KI nur dann „eingetragen“ sagen, wenn wirklich etwas dazugekommen ist
+      const said = answer || (note?.undo ? 'Ich habe das für Sie eingetragen.' : 'Das ist schon eingetragen.');
+      target.m.push({ r: 'a', t: said, cut });
       if (note) target.m.push(note);
       target.t = Date.now();
       saveChats();
-      if (spoken && visible()) speak(answer);
+      if (spoken && visible()) speak(said);
     } catch (e) {
       const wasVisible = visible();
       target.m.pop();

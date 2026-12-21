@@ -17,7 +17,7 @@ function remove(list, item) {
 export function enter(actions) {
   if (!hasActions(actions)) return null;
   const lines = [], known = [], undo = [];
-  let shop = false;
+  let shop = false, onList = false;
 
   function bedFor(name) {
     if (!name) return '';
@@ -31,7 +31,7 @@ export function enter(actions) {
   }
   function addShopping(name) {
     const result = addItem(name, 'chat');
-    if (result.dup) known.push(capitalize(name));
+    if (result.dup) { known.push(capitalize(name)); onList = true; }
     if (!result.added) return;
     shop = true;
     undo.push(result.undo);
@@ -82,7 +82,7 @@ export function enter(actions) {
   (actions.pflanzen || []).forEach(addPlant);
   (actions.aufgaben || []).forEach(addTask);
 
-  if (!lines.length) return known.length ? { r: 'n', t: 'ℹ️ Das gibt es schon:\n' + known.join(', '), go: false, shop: false } : null;
+  if (!lines.length) return known.length ? { r: 'n', t: 'ℹ️ Das gibt es schon:\n' + known.join(', '), go: false, shop: onList } : null;
   saveGarden();
   if (known.length) lines.push('ℹ️ Schon vorhanden: ' + known.join(', '));
   return {

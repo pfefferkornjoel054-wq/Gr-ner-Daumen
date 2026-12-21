@@ -306,3 +306,36 @@ test('Chat: gesprochene Frage wird gesendet und die Antwort vorgelesen', async (
   await chatTab(page).click();
   await expect(page.locator('#cMic')).not.toHaveClass(/on/);
 });
+
+const chatEntry = (einkauf) => (route) => route.fulfill({
+  body: JSON.stringify({ text: '', truncated: false, actions: { beete: [], pflanzen: [], aufgaben: [], einkauf } }), contentType: 'application/json' });
+
+test('Zwei Fenster: ein Eintrag aus dem Chat geht im anderen Fenster nicht verloren', async ({ context }) => {
+  const other = await context.newPage(), page = await context.newPage();
+  for (const p of [other, page]) await openApp(p, { local: { gh2: '[]', gs: '[]' }, ai: chatEntry(['Blumenerde']) });
+  await chatTab(page).click();
+  await askChat(page, 'Setz Blumenerde auf den Einkaufszettel');
+  await expect(page.locator('.cb.n')).toContainText('Eingetragen');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gs')).map((x) => x.t));
+  // Das andere Fenster kennt den Eintrag noch nicht und darf ihn beim Sichern nicht überschreiben
+  await other.evaluate(() => { window.shop.push({ t: 'Dünger', done: false }); window.saveX(); });
+  expect(await saved()).toEqual(['Blumenerde']);
+  // Danach lädt es von selbst den neuen Stand
+  await expect.poll(() => other.evaluate(() => (window.shop || []).map((x) => x.t)).catch(() => null)).toEqual(['Blumenerde']);
+  await other.evaluate(() => { window.shop.push({ t: 'Dünger', done: false }); window.saveX(); });
+  expect(await saved()).toEqual(['Blumenerde', 'Dünger']);
+  // Beim Zurückkehren holt sich das erste Fenster den neuen Stand
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect.poll(() => page.evaluate(() => (window.shop || []).length).catch(() => null)).toBe(2);
+});
+
+test('Chat: sagt nicht „eingetragen“, wenn es schon auf dem Zettel steht', async ({ page }) => {
+  await openApp(page, { local: { gh2: '[]', gs: '[{"t":"Blumenerde","done":false}]' }, ai: chatEntry(['Blumenerde']) });
+  await chatTab(page).click();
+  await askChat(page, 'Setz Blumenerde auf den Einkaufszettel');
+  await expect(page.locator('.cb.n')).toContainText('Das gibt es schon');
+  await expect(page.locator('#cbox')).toContainText('Das ist schon eingetragen.');
+  await expect(page.locator('#cbox')).not.toContainText('Ich habe das für Sie eingetragen.');
+  await page.locator('.cb.n button').click();
+  await expect(page.locator('.zrow')).toHaveCount(1);
+});
