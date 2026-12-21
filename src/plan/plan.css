@@ -1,0 +1,51 @@
+#woche-s .row{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+#woche-s .row button{margin:0;width:auto}
+#woche-s .wrap{flex-wrap:wrap}
+#woche-s .on{background:var(--gr);color:var(--grtx)}
+
+#woche-s .head{margin-right:56px}
+#woche-s .head b{flex:1;text-align:center;font-size:21px}
+#woche-s .views button{padding:10px 14px}
+#woche-s .views .mode{flex:1;padding:10px;font-size:17px}
+
+/* Kalenderblatt */
+#woche-s .pg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+#woche-s .hd{text-align:center;font-weight:600;color:var(--mut);font-size:15px}
+#woche-s .dc{height:54px;min-height:0;margin:0;padding:2px;font-size:19px;font-weight:600;border-radius:12px;line-height:1.1;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+#woche-s .dc.free{background:var(--bd)}
+#woche-s .dc.out{opacity:.4}
+#woche-s .dc.sel{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
+#woche-s .dc.today{border-color:var(--brass);border-width:2px}
+#woche-s .dd{display:flex;gap:2px;justify-content:center;height:9px;margin-top:3px}
+#woche-s .dd i{width:8px;height:8px;border-radius:50%;display:block;background:var(--pri)}
+#woche-s .dd .done{opacity:.3}
+#woche-s [data-pri="1"]{--pri:#2f9e44}
+#woche-s [data-pri="2"]{--pri:#f08c00}
+#woche-s [data-pri="3"]{--pri:#d63a3a}
+
+/* Aufgaben des Tages */
+#pn{max-height:38vh;overflow:auto}
+#pn .day{flex:1}
+#pn .sort{padding:8px 10px}
+#pn .add{padding:8px 16px;font-size:22px}
+#pn .task{margin:0 0 8px;padding:10px 12px;border-left:10px solid var(--pri)}
+#pn .top{align-items:flex-start}
+#pn .task label{flex:1;display:flex;gap:12px;align-items:flex-start}
+#pn .task label input{width:28px;height:28px;flex:none}
+#pn .task label span{flex:1}
+#pn .task .done{text-decoration:line-through}
+#pn .more{padding:4px 12px}
+#pn .details{margin-top:8px}
+#pn .details button{padding:8px 10px}
+#pn .details input{width:auto;flex:1;margin:0}
+#pn .new-task select{font:inherit;padding:10px;border-radius:12px;flex:1;min-width:0;background:var(--card);color:var(--tx);border:2px solid var(--bd)}
+#pn .new-task .submit{margin-top:8px}
+
+/* Frei & Pläne */
+#woche-s .freedays{margin-bottom:12px}
+
+#woche-s .freedays input{flex:1;margin:0}
+#woche-s .free-panel .row button{padding:8px 10px}
+#woche-s .freedays .wrap button{padding:8px 12px}
+#woche-s .estimate{margin-top:8px}
+#woche-s .date{margin:6px 6px 0 0;padding:8px 10px}
