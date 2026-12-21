@@ -234,6 +234,7 @@ test('Chat: Frage, Antwort, Verlauf und Löschen', async ({ page }) => {
   await expect(page.locator('.cb')).toHaveText(['Wann gießen?', 'Gießen Sie morgens.']);
   await expect(page.locator('#cq')).toHaveValue('');
   await page.getByText('➕ Mehr Details').click();
+  await expect(page.locator('.cb.a:not(.dots)')).toHaveCount(2); // die Antwort, nicht nur die Wartepunkte
   await expect(page.locator('.cb')).toHaveCount(4);
   expect(sent[0].system).toContain('Pflanzen: Tomate (ohne Beet), Rosen (ohne Beet)');
   expect(sent[0].history).toEqual([]);
