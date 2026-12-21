@@ -210,16 +210,6 @@ test('Einkaufszettel: entfernen erst beim zweiten Tippen', async ({ page }) => {
   expect(await saved(page)).toEqual([]);
 });
 
-test('Einkaufszettel: Eintrag aus dem Chat lässt sich rückgängig machen', async ({ page }) => {
-  await openShop(page, { local: { gs: SHOP } });
-  await page.evaluate(() => { window.r1 = window.GH_SHOP.add('Mulch', 'chat'); window.r2 = window.GH_SHOP.add('Scheren', 'chat'); });
-  await expect(page.locator('.zrow')).toHaveCount(3);
-  await expect(page.locator('.zrow.done')).toHaveCount(0);
-  await page.evaluate(() => { window.r1.undo(); window.r2.undo(); });
-  expect(await saved(page)).toEqual(JSON.parse(SHOP));
-  await expect(page.locator('.zrow')).toHaveCount(2);
-});
-
 test('Einkaufszettel auf Englisch, ohne KI', async ({ page }) => {
   let aiCalls = 0;
   await openShop(page, { local: { gl: 'en', gh2: '[]', gs: SHOP }, ai: (r) => { aiCalls++; return r.fulfill({ status: 503, body: '{}' }); } });
@@ -227,4 +217,125 @@ test('Einkaufszettel auf Englisch, ohne KI', async ({ page }) => {
   await expect(page.locator('.zfoot')).toHaveText('1 item still missing');
   await expect(page.locator('.zsrc')).toHaveText('📷 from the photo check');
   await expect(page.locator('#shop-s input')).toHaveAttribute('placeholder', 'Add something else …');
+});
+
+const reply = (body) => (r) => r.fulfill({ body: JSON.stringify(body), contentType: 'application/json' });
+const chatTab = (page) => page.locator('#nav button').nth(3);
+async function askChat(page, text) {
+  await page.locator('#cq').fill(text);
+  await page.locator('#cSend').click();
+}
+
+test('Chat: Frage, Antwort, Verlauf und Löschen', async ({ page }) => {
+  const sent = [];
+  const errors = await openApp(page, { local: { gh2: PLANTS }, ai: (r) => { const b = r.request().postDataJSON(); if (b.actions) sent.push(b); return reply({ text: '**Gießen** Sie morgens.' })(r); } });
+  await chatTab(page).click();
+  await askChat(page, 'Wann gießen?');
+  await expect(page.locator('.cb')).toHaveText(['Wann gießen?', 'Gießen Sie morgens.']);
+  await expect(page.locator('#cq')).toHaveValue('');
+  await page.getByText('➕ Mehr Details').click();
+  await expect(page.locator('.cb')).toHaveCount(4);
+  expect(sent[0].system).toContain('Pflanzen: Tomate (ohne Beet), Rosen (ohne Beet)');
+  expect(sent[0].history).toEqual([]);
+  expect(sent[1].history).toEqual([{ role: 'user', content: 'Wann gießen?' }, { role: 'assistant', content: 'Gießen Sie morgens.' }]);
+  await page.reload();
+  await chatTab(page).click();
+  await page.getByText('🕘 Verlauf').click();
+  await expect(page.locator('#ask-s .card')).toContainText('2 Fragen');
+  await page.getByRole('button', { name: 'Öffnen' }).click();
+  await expect(page.locator('.cb')).toHaveCount(4);
+  await page.getByText('🕘 Verlauf').click();
+  await page.locator('#ask-s .card').getByText('Löschen').click();
+  await page.getByText('Wirklich löschen?').click();
+  await expect(page.getByText('Noch keine Chats.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Chat trägt Pflanze, Beet, Aufgabe und Einkauf ein und macht es rückgängig', async ({ page }) => {
+  const actions = { beete: ['Hochbeet'], pflanzen: [{ name: 'karotten', beet: 'Hochbeet' }, { name: 'Tomaten' }], aufgaben: [{ text: 'Karotten vereinzeln', pflanze: 'Karotte', datum: '2027-03-01' }], einkauf: ['Mulch', 'Scheren'] };
+  await openApp(page, { local: { gh2: PLANTS, gs: SHOP }, ai: (r) => reply(r.request().postDataJSON().actions ? { text: 'Gern.', actions } : { data: {} })(r) });
+  const data = () => page.evaluate(() => ({ plants: JSON.parse(localStorage.getItem('gh2')).map((p) => [p.name, p.bed || '', p.todos.length]), beds: JSON.parse(localStorage.getItem('gb')), shop: JSON.parse(localStorage.getItem('gs')) }));
+  await chatTab(page).click();
+  await askChat(page, 'Ich habe Karotten im Hochbeet');
+  await expect(page.locator('.cb.n')).toContainText('Pflanze „Karotten“ im Beet „Hochbeet“ eingetragen');
+  await expect(page.locator('.cb.n')).toContainText('Schon vorhanden: Tomate');
+  let d = await data();
+  expect(d.beds).toEqual(['Hochbeet']);
+  expect(d.plants).toEqual([['Tomate', '', 1], ['Rosen', '', 1], ['Karotten', 'Hochbeet', 1]]);
+  expect(d.shop.map((x) => [x.t, x.done])).toEqual([['Erde', false], ['Schere', false], ['Mulch', false]]);
+  await page.getByText('↩ Rückgängig').click();
+  await expect(page.locator('.cb.n')).toHaveText('↩ Rückgängig gemacht.');
+  d = await data();
+  expect(d.beds).toEqual([]);
+  expect(d.plants).toEqual([['Tomate', '', 1], ['Rosen', '', 1]]);
+  expect(d.shop).toEqual(JSON.parse(SHOP));
+});
+
+test('Chat: bei einem Fehler steht die Frage wieder im Feld', async ({ page }) => {
+  await openApp(page, { local: { gh2: '[]' } });
+  await chatTab(page).click();
+  await askChat(page, 'Hilft Mulch?');
+  await expect(page.locator('#cstat')).toContainText('Das hat nicht geklappt.');
+  await expect(page.locator('#cq')).toHaveValue('Hilft Mulch?');
+  await expect(page.locator('.cb')).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem('gchat'))).toBeNull();
+});
+
+test('Chat: gesprochene Frage wird gesendet und die Antwort vorgelesen', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.webkitSpeechRecognition = window.SpeechRecognition = class {
+      start() { window.__rec = this; this.onstart(); }
+      stop() { this.onend(); }
+      abort() { this.onerror({ error: 'aborted' }); this.onend(); }
+    };
+  });
+  await openApp(page, { local: { gh2: '[]' }, ai: reply({ text: 'Ja, gern.' }) });
+  await page.evaluate(() => { window.speak = (t) => { window.__spoken = t; }; });
+  await chatTab(page).click();
+  await page.locator('#cMic').click();
+  await expect(page.locator('#cstat')).toContainText('Ich höre zu');
+  await page.locator('#cMic').click();
+  await expect(page.locator('#cstat')).toContainText('Ich habe nichts gehört.');
+  await page.locator('#cMic').click();
+  await page.evaluate(() => { window.__rec.onresult({ results: [[{ transcript: 'Hilft Kaffee' }]] }); window.__rec.onend(); });
+  await expect(page.locator('.cb')).toHaveText(['Hilft Kaffee', 'Ja, gern.']);
+  expect(await page.evaluate(() => window.__spoken)).toBe('Ja, gern.');
+  // Seite verlassen beendet das Zuhören
+  await page.locator('#cMic').click();
+  await page.locator('#nav button').nth(2).click();
+  await chatTab(page).click();
+  await expect(page.locator('#cMic')).not.toHaveClass(/on/);
+});
+
+const chatEntry = (einkauf) => (route) => route.fulfill({
+  body: JSON.stringify({ text: '', truncated: false, actions: { beete: [], pflanzen: [], aufgaben: [], einkauf } }), contentType: 'application/json' });
+
+test('Zwei Fenster: ein Eintrag aus dem Chat geht im anderen Fenster nicht verloren', async ({ context }) => {
+  const other = await context.newPage(), page = await context.newPage();
+  for (const p of [other, page]) await openApp(p, { local: { gh2: '[]', gs: '[]' }, ai: chatEntry(['Blumenerde']) });
+  await chatTab(page).click();
+  await askChat(page, 'Setz Blumenerde auf den Einkaufszettel');
+  await expect(page.locator('.cb.n')).toContainText('Eingetragen');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gs')).map((x) => x.t));
+  // Das andere Fenster kennt den Eintrag noch nicht und darf ihn beim Sichern nicht überschreiben
+  await other.evaluate(() => { window.shop.push({ t: 'Dünger', done: false }); window.saveX(); });
+  expect(await saved()).toEqual(['Blumenerde']);
+  // Danach lädt es von selbst den neuen Stand
+  await expect.poll(() => other.evaluate(() => (window.shop || []).map((x) => x.t)).catch(() => null)).toEqual(['Blumenerde']);
+  await other.evaluate(() => { window.shop.push({ t: 'Dünger', done: false }); window.saveX(); });
+  expect(await saved()).toEqual(['Blumenerde', 'Dünger']);
+  // Beim Zurückkehren holt sich das erste Fenster den neuen Stand
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect.poll(() => page.evaluate(() => (window.shop || []).length).catch(() => null)).toBe(2);
+});
+
+test('Chat: sagt nicht „eingetragen“, wenn es schon auf dem Zettel steht', async ({ page }) => {
+  await openApp(page, { local: { gh2: '[]', gs: '[{"t":"Blumenerde","done":false}]' }, ai: chatEntry(['Blumenerde']) });
+  await chatTab(page).click();
+  await askChat(page, 'Setz Blumenerde auf den Einkaufszettel');
+  await expect(page.locator('.cb.n')).toContainText('Das gibt es schon');
+  await expect(page.locator('#cbox')).toContainText('Das ist schon eingetragen.');
+  await expect(page.locator('#cbox')).not.toContainText('Ich habe das für Sie eingetragen.');
+  await page.locator('.cb.n button').click();
+  await expect(page.locator('.zrow')).toHaveCount(1);
 });

@@ -1,16 +1,6 @@
 // Einträge auf dem Einkaufszettel: { t: Text, done: besorgt, src: 'chat' | 'foto' | fehlt }
 import { saveShopping, shopping } from '../legacy.js';
-
-const ARTICLES = ['der', 'die', 'das', 'ein', 'eine'];
-
-// Gleiche Sachen erkennen, auch bei anderer Schreibweise oder Mehrzahl
-export function sameKey(text) {
-  return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
-    .filter((w) => w && !ARTICLES.includes(w))
-    .map((w) => (w.length > 3 ? w.replace(/(en|n|e|s)$/, (end, _, at) => (at >= 3 ? '' : end)) : w))
-    .join(' ');
-}
+import { capitalize, matchKey } from '../words.js';
 
 // Der zuletzt aufgeschriebene Eintrag erscheint mit Schreib-Animation
 let fresh = null;
@@ -21,7 +11,7 @@ export const clearFresh = () => { fresh = null; };
 export function addItem(input, src) {
   const text = String(input || '').trim().slice(0, 60);
   if (!text) return { dup: false, added: false };
-  const known = shopping().find((item) => sameKey(item.t) === sameKey(text));
+  const known = shopping().find((item) => matchKey(item.t) === matchKey(text));
   if (known && !known.done) return { dup: true, added: false };
   if (known) {
     known.done = false;
@@ -29,7 +19,7 @@ export function addItem(input, src) {
     saveShopping();
     return { added: true, undo: () => { known.done = true; saveShopping(); } };
   }
-  const item = { t: text.charAt(0).toUpperCase() + text.slice(1), done: false };
+  const item = { t: capitalize(text), done: false };
   if (src) item.src = src;
   fresh = item;
   shopping().push(item);

@@ -6,6 +6,7 @@ const MODELS = {
   standard: process.env.MODEL_STANDARD || 'claude-sonnet-5-5',
 };
 const MAX_PROMPT = 6000;          // Zeichen
+const MAX_SYSTEM = 12000;         // Zeichen; die Anweisung enthält den ganzen Garten und ihre Regeln stehen am Ende
 const MAX_IMAGES = 2;
 const MAX_IMAGE_B64 = 2000000;    // ca. 1,5 MB pro Bild
 const LIMIT_PER_HOUR = 40;         // Notbremse pro IP und Stunde (pro Serverinstanz)
@@ -132,7 +133,7 @@ module.exports = async (req, res) => {
     messages: hist.concat([{ role: 'user', content }]),
   };
   if (wantJson) body.system = 'Antworte ausschließlich mit gültigem JSON, ohne Markdown und ohne Erklärung davor oder danach.';
-  else if (typeof b.system === 'string' && b.system.trim()) body.system = b.system.slice(0, 3000);
+  else if (typeof b.system === 'string' && b.system.trim()) body.system = b.system.slice(0, MAX_SYSTEM);
   if (!wantJson && b.actions) body.tools = [TOOL];
 
   const ctl = new AbortController();

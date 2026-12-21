@@ -36,6 +36,19 @@ test('Zähler nicht erreichbar: App funktioniert weiter', async () => {
   const r = await call('down', '');
   expect(r.s).toBe(200);
 });
+test('Lange Anweisung mit vollem Garten kommt ungekürzt bei der KI an', async () => {
+  process.env.ANTHROPIC_API_KEY = 'test';
+  const orig = global.fetch, system = 'x'.repeat(8000) + 'ENDE';
+  let sent;
+  global.fetch = async (url, o) => {
+    if (String(url).includes('/rpc/use_ai_quota')) return { ok: true, status: 200, json: async () => true };
+    sent = JSON.parse(o.body);
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' }) };
+  };
+  try { await handler({ method: 'POST', headers: { 'x-real-ip': '10.1.0.1' }, body: { prompt: 'Hallo', system } }, fakeRes()); }
+  finally { global.fetch = orig; }
+  expect(sent.system).toBe(system);
+});
 test('Nur POST erlaubt', async () => {
   const r = fakeRes(); await handler({ method: 'GET', headers: {} }, r);
   expect(r.s).toBe(405);

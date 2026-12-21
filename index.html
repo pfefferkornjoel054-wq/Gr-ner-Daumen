@@ -74,14 +74,8 @@ main{padding-bottom:110px}
   <p class="note" id="dNote"></p>
 </section>
 
-<section id="ask-s" class="hide">
-  <button class="back" data-home>← Zurück</button>
-  <h2>Was möchten Sie wissen?</h2>
-  <input id="q" type="text" placeholder="z. B. Warum werden Tomatenblätter gelb?">
-  <button id="bMic">🎤 Sprechen</button>
-  <button class="alt" id="bSend">Antwort zeigen</button>
-  <div id="ans"></div>
-</section>
+<!-- Chat: wird von Preact gezeichnet, siehe src/chat/ -->
+<section id="ask-s" class="hide"></section>
 
 <section id="woche-s" class="hide">
   <button class="back" data-home>← Zurück</button>
@@ -117,6 +111,7 @@ main{padding-bottom:110px}
 <section id="shop-s" class="hide"></section>
 </main>
 <script src="/gh-errors.js"></script>
+<script src="/gh-tabs.js"></script>
 <script src="/gh-storage.js"></script>
 <script src="/gh-photos.js"></script>
 <script src="/claude-shim.js"></script>
@@ -132,23 +127,6 @@ var GH_GO={start:function(){show("home")}};
 // Meldet der Startseite, dass sich Daten geändert haben
 function changed(){window.dispatchEvent(new Event("gh-change"))}
 GH_GO.garten=function(){render();show("garten-s")};
-
-var KB=[
- [["tomat","gelb"],"Gelbe Tomatenblätter haben meist eine von drei Ursachen: Nährstoffmangel (vor allem Stickstoff), zu viel oder zu wenig Wasser oder die Krautfäule. Untere Blätter gelb: oft Mangel, düngen Sie mit Tomatendünger. Braune Flecken dazu: Krautfäule, Blätter entfernen und trocken gießen."],
- [["rose","schneid"],"Rosen schneidet man im Frühjahr, wenn die Forsythien blühen. Im Herbst nur welke Blüten und lange Triebe kürzen. Zum Winter häufeln Sie etwas Erde um den Stock an."],
- [["frost"],"Bei Frost empfindliche Pflanzen mit Vlies oder Reisig abdecken. Dahlien und Gladiolen vor dem Frost ausgraben und kühl und trocken lagern. Töpfe nah an die Hauswand stellen."],
- [["schnecke"],"Gegen Schnecken helfen Schneckenzaun, Absammeln am Abend und Schneckenkorn mit Eisen-III-Phosphat. Das ist auch für Haustiere unbedenklich."],
- [["mehltau"],"Mehltau ist ein weißer, mehliger Belag. Befallene Teile entfernen, Pflanzen luftig setzen und nur am Boden gießen. Vorbeugend hilft Ackerschachtelhalm-Brühe."],
- [["rasen"],"Im Herbst den Rasen noch einmal mähen und Laub regelmäßig abrechen. Im Winter möglichst nicht betreten, wenn er gefroren ist."],
- [["tulpe","zwiebel"],"Tulpen und Narzissen können Sie bis zum ersten harten Frost stecken. Setzen Sie die Zwiebel etwa dreimal so tief, wie sie hoch ist, mit der Spitze nach oben."]
-];
-function antwort(t){t=t.toLowerCase();for(var i=0;i<KB.length;i++){if(KB[i][0].every(function(k){return t.indexOf(k)>-1}))return KB[i][1]}
- for(var j=0;j<KB.length;j++){if(t.indexOf(KB[j][0][0])>-1)return KB[j][1]}
- return "Dazu habe ich im Prototyp noch keine Antwort. Probieren Sie: „Tomaten gelb“, „Rosen schneiden“, „Frost“ oder „Schnecken“."}
-$("bSend").onclick=function(){var t=$("q").value.trim();if(!t)return;var a=antwort(t);$("ans").innerHTML='<div class="card"><b>Antwort</b>'+a.replace(/</g,"&lt;")+'</div><button class="small alt" id="bVor">🔊 Vorlesen</button>';
- $("bVor").onclick=function(){try{var u=new SpeechSynthesisUtterance(a);u.lang="de-DE";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}};
-$("bMic").onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Sprache wird auf diesem Gerät nicht unterstützt. Bitte tippen Sie die Frage.");return}
- var r=new R();r.lang="de-DE";r.onresult=function(e){$("q").value=e.results[0][0].transcript;$("bSend").click()};r.start();$("bMic").textContent="🎤 Ich höre zu …";r.onend=function(){$("bMic").textContent="🎤 Sprechen"}};
 
 var TODO=[["🍂","Laub rechen","Vom Rasen und von den Beeten entfernen, aber unter Hecken liegen lassen (Igel!)."],["🌷","Tulpen stecken","Letzte Chance, solange der Boden nicht gefroren ist."],["🌹","Rosen anhäufeln","Etwas Erde um den Stock schützt vor Frost."],["🌺","Dahlien ausgraben","Knollen trocknen lassen und kühl lagern."],["🐦","Vogelfutter auffüllen","Futterstelle sauber halten."],["💧","Wasserhähne abstellen","Außenleitungen entleeren, bevor es friert."]];
 $("todos").innerHTML=TODO.map(function(t){return '<div class="card"><b>'+t[0]+' '+t[1]+'</b>'+t[2]+'</div>'}).join("");
@@ -167,9 +145,6 @@ function small(f){return new Promise(function(res,rej){var im=new Image();im.onl
 $("foto").onchange=async function(e){var f=e.target.files[0];e.target.value="";if(!f)return;cur=null;curThumb="";small(f,400).then(durl).then(function(t){curThumb=t}).catch(function(){});$("prev").src=URL.createObjectURL(f);$("dName").textContent="Ich schaue mir das Foto an …";$("dBar").style.width="0%";$("dSure").textContent="";$("stepsCard").innerHTML="<b>Einen Moment bitte …</b>";$("dNote").textContent="";show("foto-s");
  try{var sm=await window.claude.use("sample");if(!sm)throw 0;var d=await sm.json(GB+'Sieh dir das Foto einer Pflanze an. Antworte NUR mit JSON: {"pflanze":"Name","diagnose":"Name der Krankheit oder des Schädlings, oder gesund","sicherheit":Zahl 0-100,"schritte":["höchstens 5 kurze Schritte in einfachem Deutsch ohne Fachjargon, mit konkreten Mitteln gegen das Problem"],"mittel":["höchstens 3 Dinge, die man kaufen muss, mit günstiger Alternative"]}',{images:[await small(f)],cache:false});d.sicherheit=Math.max(0,Math.min(100,Math.round(+d.sicherheit||0)));d.schritte=(d.schritte||[]).slice(0,6).map(String);d.pflanze=String(d.pflanze||"Pflanze");d.diagnose=String(d.diagnose||"unklar");setDiag(d)}
  catch(err){fehler()}};
-$("bSend").onclick=async function(){var t=$("q").value.trim();if(!t)return;var o=$("ans");o.textContent="";var c=document.createElement("div");c.className="card";var b=document.createElement("b");b.textContent="Antwort";var p=document.createElement("span");p.textContent="Einen Moment bitte …";c.append(b,p);o.append(c);var a;
- try{var sm=await window.claude.use("sample");if(!sm)throw 0;a=(await sm(GB+"Antworte in einfachem Deutsch, höchstens 5 Sätze, ohne Fachjargon und ohne Aufzählung. Frage: "+t,{cache:false,modelTier:"quick"})).text}catch(e){a=antwort(t)}
- p.textContent=a;var v=document.createElement("button");v.className="small alt";v.textContent="🔊 Vorlesen";v.onclick=function(){try{var u=new SpeechSynthesisUtterance(a);u.lang="de-DE";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};o.append(v)};
 var gp=[];try{gp=JSON.parse(localStorage.getItem("gh2")||"null")||pl.map(function(n){return{name:n,diag:"",todos:[]}})}catch(e){}
 function save2(){try{localStorage.setItem("gh2",JSON.stringify(gp))}catch(e){}changed()}
 function render(){var L=$("liste");L.textContent="";if(!gp.length){L.innerHTML='<p class="sub">Noch keine Pflanzen eingetragen.</p>';return}
@@ -225,8 +200,7 @@ function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.pr
 var nav=el('nav');nav.id='nav';[['🏠','Start',function(){show('home')}],['🎤','Fragen',function(){GH_GO.chat()}],['📅','Woche',function(){GH_GO.woche()}],['🌱','Garten',function(){GH_GO.garten()}]].forEach(function(a){var b=el('button');b.append(el('i',a[0]),a[1]);b.onclick=a[2];nav.append(b)});document.body.append(nav);navAct('home');
 var Z=1;try{Z=+localStorage.getItem('gz')||1}catch(e){}
 function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;try{localStorage.setItem('gz',Z)}catch(e){}}setZ(Z);
-(function(){var r=el('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px';['Tomaten gelb','Rosen schneiden','Schnecken','Frost'].forEach(function(t){var b=el('button',t,'small alt');b.style.margin='0';b.onclick=function(){$('q').value=t;$('bSend').click()};r.append(b)});$('q').after(r)})();
-['q','pname','bedname'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){var m={q:'bSend',pname:'bAdd',bedname:'bBed'};$(m[i]).click()}})});
+['pname','bedname'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){var m={pname:'bAdd',bedname:'bBed'};$(m[i]).click()}})});
 var SAIS={w:[['🐦','Vögel füttern','Futterstelle auffüllen und sauber halten.'],['🪴','Töpfe schützen','Empfindliche Pflanzen nah an die Hauswand stellen.'],['✂️','Bäume prüfen','Bei frostfreiem Wetter totes Holz entfernen.'],['💧','Immergrüne gießen','An frostfreien Tagen etwas gießen.']],f:[['🌱','Aussaat planen','Salat, Radieschen und Kräuter können Sie jetzt säen.'],['🌹','Rosen schneiden','Wenn die Forsythien blühen, Rosen kräftig zurückschneiden.'],['🧤','Beete lockern','Boden auflockern und Kompost einarbeiten.'],['🐌','Schnecken im Blick','Junge Pflanzen früh schützen.']],s:[['💧','Früh gießen','Am besten morgens, direkt am Boden.'],['🍅','Tomaten ausgeizen','Seitentriebe entfernen und hochbinden.'],['🌿','Mulchen','Eine Schicht Rasenschnitt hält die Erde feucht.'],['🌸','Verblühtes entfernen','So blühen viele Pflanzen länger.']],h:[['🍂','Laub rechen','Von Rasen und Beeten entfernen.'],['🌷','Zwiebeln stecken','Tulpen und Narzissen bis zum ersten Frost.'],['🌹','Rosen anhäufeln','Etwas Erde schützt vor Frost.'],['🌺','Dahlien ausgraben','Knollen trocknen lassen, kühl lagern.']]};
 function sais(){var m=new Date().getMonth()+1;return m>=3&&m<=5?'f':m>=6&&m<=8?'s':m>=9&&m<=11?'h':'w'}
 function rw(list,note){var T=$('todos');T.textContent='';list.forEach(function(t){var c=el('div',null,'card');c.append(el('b',t[0]+' '+t[1]));c.append(el('div',t[2]));T.append(c)});if(note)T.append(el('p',note,'note'));var v=el('button','🔊 Alles vorlesen','alt');v.onclick=function(){speak(list.map(function(t){return t[1]+'. '+t[2]}).join(' '))};T.append(v)}
@@ -462,7 +436,6 @@ Array.prototype.slice.call($('nav').children).forEach(function(b){var t=b.textCo
 <script src="/supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/gh-region.js"></script>
-<script src="/gh-chat.js"></script>
 <script src="/gh-indoor.js"></script>
 <script src="/gh-planner.js"></script>
 <script src="/gh-simple.js"></script>
