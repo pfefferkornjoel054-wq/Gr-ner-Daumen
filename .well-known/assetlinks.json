@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "at.gruenerdaumen.gartenhelfer",
+      "sha256_cert_fingerprints": [
+        "9C:C5:A9:88:DF:99:A4:8A:B1:F8:92:FD:CF:C4:BE:0D:9B:3D:D2:52:8A:6C:D2:EE:36:52:4C:E0:4D:C0:94:2B"
+      ]
+    }
+  }
+]
