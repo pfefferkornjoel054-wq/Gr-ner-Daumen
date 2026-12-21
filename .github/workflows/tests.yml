@@ -14,5 +14,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      # app/ wird mitgeliefert und muss zum Quellcode in src/ passen
+      - run: npm run bundle && git diff --exit-code -- app
       - run: npx playwright install --with-deps chromium
       - run: npm test

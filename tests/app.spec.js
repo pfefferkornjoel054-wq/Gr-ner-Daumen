@@ -98,3 +98,75 @@ test('Englisch: feste Texte sind sofort übersetzt, ohne KI', async ({ page }) =
   await expect(page.locator('#nav button').nth(2)).toHaveText('Home');
   await expect(page.locator('.gh-week .gh-wmore')).toHaveText('All tasks →');
 });
+
+test('Startseite: Einkaufszettel zählt offene Sachen sofort mit', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS, gs: JSON.stringify([{ t: 'Erde', done: false }, { t: 'Schere', done: false }]) } });
+  await expect(page.locator('.gh-shop small')).toHaveText('2 offen');
+  await page.evaluate(() => { window.shop[0].done = true; window.saveX(); });
+  await expect(page.locator('.gh-shop small')).toHaveText('1 offen');
+  await page.locator('.gh-shop').click();
+  await expect(page.locator('#shop-s')).not.toHaveClass(/hide/);
+});
+
+test('Startseite: abgehakte Aufgabe bleibt stehen, bis man die Seite verlässt', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS } });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gh2'))[0].todos[0].done);
+  const rows = page.locator('.gh-week .gpl-task');
+  await rows.first().locator('input').click();
+  await page.waitForTimeout(700);
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toHaveClass(/done/);
+  expect(await saved()).toBe(true);
+  // Vertippt: noch einmal tippen macht es rückgängig
+  await rows.first().locator('input').click();
+  await expect(rows.first()).not.toHaveClass(/done/);
+  await expect(page.locator('.gh-kbadge')).toHaveText('2');
+  expect(await saved()).toBe(false);
+  // Seite wechseln: jetzt verschwindet sie
+  await rows.first().locator('input').click();
+  await page.locator('#nav button', { hasText: 'Chat' }).click();
+  await page.locator('#nav button', { hasText: 'Start' }).click();
+  await expect(rows).toHaveCount(1);
+  // Neu laden: ebenso
+  await rows.first().locator('input').click();
+  await page.reload();
+  await expect(page.locator('.gh-wdone')).toHaveText('Alles erledigt. Gut gemacht!');
+});
+
+test('Plan: abgehakte überfällige Aufgabe bleibt stehen, bis man die Seite verlässt', async ({ page }) => {
+  const gt = JSON.stringify([{ t: 'Zaun streichen', done: false, dd: '2026-01-05', due: '2026-01-05' }]);
+  await openApp(page, { local: { gh2: '[]', gt } });
+  const plan = page.locator('#nav button', { hasText: 'Plan' });
+  await plan.click();
+  const task = page.locator('#plan2 .card label', { hasText: 'Zaun streichen' });
+  await task.locator('input').click();
+  await expect(task.locator('input')).toBeChecked();
+  await task.locator('input').click();
+  await expect(task.locator('input')).not.toBeChecked();
+  await task.locator('input').click();
+  await page.locator('#nav button', { hasText: 'Chat' }).click();
+  await plan.click();
+  await expect(task).toHaveCount(0);
+});
+
+test('Startseite: erste Pflanze anlegen, Name in der Begrüßung', async ({ page }) => {
+  await openApp(page, { local: { gh2: '[]' } });
+  await page.locator('.gh-first button').click();
+  await page.getByPlaceholder('Name, z. B. Tomate oder Monstera').fill('Tomate');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.getByRole('button', { name: 'Weiß ich noch nicht' }).click();
+  await expect(page.locator('.gh-first')).toHaveCount(0);
+  await page.locator('#gear').click();
+  await page.locator('#sName').fill('Klaus');
+  await page.locator('#nav button', { hasText: 'Start' }).click();
+  await expect(page.locator('#home h1')).toContainText(', Klaus!');
+});
+
+test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS } });
+  const chooser = page.waitForEvent('filechooser');
+  await page.locator('.tile', { hasText: 'Foto machen' }).click();
+  await chooser;
+  await page.locator('.gh-plan').click();
+  await expect(page.locator('#garten-s')).toHaveClass(/gv-map/);
+});

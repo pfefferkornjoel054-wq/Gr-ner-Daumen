@@ -73,7 +73,7 @@
   }
   window.GH_SHOP = { add: add, open: function () { window.show('shop-s'); } };
 
-  function toggle(x) { x.done = !x.done; fresh = null; save(); paint(); tile(); }
+  function toggle(x) { x.done = !x.done; fresh = null; save(); paint(); }
   function row(x) {
     var r = el('div', null, 'zrow' + (x.done ? ' done' : '') + (x === fresh ? ' new' : '')), bx = el('span', null, 'zbox'), t = el('div', null, 'ztxt'), s = el('span', x.t), d = el('button', '✕', 'zdel');
     r.setAttribute('role', 'checkbox'); r.setAttribute('aria-checked', x.done ? 'true' : 'false'); r.tabIndex = 0;
@@ -86,7 +86,7 @@
     d.onclick = function (e) {
       e.stopPropagation();
       if (d.dataset.s !== '1') { d.dataset.s = '1'; d.textContent = 'weg?'; d.className = 'zdel ask'; setTimeout(function () { d.dataset.s = ''; d.textContent = '✕'; d.className = 'zdel'; }, 3000); return; }
-      var L = list(); L.splice(L.indexOf(x), 1); save(); paint(); tile();
+      var L = list(); L.splice(L.indexOf(x), 1); save(); paint();
     };
     r.append(bx, t, d);
     return r;
@@ -114,7 +114,7 @@
     function go() {
       var v = inp.value, r = add(v, '');
       if (r.dup && window.toast) window.toast('Steht schon auf dem Zettel');
-      if (r.added || r.dup) { paint(true); tile(); }
+      if (r.added || r.dup) { paint(true); }
     }
     pen.onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     ad.append(el('span', null, 'zbox'), inp, pen);
@@ -131,7 +131,7 @@
     var notes = el('div', null, 'znotes');
     ['Blumenerde', 'Dünger', 'Saatgut', 'Schneckenkorn', 'Handschuhe', 'Mulch'].forEach(function (n) {
       var b = el('button', n, 'znote'); b.type = 'button';
-      b.onclick = function () { var r = add(n, ''); if (r.dup && window.toast) window.toast('Steht schon auf dem Zettel'); paint(); tile(); }; notes.append(b);
+      b.onclick = function () { var r = add(n, ''); if (r.dup && window.toast) window.toast('Steht schon auf dem Zettel'); paint(); }; notes.append(b);
     });
     sec.append(el('div', 'Zum Aufschreiben antippen', 'zsec'), notes);
 
@@ -142,7 +142,7 @@
         var cl = el('button', '🧹 Erledigtes abreißen', 'alt');
         cl.onclick = function () {
           if (cl.dataset.s !== '1') { cl.dataset.s = '1'; cl.textContent = 'Wirklich entfernen?'; setTimeout(function () { cl.dataset.s = ''; cl.textContent = '🧹 Erledigtes abreißen'; }, 3500); return; }
-          window.shop = list().filter(function (x) { return !x.done; }); save(); paint(); tile();
+          window.shop = list().filter(function (x) { return !x.done; }); save(); paint();
         };
         acts.append(cl);
       }
@@ -151,13 +151,7 @@
     fresh = null;
     if (focus) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
   }
-  function tile() {
-    var t = $('bGarten2'), s = t && t.querySelector('small'); if (!s) return;
-    var n = list().filter(function (x) { return !x.done; }).length;
-    s.textContent = n ? n + ' offen' : 'Was fehlt noch?';
-  }
   var show0 = window.show;
-  window.show = function (id) { show0.apply(this, arguments); if (id === 'shop-s') paint(); if (id === 'home') tile(); };
-  var tl = $('bGarten2'); if (tl) tl.onclick = function () { window.show('shop-s'); };
-  tile();
+  window.show = function (id) { show0.apply(this, arguments); if (id === 'shop-s') paint(); };
+  window.GH_GO.einkauf = function () { window.show('shop-s'); };
 })();

@@ -1,0 +1,40 @@
+// Brücke zu den alten Skripten: alles, was die neuen Bildschirme von dort brauchen, läuft über diese Datei.
+// Die alten Skripte melden Änderungen mit dem Ereignis "gh-change" (siehe changed() in index.html).
+import { useEffect, useReducer } from 'preact/hooks';
+
+export const plants = () => window.gp || [];
+export const ownTasks = () => window.GH_TK || [];
+export const shopping = () => window.shop || [];
+export const icon = (name) => window.GH_SVG(name);
+
+export function settings() {
+  try { return { name: '', hero: 1, ...JSON.parse(localStorage.getItem('gset') || '{}') }; }
+  catch (e) { return { name: '', hero: 1 }; }
+}
+
+export const go = (screen) => window.GH_GO[screen]();
+export const addPlant = () => window.GH_ADD_PLANT();
+export const zoom = (step) => window.setZ(window.Z + step);
+
+export function saveTasks() {
+  window.save2();
+  window.GH_TKSAVE();
+}
+// Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
+export const redrawGarden = () => window.render();
+
+// Ruft fn mit der Kennung jedes geöffneten Bildschirms auf; gibt eine Funktion zum Abmelden zurück
+export function onShow(fn) {
+  const handler = (e) => fn(e.detail);
+  window.addEventListener('gh-show', handler);
+  return () => window.removeEventListener('gh-show', handler);
+}
+
+// Zeichnet den Bildschirm neu, sobald sich Daten oder Einstellungen ändern
+export function useGardenData() {
+  const [, redraw] = useReducer((n) => n + 1, 0);
+  useEffect(() => {
+    window.addEventListener('gh-change', redraw);
+    return () => window.removeEventListener('gh-change', redraw);
+  }, []);
+}

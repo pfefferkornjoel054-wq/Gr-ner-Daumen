@@ -1,5 +1,5 @@
 // Gartenhelfer – Planer: animierte Garten- und Wohnungsansicht, Pflanzen-Zeichner, Möblierung,
-// aufgeräumte Garten-Seite und "Heute zu tun" auf der Startseite.
+// aufgeräumte Garten-Seite.
 // Daten: localStorage 'gmap' (wird mit dem Konto synchronisiert). Beete und Räume bleiben in 'gb'.
 (function () {
   'use strict';
@@ -454,7 +454,7 @@
       if (it.t === 'obj' || it.t === 'furn') bar.append(btn('Drehen', function () { it.r = ((it.r || 0) + 90) % 360; var w = it.w; it.w = it.h; it.h = w; save(); draw(); }));
       if (it.t === 'bed' || it.t === 'room') bar.append(btn('Umbenennen', function () { askName('Neuer Name', [], function (n) { rename(it, n); }, nm); }));
       if (it.t === 'room') bar.append(btn('Einrichten', function () { var n = furnish(it); save(); draw(); toast(n ? 'Möbel hinzugefügt' : 'Für diesen Raum kenne ich keine passenden Möbel'); }));
-      if (it.t === 'pl' && p) bar.append(btn('Details', function () { var b = $('bGarten'); setView('liste'); window.OPEN = window.OPEN || {}; window.OPEN[p.name + (p.at || '')] = true; window.OPEN['b:' + (p.bed || '')] = true; if (window.render) window.render(); }));
+      if (it.t === 'pl' && p) bar.append(btn('Details', function () { setView('liste'); window.OPEN = window.OPEN || {}; window.OPEN[p.name + (p.at || '')] = true; window.OPEN['b:' + (p.bed || '')] = true; if (window.render) window.render(); }));
       var del = btn(it.t === 'pl' ? 'Vom Plan nehmen' : 'Entfernen', function () {
         if (del.dataset.s !== '1') { del.dataset.s = '1'; del.textContent = 'Wirklich?'; setTimeout(function () { del.dataset.s = ''; del.textContent = it.t === 'pl' ? 'Vom Plan nehmen' : 'Entfernen'; }, 3500); return; }
         removeItem(it);
@@ -608,7 +608,6 @@
         plants().push(np); window.OPEN = window.OPEN || {}; window.OPEN['b:' + bed] = true;
         persistApp(); if (window.mk) window.mk(np, 1); if (window.render) window.render();
         toast(name + ' ist angelegt. Der Pflegeplan erscheint gleich im Plan.');
-        if (typeof drawToday === 'function') setTimeout(drawToday, 400);
       }
       step1('');
     });
@@ -659,53 +658,7 @@
     setView(VIEW);
   }
 
-  // ---------- Startseite: "Heute zu tun" statt doppelter Kacheln ----------
-  var home = $('home');
-  function iso(z) { z = new Date(z); return z.getFullYear() + '-' + ('0' + (z.getMonth() + 1)).slice(-2) + '-' + ('0' + z.getDate()).slice(-2); }
-  function mon() { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
-  function weekTasks() {
-    var s = iso(mon()), e = iso(new Date(mon().getTime() + 6 * 864e5)), L = [];
-    plants().forEach(function (p) {
-      (p.todos || []).forEach(function (t) { if (!t.done) L.push({ t: t, p: p, pri: p.pri || 2 }); });
-      (p.cal2 || []).forEach(function (t) {
-        if (t.done) return; var d = t.dd || (p.cs ? iso(new Date(new Date(p.cs + 'T12:00:00').getTime() + t.wk * 6048e5)) : s);
-        if (d <= e) L.push({ t: t, p: p, pri: t.pri || 2 });
-      });
-    });
-    (window.GH_TK || []).forEach(function (t) { if (!t.done && (t.dd || t.due || t.from || s) <= e) L.push({ t: t, own: 1, pri: t.pri || 2 }); });
-    L.sort(function (a, b) { return b.pri - a.pri; });
-    return L;
-  }
-  var today;
-  function drawToday() {
-    if (!today) return; today.textContent = '';
-    var L = weekTasks(), hd = el('div', null, 'gpl-thd');
-    hd.append(el('h3', 'Diese Woche'), el('span', L.length ? (L.length === 1 ? '1 Aufgabe offen' : L.length + ' Aufgaben offen') : 'Alles erledigt', 'note'));
-    today.append(hd);
-    if (!L.length) { today.append(el('p', plants().length ? 'Gut gemacht. Neue Aufgaben erscheinen hier von selbst.' : 'Legen Sie Ihre erste Pflanze an, dann erscheinen hier die Aufgaben.', 'note')); if (!plants().length) { var fp = el('button', '+ Erste Pflanze hinzufügen'); fp.type = 'button'; fp.onclick = addFlow; today.append(fp); return; } }
-    L.slice(0, 4).forEach(function (x) {
-      var row = el('label', null, 'gpl-task'), k = el('input'); k.type = 'checkbox';
-      k.onchange = function () { x.t.done = true; row.classList.add('done'); persistApp(); try { if (window.GH_TKSAVE) window.GH_TKSAVE(); } catch (e) {} setTimeout(function () { drawToday(); if (window.render) window.render(); }, 450); };
-      var tx = el('span'); tx.append(el('span', x.t.t)); if (x.p) tx.append(el('small', x.p.name)); row.dataset.pri = x.pri; row.append(el('i', null, 'pd'));
-      row.prepend(k); row.append(tx); var pdot = row.querySelector('.pd'); row.append(pdot); today.append(row);
-    });
-    plants().forEach(function (p) { if (p.at && p.todos && p.todos.length && p.todos.every(function (t) { return t.done; }) && !p.check && Date.now() - p.at > 6048e5) today.append(el('div', 'Kontrollfoto fällig: ' + p.name, 'note')); });
-    var more = el('button', L.length > 4 ? 'Alle ' + L.length + ' Aufgaben im Plan' : 'Zum Plan', 'alt small'); more.type = 'button';
-    more.onclick = function () { var b = $('bWoche'); if (b) b.click(); }; today.append(more);
-  }
-  window.addEventListener('gh-mode', function () { drawToday(); if (VIEW !== 'liste') draw(); });
-  if (home) {
-    today = el('div', null, 'card gpl-today');
-    var rem = $('remind'); if (rem) { rem.classList.add('gpl-hide-rem'); rem.before(today); } else home.append(today);
-    ['bAsk', 'bWoche', 'bGarten'].forEach(function (id) { var t = $(id); if (t) t.classList.add('gpl-dup'); });
-    var t3 = $('bGarten3');
-    if (t3) {
-      var em = t3.querySelector('.em'), keep = em ? em.outerHTML : '';
-      t3.classList.remove('wide'); t3.innerHTML = keep + 'Gartenplan<small>Garten und Wohnung</small>';
-      t3.onclick = function () { var b = $('bGarten'); if (b) b.click(); setView('garten'); };
-    }
-    Array.prototype.forEach.call(home.querySelectorAll('.tile.t5.wide'), function (t) { if (t.id !== 'bGarten2') t.classList.remove('wide'); });
-    drawToday();
-    var sh0 = window.show; window.show = function (id) { var x = sh0.apply(this, arguments); if (id === 'home') drawToday(); return x; };
-  }
+  // Weg von der Startseite direkt in den Plan
+  window.GH_GO.karte = function () { window.GH_GO.garten(); setView('garten'); };
+  window.addEventListener('gh-mode', function () { if (VIEW !== 'liste') draw(); });
 })();
