@@ -272,8 +272,7 @@
 
   // ---------- Konto-Karte in den Einstellungen ----------
   function acct() {
-    var sd = $('sDel'); if (!sd) return;
-    if (!card) { card = el('div', null, 'card'); sd.parentNode.before(card); }
+    if (!card) card = window.GH_ACCOUNT_CARD = el('div', null, 'card'); // eingesetzt von src/settings/
     card.textContent = '';
     card.append(el('h3', '👤 Mein Konto'));
     var b;

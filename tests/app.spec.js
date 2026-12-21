@@ -457,3 +457,59 @@ test('Galerie: Erfolge zeigen Stufe und Aufgaben je Pflanze', async ({ page }) =
   await page.locator('.badge').click();
   await expect(page.locator('.badge')).toContainText('⬜ Düngen');
 });
+
+const openSettings = async (page, opts) => {
+  const errors = await openApp(page, opts);
+  await page.locator('#gear').click();
+  return errors;
+};
+
+test('Einstellungen: Auswahl wirkt sofort und bleibt gespeichert', async ({ page }) => {
+  const errors = await openSettings(page, { local: { gpro: '1' } });
+  const html = page.locator('html');
+  await page.getByRole('button', { name: 'Dunkel' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: '💧 Blau' }).click();
+  await page.locator('#sName').pressSequentially('Anna Maria');
+  await expect(page.locator('#sName')).toHaveValue('Anna Maria');
+  expect(await stored(page, 'gset')).toMatchObject({ theme: 'dark', col: 'b', name: 'Anna Maria' });
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#gear').click();
+  await expect(page.getByRole('button', { name: 'Dunkel' })).toHaveClass(/on/);
+  await expect(page.locator('#sName')).toHaveValue('Anna Maria');
+  expect(errors).toEqual([]);
+});
+
+test('Einstellungen: Ort mit Vorschlag wählen', async ({ page }) => {
+  await openSettings(page);
+  await page.route('**/api/places**', (r) => r.fulfill({ body: JSON.stringify({ items: [{ main: 'Dornbirn', sub: 'Vorarlberg', label: 'Dornbirn, Vorarlberg' }] }), contentType: 'application/json' }));
+  const place = page.getByPlaceholder('Ort oder Region, z. B. Dornbirn');
+  await place.pressSequentially('Dorn');
+  await page.locator('.regl button', { hasText: 'Dornbirn' }).click();
+  await expect(place).toHaveValue('Dornbirn, Vorarlberg');
+  expect((await stored(page, 'gset')).reg).toBe('Dornbirn, Vorarlberg');
+  expect(await page.evaluate(() => window.GB)).toContain('Dornbirn, Vorarlberg');
+});
+
+test('Einstellungen: einfache Bedienung blendet Profi-Auswahl aus, Sprache und Konto sind da', async ({ page }) => {
+  await openSettings(page);
+  await expect(page.getByText('Schriftart')).toBeHidden();
+  await expect(page.locator('#set-s')).toContainText('👤 Mein Konto');
+  await expect(page.locator('#set-s').getByRole('button', { name: 'English' })).toBeVisible();
+  await page.locator('.gh-mode', { hasText: 'Profi' }).click();
+  await expect(page.getByText('Schriftart')).toBeVisible();
+});
+
+test('Einstellungen: „Alle Daten löschen“ leert wirklich alles, auch die Sicherung im Konto', async ({ page }) => {
+  const local = { gh2: PLANTS, gb: '["Hochbeet"]', gs: '[{"t":"Erde","done":false}]', gt: '[{"t":"Zaun","done":false}]', gchat: '{"chats":[]}' };
+  await openSettings(page, { user: { id: 'u1', email: 't@example.com' }, row: { ...local, _ts: { gh2: 5, gb: 5, gs: 5, gt: 5, gchat: 5 } }, local, files: { 'u1/a.jpg': 1 } });
+  await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
+  expect(await stored(page, 'gb')).toEqual(['Hochbeet']);
+  await page.getByRole('button', { name: 'Wirklich alles löschen? Noch einmal tippen' }).click();
+  await expect(page.getByText('Alle Daten gelöscht ✔')).toBeVisible();
+  const read = () => page.evaluate(() => window.__SB).catch(() => ({}));
+  await expect.poll(async () => { const { row = {} } = await read(); return JSON.stringify([row.gb, row.gs, row.gt, row.gchat]) + (row.gh2 || '').includes('Tomate'); }).toBe('[null,null,null,null]false');
+  expect((await read()).removed).toBe(1);
+  await expect(page.locator('.gh-first')).toBeVisible();
+});

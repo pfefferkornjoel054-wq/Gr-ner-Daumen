@@ -15,9 +15,16 @@ export function saveShopping(list = shopping()) {
 export const beds = () => window.beds || [];
 export const icon = (name) => window.GH_SVG(name);
 
-export function settings() {
-  try { return { name: '', hero: 1, ...JSON.parse(localStorage.getItem('gset') || '{}') }; }
-  catch (e) { return { name: '', hero: 1 }; }
+export const settings = () => window.GH_SET.values;
+export const changeSettings = (values) => window.GH_SET.change(values);
+
+// Von alten Skripten gebaute Teile der Einstellungen
+export const modePicker = () => window.GH_MODEPICKER();
+export const languageRow = () => window.GH_LANGROW();
+export const accountCard = () => window.GH_ACCOUNT_CARD; // fehlt ohne Supabase
+export function showTutorial() {
+  window.show('home');
+  window.GH_TUTORIAL();
 }
 
 export const go = (screen) => window.GH_GO[screen]();
@@ -54,6 +61,11 @@ export const speak = (text) => window.speak(text);
 export const shrinkPhoto = (file, size) => window.small(file, size);
 export const toDataURL = (blob) => window.durl(blob);
 export const photoToBlob = async (img) => window.d2b(img);
+
+export async function deleteCloudPhotos() {
+  try { if (window.GH_PHOTOS_DELETE_CLOUD) await window.GH_PHOTOS_DELETE_CLOUD(); }
+  catch (e) { console.error(e); }
+}
 
 // Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
 export const redrawGarden = () => window.render();

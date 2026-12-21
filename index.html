@@ -92,17 +92,9 @@ main{padding-bottom:110px}
   <div id="plan"></div>
 </section>
 
-<section id="set-s" class="hide">
-<button class="back" id="sBack">← Zurück</button>
-<h2>⚙️ Einstellungen</h2>
-<div class="card"><h3>👤 Mein Profil</h3><input id="sName" type="text" placeholder="Ihr Vorname" autocomplete="given-name"><div class="note">Damit begrüße ich Sie auf der Startseite.</div></div>
-<div class="card"><h3>🌿 Mein Garten</h3><b>Wo liegt Ihr Garten? (Ort oder Region)</b><div class="seg" id="g_reg"></div><b style="margin-top:10px">Wie viel Erfahrung haben Sie?</b><div class="seg" id="g_erf"></div><div class="note">Damit passen sich Tipps und Antworten an.</div></div>
-<div class="card"><h3>🎨 Aussehen</h3><b>Schriftgröße</b><div class="seg" id="g_fz"></div><b style="margin-top:10px">Darstellung</b><div class="seg" id="g_the"></div><b style="margin-top:10px">Farbe</b><div class="seg" id="g_col"></div><b style="margin-top:10px">Kontrast</b><div class="seg" id="g_con"></div><b style="margin-top:10px">Schriftart</b><div class="seg" id="g_fnt"></div><b style="margin-top:10px">Zeilenabstand</b><div class="seg" id="g_lh"></div><b style="margin-top:10px">Startbild oben</b><div class="seg" id="g_hero"></div></div>
-<div class="card"><h3>🔊 Vorlesen</h3><b>Tempo</b><div class="seg" id="g_rate"></div><b style="margin-top:10px">Foto-Ergebnis automatisch vorlesen</b><div class="seg" id="g_auto"></div></div>
-<div class="card"><h3>🔔 Erinnerungen</h3><b>Erinnerungen auf der Startseite</b><div class="seg" id="g_rem"></div></div>
-<div class="card"><h3>🗂 Meine Daten</h3><p class="note">Pflanzen, Beete, Einkaufsliste und Einstellungen sind auf diesem Gerät gespeichert. Mit Konto werden sie zusätzlich in Ihrem Konto gesichert, und „Alle Daten löschen“ leert auch diese Sicherung. Das Konto selbst löschen Sie unter „Mein Konto“.</p><button class="alt" id="sDel">Alle Daten löschen</button></div>
-<div class="card"><h3>ℹ️ Über Gartenhelfer</h3><div class="note">Version 1.0. Die KI kann sich irren. Fragen Sie im Zweifel im Gartencenter nach.</div></div>
-</section>
+<!-- Einstellungen: werden von Preact gezeichnet, siehe src/settings/ -->
+<section id="set-s" class="hide"></section>
+
 <!-- Einkaufszettel: wird von Preact gezeichnet, siehe src/shop/ -->
 <section id="shop-s" class="hide"></section>
 
@@ -115,7 +107,7 @@ main{padding-bottom:110px}
 <script src="/gh-photos.js"></script>
 <script src="/claude-shim.js"></script>
 <script>
-var S=["home","foto-s","ask-s","woche-s","garten-s","gal-s","shop-s"];
+var S=["home","foto-s","ask-s","woche-s","garten-s","gal-s","shop-s","set-s"];
 function show(id){S.forEach(function(s){document.getElementById(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
 function $(i){return document.getElementById(i)}
 document.querySelectorAll("[data-home]").forEach(function(b){b.onclick=function(){show("home")}});
@@ -202,7 +194,6 @@ function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;try{l
 #sunbtn{right:10px;top:calc(env(safe-area-inset-top,0px) + 64px)}.hero p{padding-right:60px}.hero .sun{display:none}.hero h1{font-size:30px;padding-right:64px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.seg button{width:auto;flex:1;margin:0;padding:12px 8px;font-size:18px}
 .seg button.on{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
-#set-s h3{margin:0 0 6px;font-size:21px}
 .hero{background:linear-gradient(135deg,var(--h1,#2f9e44),var(--h2,#8cc63f) 62%,#f6c744)}
 .hc body{background:var(--bg)!important}.hc .card{border-width:3px}
 .sunm body{font-weight:700;background:#fff!important}.sunm .hero{background:#003d14!important;box-shadow:none}.sunm .hero p,.sunm .hero h1{color:#fff;opacity:1}.sunm .hero .tip{background:#fff;color:#000;border:3px solid #000}.sunm .tile{background:#000!important;color:#fff;box-shadow:none}.sunm .tile small{opacity:1}.sunm .card{border:3px solid #000;box-shadow:none}.sunm button.alt:not(.on){border:3px solid #000;color:#000}.sunm .seg button.on{background:#000;color:#fff;border-color:#000}.sunm .sub,.sunm .note,.sunm h2{color:#000}.sunm #nav{border-top:4px solid #000}.sunm #nav button{color:#000}.sunm #nav button.on{background:#000;color:#fff}.sunm #gear{border:3px solid #000}.sunm #sunbtn{background:#000;color:#fff;border:3px solid #000}
@@ -214,7 +205,6 @@ var DEF={name:'',theme:'auto',rate:.9,auto:1,rem:1,reg:'',erf:'',col:'g',con:0,f
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gset')||'{}'))}catch(e){}
 function sv(){try{localStorage.setItem('gset',JSON.stringify(SET))}catch(e){}}
 var GB0=GB,RATE=.9;
-S.push('set-s');
 try{var sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){try{u.rate=RATE}catch(e){}sp(u)}}catch(e){}
 var CO={g:['#1f4d3a','#8cc4a8','#1f4d3a','#6f9c8a'],b:['#1d3f5c','#93b9d8','#1d3f5c','#6f8fa8'],r:['#6b2a40','#d9a3b6','#5e2639','#a8707f'],o:['#6e4314','#d8b07a','#5e3a12','#a8855a']};
 function look(){var d=document.documentElement,st=d.style,dark=SET.theme==='dark'||(SET.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=CO[SET.col]||CO.g;if(SET.con===2)dark=false;
@@ -226,22 +216,9 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',functio
 function app(){var d=document.documentElement;if(SET.theme==='auto')d.removeAttribute('data-theme');else d.setAttribute('data-theme',SET.theme);
 GB=GB0+(SET.reg?'Der Garten liegt hier: '+SET.reg+'. ':'')+(SET.erf?'Erfahrung der Person: '+SET.erf+'. Passe die Erklärungen daran an. ':'');
 RATE=SET.rate;window.GH_AUTO=SET.auto;look();changed()}
-window.regSel=function(v,fn){var i=document.createElement('input');i.type='text';i.value=v||'';i.style.cssText='font:inherit;width:100%;padding:14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)';i.onchange=function(){fn(i.value.trim())};return i};
-var C=[['g_reg','reg',[['Keine Angabe',''],['Norden','Norddeutschland'],['Mitte','Mitteldeutschland'],['Süden','Süddeutschland'],['Alpen','Alpenraum']]],
-['g_erf','erf',[['Keine Angabe',''],['Anfänger','Anfänger'],['Etwas','mit etwas Erfahrung'],['Viel','sehr erfahren']]],
-['g_the','theme',[['Automatisch','auto'],['Hell','light'],['Dunkel','dark']]],
-['g_rate','rate',[['Langsam',.7],['Normal',.9],['Schneller',1.1]]],
-['g_auto','auto',[['An',1],['Aus',0]]],['g_rem','rem',[['An',1],['Aus',0]]],
-['g_col','col',[['🌿 Grün','g'],['💧 Blau','b'],['🌸 Rosa','r'],['🍊 Orange','o']]],['g_con','con',[['Normal',0],['Hoch',1],['☀️ Sonne',2]]],
-['g_fnt','fnt',[['Standard',''],['Mit Serifen','Georgia,serif'],['Sehr klar','Verdana,Tahoma,sans-serif']]],['g_lh','lh',[['Normal',1.5],['Weit',1.8],['Sehr weit',2.1]]],['g_hero','hero',[['An',1],['Aus',0]]]];
-function draw(){C.forEach(function(c){var box=$(c[0]);box.textContent='';if(c[0]==='g_reg'){box.append(regSel(SET.reg,function(v){SET.reg=v;sv();app()}));return}c[2].forEach(function(o){var b=el('button',o[0],'alt'+(SET[c[1]]===o[1]?' on':''));b.onclick=function(){SET[c[1]]=o[1];sv();app();draw()};box.append(b)})})}
-var fz=$('g_fz');[['A−',-.1],['A+',.1]].forEach(function(a){var b=el('button',a[0],'alt');b.onclick=function(){setZ(Z+a[1])};fz.append(b)});
-$('sName').value=SET.name;$('sName').oninput=function(){SET.name=this.value.trim().slice(0,20);sv();app()};
-var g=el('button','⚙️');g.id='gear';g.setAttribute('aria-label','Einstellungen');g.onclick=function(){draw();show('set-s')};document.body.append(g);var sb=el('button','☀️');sb.id='sunbtn';sb.setAttribute('aria-label','Sonnenmodus ein oder aus');sb.onclick=function(){SET.con=SET.con===2?0:2;sv();app();draw()};document.body.append(sb);
-$('sBack').onclick=function(){show('home')};
-var dl=$('sDel');function dr(){dl.dataset.s='';dl.textContent='Alle Daten löschen';dl.style.borderColor=''}
-dl.onclick=function(){if(dl.dataset.s!=='1'){dl.dataset.s='1';dl.textContent='Wirklich alles löschen? Noch einmal tippen';dl.style.borderColor='#c92a2a';setTimeout(dr,5000);return}
-gp.length=0;beds.length=0;shop.length=0;pl.length=0;save();save2();saveX();Object.assign(SET,DEF);sv();setZ(1);dr();$('sName').value='';app();draw();render();toast('Alle Daten gelöscht ✔')};
+var g=el('button','⚙️');g.id='gear';g.setAttribute('aria-label','Einstellungen');g.onclick=function(){show('set-s')};document.body.append(g);var sb=el('button','☀️');sb.id='sunbtn';sb.setAttribute('aria-label','Sonnenmodus ein oder aus');sb.onclick=function(){GH_SET.change({con:SET.con===2?0:2})};document.body.append(sb);
+// Der Bildschirm dazu steht in src/settings/
+window.GH_SET={values:SET,change:function(neu){Object.assign(SET,neu);sv();app()}};
 app();
 })();
 </script>
@@ -289,7 +266,6 @@ window.GH_TK=TK;window.GH_TKSAVE=function(){try{localStorage.setItem('gt',JSON.s
 </script>
 <script src="/supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/gh-region.js"></script>
 <script src="/gh-indoor.js"></script>
 <script src="/gh-planner.js"></script>
 <script src="/gh-simple.js"></script>

@@ -21,9 +21,6 @@
       if (/^Woche überspringen/.test(n.textContent)) n.classList.add('gh-pro');
     });
   }
-  // Einstellungen: nur das Wichtigste in der einfachen Bedienung
-  ['g_col', 'g_fnt', 'g_lh', 'g_hero'].forEach(function (id) { var e = $(id); if (!e) return; e.classList.add('gh-pro'); var b = e.previousElementSibling; if (b && b.tagName === 'B') b.classList.add('gh-pro'); });
-  ['g_rem', 'g_rate'].forEach(function (id) { var e = $(id), c = e && e.closest('.card'); if (c && id === 'g_rem') c.classList.add('gh-pro'); if (e && id === 'g_rate') { e.classList.add('gh-pro'); if (e.previousElementSibling) e.previousElementSibling.classList.add('gh-pro'); } });
   ['garten-s', 'liste'].forEach(function (id) {
     var r = $(id); if (!r) return; tag(r);
     new MutationObserver(function () { tag(r); }).observe(r, { childList: true, subtree: true });
@@ -43,17 +40,6 @@
     return w;
   }
   window.GH_MODEPICKER = modePicker;
-
-  // ---------- Einstellungen: Bedienung und Einführung ----------
-  var S = $('set-s');
-  if (S) {
-    var c = el('div', null, 'card gh-setx');
-    c.append(el('h3', 'Bedienung'), el('p', 'Wie möchten Sie die App nutzen? Sie können jederzeit wechseln.', 'note'));
-    c.append(modePicker());
-    var tb = el('button', 'Einführung noch einmal ansehen', 'alt'); tb.type = 'button'; tb.onclick = function () { window.show('home'); tutorial(); };
-    c.append(tb);
-    var h2 = S.querySelector('h2'), back = S.querySelector('.back'), ref = h2 || back; if (ref) ref.after(c); else S.prepend(c);
-  }
 
   // ---------- Einführung ----------
   var IC = {

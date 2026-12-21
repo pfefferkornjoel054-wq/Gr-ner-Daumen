@@ -20,13 +20,6 @@
     });
     return r;
   };
-  var sd = document.getElementById('sDel');
-  if (sd) {
-    var c = document.createElement('div'); c.className = 'card';
-    var h = document.createElement('h3'); h.textContent = '🌐 Sprache';
-    var n = document.createElement('p'); n.className = 'note'; n.textContent = 'Die App wird übersetzt, und die KI antwortet in dieser Sprache.';
-    c.append(h, window.GH_LANGROW(), n); sd.parentNode.before(c);
-  }
   window.GH_T = function (t) { return t; }; // Übersetzen für Texte außerhalb der Seite (z. B. Hinweisfenster)
   if (lang === 'de') return;
 
