@@ -13,6 +13,7 @@ import { Plan } from './plan/Plan.jsx';
 import { justDeleted } from './settings/deleteAll.js';
 import { PlaceInput } from './settings/PlaceInput.jsx';
 import { Settings } from './settings/Settings.jsx';
+import { startWeather } from './weather/forecast.js';
 import { ShoppingList } from './shop/ShoppingList.jsx';
 
 provideScreen('chat', 'ask-s');
@@ -44,4 +45,5 @@ render(<Settings />, document.getElementById('set-s'));
 // Neue Pflanzen, auch aus Chat und Abgleich, bekommen von selbst einen Pflegeplan
 window.addEventListener('gh-change', ensureCarePlans);
 ensureCarePlans();
+startWeather();
 if (justDeleted()) toast('Alle Daten gelöscht ✔');

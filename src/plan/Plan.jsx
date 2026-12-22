@@ -10,6 +10,7 @@ import { shortDate } from './labels.js';
 import { NewTask } from './NewTask.jsx';
 import { distribute, planItems } from './schedule.js';
 import { TaskCard } from './TaskCard.jsx';
+import { rainyDayCheck } from '../weather/advice.js';
 import './plan.css';
 
 const byText = (a, b) => a.task.t.localeCompare(b.task.t);
@@ -22,7 +23,7 @@ const firstOfMonth = (date, offset = 0) => new Date(date.getFullYear(), date.get
 const allItems = () => planItems(plants(), ownTasks());
 
 function redistribute() {
-  distribute(allItems());
+  distribute(allItems(), rainyDayCheck());
   saveTasks();
 }
 

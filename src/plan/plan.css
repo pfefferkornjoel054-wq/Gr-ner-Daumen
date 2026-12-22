@@ -34,6 +34,7 @@
 #pn .task label input{width:28px;height:28px;flex:none}
 #pn .task label span{flex:1}
 #pn .task .done{text-decoration:line-through}
+#pn .hint{margin-top:4px;font-weight:600;font-size:16px}
 #pn .more{padding:4px 12px}
 #pn .details{margin-top:8px}
 #pn .details button{padding:8px 10px}

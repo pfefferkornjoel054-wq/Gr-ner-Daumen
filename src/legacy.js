@@ -1,6 +1,6 @@
 // Brücke zu den alten Skripten: alles, was die neuen Bildschirme von dort brauchen, läuft über diese Datei.
 // Die alten Skripte melden Änderungen mit dem Ereignis "gh-change" (siehe changed() in index.html).
-import { useEffect, useReducer } from 'preact/hooks';
+import { useLayoutEffect, useReducer } from 'preact/hooks';
 
 export const plants = () => window.gp || [];
 export const ownTasks = () => window.GH_TK || [];
@@ -73,7 +73,8 @@ export function onShow(fn) {
 // Zeichnet den Bildschirm neu, sobald sich Daten oder Einstellungen ändern
 export function useGardenData() {
   const [, redraw] = useReducer((n) => n + 1, 0);
-  useEffect(() => {
+  // Sofort anmelden, damit keine Änderung kurz nach dem Start verloren geht
+  useLayoutEffect(() => {
     window.addEventListener('gh-change', redraw);
     return () => window.removeEventListener('gh-change', redraw);
   }, []);

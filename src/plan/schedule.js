@@ -31,7 +31,8 @@ export function planItems(plants, own) {
 }
 
 // Legt Aufgaben mit Zeitraum auf den Tag mit der wenigsten Arbeit, möglichst nicht auf freie Tage
-export function distribute(items) {
+// avoid(item, day): Tage, die für eine Aufgabe ungünstig sind (z. B. Gießen bei Regen)
+export function distribute(items, avoid = () => false) {
   const today = isoDay(new Date());
   const load = {};
   const flexible = [];
@@ -48,6 +49,8 @@ export function distribute(items) {
     if (!days.length) days = [item.until];
     const working = days.filter((day) => !isFree(day));
     if (working.length) days = working;
+    const suitable = days.filter((day) => !avoid(item, day));
+    if (suitable.length) days = suitable;
     const best = days.reduce((a, b) => ((load[b] || 0) < (load[a] || 0) ? b : a));
     item.task.dd = best;
     load[best] = (load[best] || 0) + item.eff;

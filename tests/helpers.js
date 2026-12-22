@@ -30,13 +30,14 @@ const SB_STUB = `
   }; } };
 })();`;
 
-async function openApp(page, { user = null, row = null, local = {}, ai = null, files = null } = {}) {
+async function openApp(page, { user = null, row = null, local = {}, ai = null, files = null, weather = null } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.route('**/*', async (route) => {
     const url = route.request().url();
     if (url.includes('cdn.jsdelivr.net')) return route.fulfill({ body: SB_STUB, contentType: 'application/javascript' });
     if (url.includes('/api/claude')) return ai ? ai(route) : route.fulfill({ status: 503, body: '{}', contentType: 'application/json' });
+    if (url.includes('/api/weather') && weather) return weather(route);
     if (url.includes('/api/')) return route.fulfill({ body: '{"items":[]}', contentType: 'application/json' });
     if (!url.startsWith(BASE)) return route.abort();
     const rel = decodeURIComponent(url.slice(BASE.length).split(/[?#]/)[0]) || 'index.html';

@@ -4,6 +4,7 @@ import { go, icon, plants, settings, shopping, useGardenData, zoom } from '../le
 import { tr } from '../i18n.js';
 import { Branch } from './Branch.jsx';
 import { SEASON_TIPS, season } from './season.js';
+import { WeatherCard } from '../weather/WeatherCard.jsx';
 import { WeekTile } from './WeekTile.jsx';
 import './home.css';
 
@@ -52,6 +53,7 @@ export function Home() {
           <Branch season={time} />
         </div>
       )}
+      <WeatherCard />
       <div class="grid gh-kgrid">
         <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen lassen" />
         <WeekTile />

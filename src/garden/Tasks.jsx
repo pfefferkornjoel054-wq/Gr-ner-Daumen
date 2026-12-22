@@ -1,5 +1,6 @@
 // Aufgaben zum Abhaken, einzeln oder als aufklappbare Liste
 import { tr } from '../i18n.js';
+import { HowToButton } from '../howto/HowTo.jsx';
 import { saveTasks } from '../legacy.js';
 import { shortDate } from '../plan/labels.js';
 import { atNoon, WEEK } from '../tasks.js';
@@ -14,7 +15,12 @@ export function Tick({ text, done, onChange }) {
     </label>
   );
 }
-export const TaskTick = ({ task }) => <Tick text={task.t} done={task.done} onChange={(done) => { task.done = done; }} />;
+export const TaskTick = ({ task, plant }) => (
+  <>
+    <Tick text={task.t} done={task.done} onChange={(done) => { task.done = done; }} />
+    <HowToButton task={task} plant={plant} />
+  </>
+);
 
 function dueText(task, plant) {
   if (task.dd) return shortDate(atNoon(task.dd));
@@ -38,7 +44,7 @@ export function TaskList({ plants, whole = false, foldKey, redraw }) {
         const about = [whole && '🌱 ' + plant.name, due].filter(Boolean).join(' · ');
         return (
           <div key={keyOf(task)}>
-            <TaskTick task={task} />
+            <TaskTick task={task} plant={plant} />
             {about && <div class="note about" {...tr(about)} />}
           </div>
         );
