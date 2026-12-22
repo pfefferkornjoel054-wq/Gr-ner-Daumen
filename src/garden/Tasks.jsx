@@ -15,10 +15,14 @@ export function Tick({ text, done, onChange }) {
     </label>
   );
 }
-export const TaskTick = ({ task, plant }) => (
+// about: zu welcher Pflanze und wann
+export const TaskTick = ({ task, plant, about }) => (
   <>
     <Tick text={task.t} done={task.done} onChange={(done) => { task.done = done; }} />
-    <HowToButton task={task} plant={plant} />
+    <div class="under">
+      {about && <span class="note" {...tr(about)} />}
+      <HowToButton task={task} plant={plant} />
+    </div>
   </>
 );
 
@@ -33,7 +37,7 @@ export function TaskList({ plants, whole = false, foldKey, redraw }) {
     ...(whole ? plant.todos || [] : []).map((task) => ({ task, plant, week: -1, due: '' })),
     ...(plant.cal2 || []).map((task) => ({ task, plant, week: task.wk, due: dueText(task, plant) }))
   ]).sort((a, b) => a.week - b.week);
-  const open = isOpen(foldKey, true);
+  const open = isOpen(foldKey, !whole);
   const done = rows.filter((row) => row.task.done).length;
   return (
     <div>
@@ -42,12 +46,7 @@ export function TaskList({ plants, whole = false, foldKey, redraw }) {
       {open && !rows.length && <p class="sub" {...tr('Noch keine Aufgaben.')} />}
       {open && rows.map(({ task, plant, due }) => {
         const about = [whole && '🌱 ' + plant.name, due].filter(Boolean).join(' · ');
-        return (
-          <div key={keyOf(task)}>
-            <TaskTick task={task} plant={plant} />
-            {about && <div class="note about" {...tr(about)} />}
-          </div>
-        );
+        return <div key={keyOf(task)}><TaskTick task={task} plant={plant} about={about} /></div>;
       })}
     </div>
   );

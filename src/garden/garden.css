@@ -1,8 +1,38 @@
 /* Garten-Liste */
 .gpl-newbtn{background:var(--gr);color:var(--grtx);border:0;box-shadow:var(--sh);margin-top:6px}
-#garten-s .bed{margin:0 0 12px}
-#garten-s .light{margin:-6px 0 10px}
-#garten-s .fold{margin:8px 0}
+#garten-s .search{font:inherit;font-size:18px;width:100%;min-height:52px;padding:10px 16px;margin:0 0 14px;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#garten-s .row{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 14px;text-align:left;background:none;border:0;border-radius:0;box-shadow:none;scroll-margin:96px 0 120px}
+#garten-s .row::after{content:"";flex:none;width:9px;height:9px;margin:-5px 3px 0 2px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#garten-s .row[aria-expanded=true]::after{margin-top:5px;transform:rotate(225deg)}
+#garten-s .row small{font-size:15px;font-weight:400;color:var(--mut)}
+#garten-s .row small.due{flex:none;font-weight:600;color:var(--brass)}
+#garten-s .row .what{flex:1;min-width:0}
+#garten-s .row .what b{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+#garten-s .row .what small{display:block;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* Bei großer Schrift steht „offen“ unter dem Namen, damit der Name Platz hat */
+#garten-s .list{container-type:inline-size}
+@container (max-width:270px){
+  #garten-s .row{flex-wrap:wrap}
+  #garten-s .row::after{order:1}
+  #garten-s .row .what{flex-basis:calc(100% - 40px)}
+  #garten-s .plantrow .what{flex-basis:calc(100% - 90px)}
+  #garten-s .row small.due{order:2;flex-basis:100%;margin-top:-8px}
+  #garten-s .plantrow small.due{padding-left:56px}
+}
+#garten-s .head{min-height:48px;padding:4px 14px 4px 2px}
+#garten-s .head b{flex:1;font-family:var(--serif);font-size:23px;font-weight:600}
+#garten-s .areas{background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh);overflow:hidden;margin:0 0 16px}
+#garten-s .areas>*+*{border-top:1px solid var(--bd)}
+#garten-s .bed{min-height:64px}
+#garten-s .area.open>.bed{background:var(--gr-soft)}
+#garten-s .inside{padding:4px 14px 14px}
+#garten-s .plantrow{min-height:60px;padding:6px 0}
+#garten-s .found .plant{padding:0 14px}
+#garten-s .inside .plant+.plant{border-top:1px solid var(--bd)}
+#garten-s .plantrow .pic{flex:none;width:46px;height:46px}
+#garten-s .plantrow .pic svg{display:block;width:100%;height:100%}
+#garten-s .details{padding:0 0 16px}
+#garten-s .fold{margin:8px 0;padding:12px 10px;font-size:16px}
 #garten-s .remove{margin-top:8px}
 #garten-s .extra{margin:8px 0 0}
 #garten-s .check{margin:8px 0}
@@ -10,7 +40,8 @@
 #garten-s .tick{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 #garten-s .tick input{width:28px;height:28px;flex:none}
 #garten-s .tick .done{text-decoration:line-through}
-#garten-s .about{margin:-6px 0 6px 40px}
+#garten-s .under{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-4px 0 12px 40px}
+#garten-s .under .gh-how{margin:0}
 #garten-s select{font:inherit;padding:12px;border-radius:12px;width:100%;margin:8px 0;background:var(--card);color:var(--tx);border:2px solid var(--bd)}
 #garten-s .buttons{display:flex;flex-wrap:wrap;gap:8px}
 #garten-s .buttons button{margin:0}
@@ -21,12 +52,16 @@
 .gpl-svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .gpl-wrap.drawing .gpl-svg{cursor:crosshair}
 .gpl-it{cursor:grab}.gpl-it.sel{cursor:grabbing}
-.gpl-selbox{fill:none;stroke:var(--brass);stroke-width:.07;stroke-dasharray:.2 .12}
-.gpl-handle{fill:#fff;stroke:var(--brass);stroke-width:.08;cursor:nwse-resize}
+.gpl-selbox{fill:none;stroke:var(--brass);stroke-width:2.5px;stroke-dasharray:7 4;vector-effect:non-scaling-stroke}
+.gpl-handle{fill:#fff;stroke:var(--brass);stroke-width:2.5px;vector-effect:non-scaling-stroke;cursor:nwse-resize}
 .gpl-lab text{fill:#14231c;font-family:var(--sans);font-weight:650}
 .gpl-wall{stroke:#2b2f2c;stroke-width:.16;stroke-linecap:square}.gpl-wall.sel{stroke:var(--brass)}.gpl-wall.draft{stroke:var(--brass);stroke-dasharray:.25 .15}
-.gpl-draft{fill:color-mix(in srgb,var(--brass) 18%,transparent);stroke:var(--brass);stroke-width:.06;stroke-dasharray:.25 .15}
+.gpl-draft{fill:color-mix(in srgb,var(--brass) 18%,transparent);stroke:var(--brass);stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
 .gpl-hint{position:absolute;left:10px;right:10px;top:10px;text-align:center;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:9px 12px;font-size:15.5px;font-weight:600;box-shadow:var(--sh);pointer-events:none}
+.gpl-zoom{display:flex;gap:8px;margin:0 0 12px}
+.gpl-zoom button{margin:0;min-width:0;min-height:48px;padding:6px 8px;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.gpl-zoom .step{flex:none;width:56px;padding:0;font-size:28px;line-height:1}
+.gpl-zoom button:disabled{opacity:.5}
 .gpl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .gpl-bar button{margin:0;flex:1 1 auto}
 .gpl-bar button.pri{background:var(--gr);color:var(--grtx);border-color:var(--gr)}

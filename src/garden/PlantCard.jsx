@@ -1,4 +1,4 @@
-// Karte einer Pflanze in der Garten-Liste
+// Aufgeklappte Pflanze in der Garten-Liste: Foto, Aufgaben und unter „Mehr“ alles zum Ändern
 import { useState } from 'preact/hooks';
 import { takePhoto } from '../gallery/photos.js';
 import { HowToButton } from '../howto/HowTo.jsx';
@@ -7,7 +7,7 @@ import { beds, go, plants, savePlants } from '../legacy.js';
 import { nextLevel, PRIORITIES } from '../plan/labels.js';
 import { ConfirmButton } from '../ui/ConfirmButton.jsx';
 import { keyOf } from '../ui/keyOf.js';
-import { isOpen, plantKey, setOpen, tasksKey } from './folds.js';
+import { isOpen, moreKey, plantKey, setOpen, tasksKey } from './folds.js';
 import { sharePlant } from './share.js';
 import { TaskList, TaskTick, Tick } from './Tasks.jsx';
 
@@ -77,18 +77,17 @@ function More({ plant }) {
   );
 }
 
-export function PlantCard({ plant, redraw }) {
-  const key = plantKey(plant);
+export function PlantDetails({ plant, redraw }) {
+  const key = moreKey(plant);
   const open = isOpen(key);
   const todos = plant.todos || [];
   return (
-    <div class="card">
-      <b {...tr('🌱 ' + plant.name)} />
+    <div class="details">
       {plant.diag && <div {...tr('Problem: ' + plant.diag)} />}
       {plant.img && <img class="photo" src={plant.img} alt="Foto" />}
       {todos.length > 0 && <Todos todos={todos} plant={plant} />}
       {plant.check && <div class="check">📸 <span {...tr(plant.check)} /></div>}
-      {(plant.cal2 || []).length > 0 && <TaskList plants={[plant]} foldKey={tasksKey(key)} redraw={redraw} />}
+      {(plant.cal2 || []).length > 0 && <TaskList plants={[plant]} foldKey={tasksKey(plantKey(plant))} redraw={redraw} />}
       {plant.cal
         ? <OldCarePlan plant={plant} />
         : <button class="alt extra gh-pro" onClick={() => go('woche')} {...tr('📆 Kalender öffnen')} />}

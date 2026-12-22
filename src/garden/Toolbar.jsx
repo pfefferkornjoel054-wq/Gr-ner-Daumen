@@ -69,7 +69,7 @@ function AddTools({ scene, setTool, select, onChange }) {
       <Button text={indoor ? '+ Möbel' : '+ Objekt'} onClick={() => pickObject(scene, (kind) => setTool({ type: 'place', kind }))} />
       <Button text={indoor ? 'Raum ziehen' : 'Beet ziehen'} kind="gh-pro" onClick={() => setTool({ type: 'area' })} />
       {indoor && <Button text="Wand ziehen" kind="gh-pro" onClick={() => setTool({ type: 'wall' })} />}
-      <Button text="Plangröße" kind="gh-pro" onClick={() => askSize(scene, onChange)} />
+      <Button text="Plangröße" onClick={() => askSize(scene, onChange)} />
     </>
   );
 }

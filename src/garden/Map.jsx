@@ -1,10 +1,10 @@
-// Garten- oder Wohnungsplan mit Bedienung: antippen, verschieben, Größe ziehen, zeichnen
+// Garten- oder Wohnungsplan mit Bedienung: vergrößern, antippen, verschieben, Größe ziehen, zeichnen
 import { useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks';
 import { tr } from '../i18n.js';
 import { toast, useGardenData } from '../legacy.js';
 import { addArea, assignToArea, placePlant, syncMap } from './areas.js';
 import { isBedKind, sizeOfKind } from './catalog.js';
-import { clamp, contains, distanceToWall, snap } from './geometry.js';
+import { clamp, contains, distanceToWall, overlaps, snap } from './geometry.js';
 import { isArea, map, newId, saveMap } from './map.js';
 import { askName } from './mapSheets.jsx';
 import { BED_NAMES, ROOM_NAMES } from './names.js';
@@ -12,6 +12,7 @@ import { createPlant } from './plants.js';
 import { Scene } from './Scene.jsx';
 import { Toolbar } from './Toolbar.jsx';
 import { Tray } from './Tray.jsx';
+import { isClosest, viewAround, visiblePart } from './view.js';
 
 const HINTS = {
   place: () => 'Tippen Sie auf die Stelle, wo es hin soll.',
@@ -32,10 +33,16 @@ function useWidth(box) {
   return width;
 }
 
-function toMeters(e) {
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse());
+const TAP = 8; // so viele Pixel darf der Finger beim Tippen wackeln
+const STEP = 1.6; // Vergrößerung je Tippen auf + oder −
+
+// Bildschirmpunkt { x, y } in Meter im Plan
+function toMeters(svg, { x, y }) {
+  const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
   return { x: p.x, y: p.y };
 }
+const middle = (points) => ({ x: points.reduce((sum, p) => sum + p.x, 0) / points.length, y: points.reduce((sum, p) => sum + p.y, 0) / points.length });
+const spread = ([a, b]) => (b ? Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) : 0);
 
 function resize(item, drag, p, plan) {
   const dx = p.x - drag.x, dy = p.y - drag.y;
@@ -60,7 +67,10 @@ export function PlanMap({ scene, onDetails }) {
   const [tool, setTool] = useState(null); // { type: place | wall | area }, bei place auch plant, name oder kind
   const [draft, setDraft] = useState(null); // was gerade gezeichnet wird
   const [grownId, setGrownId] = useState('');
+  const [view, setView] = useState(null); // sichtbarer Ausschnitt, null = alles
   const drag = useRef(null);
+  const pointers = useRef(new Map()); // Finger auf dem Plan
+  const gesture = useRef(null); // Schieben oder Vergrößern des Ausschnitts, auch jedes Tippen
   if (width) syncMap(width);
   const plan = map[scene];
 
@@ -80,7 +90,7 @@ export function PlanMap({ scene, onDetails }) {
     const [w, h] = sizeOfKind(tool.kind);
     const spot = { x: clamp(snap(p.x - w / 2), 0, plan.W - w), y: clamp(snap(p.y - h / 2), 0, plan.H - h), w, h };
     if (isBedKind(tool.kind)) {
-      askName('Wie heißt das Beet?', (name) => setSelected(addArea(scene, name, { spot, raised: tool.kind === 'hochbeet' })), { chips: BED_NAMES });
+      askName('Wie heißt das Beet?', (name) => select(addArea(scene, name, { spot, raised: tool.kind === 'hochbeet' })), { chips: BED_NAMES });
       return;
     }
     const item = { id: newId(), t: scene === 'in' ? 'furn' : 'obj', k: tool.kind, ...spot, r: 0 };
@@ -101,43 +111,96 @@ export function PlanMap({ scene, onDetails }) {
     if (!spot.w && !spot.h) return;
     if (spot.w < 1 || spot.h < 1) { toast('Bitte etwas größer ziehen.'); return; }
     setTool(null);
-    askName(scene === 'in' ? 'Wie heißt der Raum?' : 'Wie heißt das Beet?', (name) => setSelected(addArea(scene, name, { spot })),
+    askName(scene === 'in' ? 'Wie heißt der Raum?' : 'Wie heißt das Beet?', (name) => select(addArea(scene, name, { spot })),
       { chips: scene === 'in' ? ROOM_NAMES : BED_NAMES });
   }
 
+  // Entferntes ist nicht mehr gewählt
+  const current = plan.items.includes(selected) || (plan.walls || []).includes(selected) ? selected : null;
+  const part = visiblePart(plan, view);
+
+  // Wählt aus; was außerhalb des Ausschnitts liegt, rückt ins Bild
+  function select(item) {
+    setSelected(item);
+    if (item && !Array.isArray(item) && !overlaps(item, part)) setView(viewAround(plan, { x: item.x + item.w / 2, y: item.y + item.h / 2 }, part.w));
+  }
+  const zoomBy = (factor) => setView(viewAround(plan, { x: part.x + part.w / 2, y: part.y + part.h / 2 }, part.w / factor));
+
+  // Ein Finger schiebt den Ausschnitt, zwei Finger vergrößern und verkleinern ihn
+  function startGesture(svg, tap) {
+    const points = [...pointers.current.values()];
+    gesture.current = { ...middle(points), at: toMeters(svg, middle(points)), distance: spread(points), w: part.w, tap };
+  }
+  function moveGesture(svg) {
+    const g = gesture.current;
+    const points = [...pointers.current.values()];
+    const { x, y } = middle(points);
+    if (g.tap && Math.hypot(x - g.x, y - g.y) < TAP) return;
+    g.tap = false;
+    const box = svg.getBoundingClientRect();
+    const w = g.distance ? g.w * g.distance / spread(points) : g.w;
+    setView(viewAround(plan, g.at, w, (x - box.left) / box.width, (y - box.top) / box.height));
+  }
+  function tapped({ at, item }) {
+    if (tool) place(at);
+    else setSelected(item || (scene === 'in' && plan.walls.find((wall) => distanceToWall(at, wall) < 0.3)) || null);
+  }
+  // Der zweite Finger macht aus dem Verschieben oder Zeichnen ein Vergrößern
+  function undoDrag() {
+    if (drag.current) {
+      for (const [item, before] of drag.current.before) Object.assign(item, before);
+      setSelected(drag.current.selected);
+    }
+    drag.current = null;
+    setDraft(null);
+  }
+
   function onPointerDown(e) {
-    if (e.button > 0) return;
-    const p = toMeters(e);
-    if (tool) e.preventDefault();
-    if (tool && tool.type === 'place') { place(p); return; }
-    if (tool) {
+    if (e.button > 0 || pointers.current.size > 1) return;
+    e.preventDefault();
+    const svg = e.currentTarget;
+    svg.setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size > 1) {
+      undoDrag();
+      startGesture(svg, false);
+      return;
+    }
+    const p = toMeters(svg, { x: e.clientX, y: e.clientY });
+    if (tool && tool.type !== 'place') {
       const x = snap(p.x, 0.5), y = snap(p.y, 0.5);
       setDraft({ wall: tool.type === 'wall', x0: x, y0: y, x1: x, y1: y });
-      e.currentTarget.setPointerCapture(e.pointerId);
       return;
     }
-    const group = e.target.closest('[data-id]');
+    const group = !tool && e.target.closest('[data-id]');
     const item = group && plan.items.find((i) => i.id === group.dataset.id);
-    if (!item) {
-      setSelected((scene === 'in' && plan.walls.find((wall) => distanceToWall(p, wall) < 0.3)) || null);
+    // Vergrößert lässt sich nur Ausgewähltes verschieben, damit beim Schieben des Bildes nichts verrutscht
+    if (!item || (view && item !== current)) {
+      startGesture(svg, true);
+      gesture.current.item = item;
       return;
     }
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
     if (e.target.closest('.gpl-handle')) {
-      drag.current = { item, resizing: true, x: p.x, y: p.y, w: item.w, h: item.h };
+      drag.current = { item, resizing: true, x: p.x, y: p.y, w: item.w, h: item.h, selected: item, before: [[item, { ...item }]] };
       return;
     }
     setSelected(item);
     // Was in einem Beet oder Raum steht, wandert mit
     const inside = !isArea(item) ? [] : plan.items.filter((i) =>
       (i.t === 'pl' || i.t === 'furn') && contains(item, i.x + i.w / 2, i.y + i.h * (i.t === 'pl' ? 1 : 0.5)));
-    drag.current = { item, x: p.x - item.x, y: p.y - item.y, inside: inside.map((i) => [i, i.x - item.x, i.y - item.y]) };
+    drag.current = {
+      item, x: p.x - item.x, y: p.y - item.y, selected: current, // vorher gewählt
+      inside: inside.map((i) => [i, i.x - item.x, i.y - item.y]),
+      before: [item, ...inside].map((i) => [i, { ...i }])
+    };
   }
 
   function onPointerMove(e) {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.current) { moveGesture(e.currentTarget); return; }
+    const p = toMeters(e.currentTarget, { x: e.clientX, y: e.clientY });
     if (draft) {
-      const p = toMeters(e);
       let x1 = snap(p.x, 0.5), y1 = snap(p.y, 0.5);
       if (draft.wall) { // Wände laufen gerade
         if (Math.abs(x1 - draft.x0) > Math.abs(y1 - draft.y0)) y1 = draft.y0;
@@ -147,7 +210,6 @@ export function PlanMap({ scene, onDetails }) {
       return;
     }
     if (!drag.current) return;
-    const p = toMeters(e);
     const { item, resizing, x, y, inside } = drag.current;
     if (resizing) resize(item, drag.current, p, plan);
     else {
@@ -159,7 +221,15 @@ export function PlanMap({ scene, onDetails }) {
     redraw();
   }
 
-  function onPointerUp() {
+  function onPointerUp(e) {
+    if (!pointers.current.delete(e.pointerId)) return;
+    if (gesture.current) {
+      const done = gesture.current;
+      gesture.current = null;
+      if (pointers.current.size) startGesture(e.currentTarget, false); // der zweite Finger liegt noch auf
+      else if (done.tap && e.type === 'pointerup') tapped(done);
+      return;
+    }
     if (draft) { finishDrawing(draft); return; }
     if (!drag.current) return;
     const { item, resizing, moved } = drag.current;
@@ -169,16 +239,28 @@ export function PlanMap({ scene, onDetails }) {
     changed();
   }
 
-  // Entferntes ist nicht mehr gewählt
-  const current = plan.items.includes(selected) || (plan.walls || []).includes(selected) ? selected : null;
+  // Am Computer: Strg und Mausrad oder zwei Finger auf dem Touchpad
+  function onWheel(e) {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = toMeters(e.currentTarget, { x: e.clientX, y: e.clientY });
+    setView(viewAround(plan, at, part.w * Math.exp(clamp(e.deltaY, -50, 50) / 100), (e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height));
+  }
+
   return (
     <div class={'gpl-wrap' + (tool ? ' drawing' : '')}>
       <div class="gpl-box" ref={box}>
-        {width > 0 && <Scene scene={scene} plan={plan} selected={current} draft={draft} grownId={grownId} screenWidth={width}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} />}
+        {width > 0 && <Scene scene={scene} plan={plan} view={part} selected={current} draft={draft} grownId={grownId} screenWidth={width}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onWheel={onWheel} />}
         {tool && <div class="gpl-hint" {...tr(HINTS[tool.type](scene))} />}
       </div>
-      <Toolbar scene={scene} selected={current} tool={tool} setTool={setTool} select={setSelected} onChange={changed} onDetails={onDetails} />
+      <div class="gpl-zoom">
+        <button type="button" class="alt step" aria-label={tr('Verkleinern').children} disabled={!view} onClick={() => zoomBy(1 / STEP)}>−</button>
+        <button type="button" class="alt" disabled={!view} onClick={() => setView(null)} {...tr(scene === 'in' ? 'Ganze Wohnung' : 'Ganzes Grundstück')} />
+        <button type="button" class="alt step" aria-label={tr('Vergrößern').children} disabled={isClosest(view)} onClick={() => zoomBy(STEP)}>+</button>
+      </div>
+      <Toolbar scene={scene} selected={current} tool={tool} setTool={setTool} select={select} onChange={changed} onDetails={onDetails} />
       <Tray scene={scene} onPick={(plant) => setTool({ type: 'place', plant })} />
     </div>
   );
