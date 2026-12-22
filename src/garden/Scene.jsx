@@ -1,7 +1,6 @@
 // Zeichnet den Plan. Gezeichnet wird in Metern, der Browser vergrößert auf den Bildschirm.
 import { tr } from '../i18n.js';
 import { isFlat, isUpright } from './catalog.js';
-import { clamp } from './geometry.js';
 import { lookOf } from './looks.js';
 import { objectArt } from './objectArt.js';
 import { plantSprite } from './plantArt.js';
@@ -78,22 +77,25 @@ function Thing({ item: { id, k, w, h, r = 0 } }) {
   );
 }
 
-function Label({ item, fontSize }) {
+// Der Name bleibt am Bildschirm immer gleich groß und wird gekürzt, wenn er neben dem nächsten Beet keinen Platz hat
+function Label({ item, fontSize, whole }) {
   const { children: full, translate } = tr(plainName(item.name));
-  const text = full.length > 18 ? full.slice(0, 17) + '…' : full;
-  const y = item.t === 'bed' && item.y > fontSize + 0.4 ? -(fontSize + 0.3) : 0.12; // Beete: darüber, wenn Platz ist
+  const room = whole ? 30 : Math.min(30, Math.floor((item.w + (item.t === 'bed' ? 0.5 : 0)) / (fontSize * 0.6) - 1.3));
+  if (room < 4 && full.length > room) return null; // zu klein, erst beim Vergrößern lesbar
+  const text = full.length > room ? full.slice(0, room - 1) + '…' : full;
+  const y = fontSize * (item.t === 'bed' && item.y > fontSize * 1.9 ? -1.7 : 0.28); // Beete: darüber, wenn Platz ist
   return (
     <g class="gpl-lab" translate={translate === false ? 'no' : undefined}>
-      <rect y={y} width={text.length * fontSize * 0.6 + 0.36} height={fontSize + 0.2} rx={fontSize / 2 + 0.1} fill="rgba(255,255,255,.92)" />
-      <text x=".18" y={y + fontSize * 0.88 + 0.08} font-size={fontSize}>{text}</text>
+      <rect y={y} width={text.length * fontSize * 0.6 + fontSize * 0.84} height={fontSize * 1.47} rx={fontSize * 0.73} fill="rgba(255,255,255,.92)" />
+      <text x={fontSize * 0.42} y={y + fontSize * 1.07} font-size={fontSize}>{text}</text>
     </g>
   );
 }
 
-const Selection = ({ w, h }) => (
+const Selection = ({ w, h, handle }) => (
   <>
     <rect class="gpl-selbox" x="-.06" y="-.06" width={w + 0.12} height={h + 0.12} rx=".1" />
-    <circle class="gpl-handle" cx={w} cy={h} r=".28" />
+    <circle class="gpl-handle" cx={w} cy={h} r={handle} />
   </>
 );
 
@@ -113,22 +115,23 @@ function Draft({ draft: { wall, x0, y0, x1, y1 } }) {
 }
 
 // grownId: Pflanze, die gerade gesetzt wurde und beim Erscheinen wächst
-export function Scene({ scene, plan, selected, draft, grownId, screenWidth, ...handlers }) {
+// view: sichtbarer Ausschnitt in Metern; screenWidth: Breite des Bildes in Pixeln
+export function Scene({ scene, plan, view, selected, draft, grownId, screenWidth, ...handlers }) {
   const { W, H, walls = [] } = plan;
-  const fontSize = clamp(14 / (screenWidth / W), 0.3, 0.9);
+  const pixel = view.w / screenWidth; // ein Bildschirmpunkt in Metern
   const items = [...plan.items].sort(byDepth);
   const draw = (item) => {
     const Drawing = DRAWINGS[item.t];
     return (
       <g key={item.id} data-id={item.id} class={'gpl-it' + (item === selected ? ' sel' : '')} transform={`translate(${item.x} ${item.y})`}>
         <Drawing item={item} pot={scene === 'in'} grow={item.id === grownId} />
-        {(item.t === 'bed' || item.t === 'room') && <Label item={item} fontSize={fontSize} />}
-        {item === selected && <Selection w={item.w} h={item.h} />}
+        {(item.t === 'bed' || item.t === 'room') && <Label item={item} fontSize={14 * pixel} whole={item === selected} />}
+        {item === selected && <Selection w={item.w} h={item.h} handle={11 * pixel} />}
       </g>
     );
   };
   return (
-    <svg class="gpl-svg" role="img" aria-label="Plan" viewBox={`0 0 ${W} ${H}`} {...handlers}>
+    <svg class="gpl-svg" role="img" aria-label="Plan" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} {...handlers}>
       <defs dangerouslySetInnerHTML={{ __html: PATTERNS }} />
       <Ground scene={scene} W={W} H={H} />
       <g>{items.filter((item) => layer(item) < 3).map(draw)}</g>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { tr } from '../i18n.js';
 import { onShow, useGardenData } from '../legacy.js';
-import { plantKey, setOpen, unfoldBed } from './folds.js';
+import { plantKey, sectionKey, setOpen, unfoldBed } from './folds.js';
 import { List } from './List.jsx';
 import { PlanMap } from './Map.jsx';
 import './garden.css';
@@ -15,19 +15,23 @@ export function Garden() {
   const redraw = useGardenData();
   const [view, setView] = useState(savedView);
   const [visible, setVisible] = useState(false);
+  const [focus, setFocus] = useState(null); // Pflanze, deren Details gerade gewünscht sind
   useEffect(() => onShow((screen) => {
     setVisible(screen === 'garten-s');
+    setFocus(null);
     if (screen === 'garten-s') setView(savedView());
   }), []);
 
-  function change(next) {
+  function change(next, plant = null) {
     saveView(next);
+    setFocus(plant);
     setView(next);
   }
   function showDetails(plant) {
+    for (const id of ['out', 'in']) setOpen(sectionKey(id), true);
     unfoldBed(plant.bed);
     setOpen(plantKey(plant), true);
-    change('liste');
+    change('liste', plant);
   }
   return (
     <>
@@ -36,7 +40,7 @@ export function Garden() {
       </div>
       {/* Der Plan zeichnet viel, deshalb nur, wenn man ihn sieht */}
       {visible && (view === 'liste'
-        ? <List redraw={redraw} />
+        ? <List focus={focus} redraw={redraw} />
         : <PlanMap key={view} scene={view === 'wohnung' ? 'in' : 'out'} onDetails={showDetails} />)}
     </>
   );

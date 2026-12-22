@@ -30,23 +30,29 @@ async function drag(page, from, to) {
   await page.mouse.up();
 }
 const button = (page, name) => garden(page).getByRole('button', { name, exact: true });
+const bedRow = (page, name) => garden(page).locator('.bed', { hasText: name });
+const plantRow = (page, name) => garden(page).locator('.plantrow', { hasText: name });
 const planItems = async (page, scene, type) => (await read(page, 'gmap'))[scene].items.filter((i) => i.t === type);
 
 test('Garten-Liste: aufklappen, abhaken, Beet wechseln, Pflanze und Beet entfernen', async ({ page }) => {
   const errors = await openGarden(page);
-  await garden(page).getByText('Hochbeet · 1 Pflanze').click();
-  await garden(page).locator('.card').getByRole('checkbox').check();
-  await expect(garden(page).getByText('Alle Aufgaben (1 von 1 erledigt)')).toBeVisible();
+  await expect(bedRow(page, 'Hochbeet')).toContainText('1 offen');
+  await bedRow(page, 'Hochbeet').click();
+  await plantRow(page, 'Tomate').click();
+  await garden(page).getByRole('checkbox').check();
+  await expect(bedRow(page, 'Hochbeet')).not.toContainText('offen');
   expect((await read(page, 'gh2'))[0].todos[0].done).toBe(true);
 
   await button(page, 'Mehr ▾').click();
   await garden(page).locator('select').selectOption('🏠 Bad');
   await expect(garden(page).getByText('Noch keine Pflanzen in diesem Beet.')).toBeVisible();
-  await garden(page).getByText('🏠 Bad · 1 Pflanze').click();
+  await bedRow(page, 'Bad').click();
+  await expect(bedRow(page, 'Hochbeet')).toHaveAttribute('aria-expanded', 'false'); // immer nur eines offen
   await button(page, 'Entfernen').click();
   await button(page, 'Wirklich entfernen?').click();
   expect((await read(page, 'gh2')).map((p) => p.name)).toEqual(['Lavendel']);
 
+  await bedRow(page, 'Hochbeet').click();
   await button(page, 'Beet entfernen').click();
   await button(page, 'Wirklich? Pflanzen bleiben erhalten').click();
   expect(await read(page, 'gb')).toEqual(['🏠 Bad']);
@@ -97,7 +103,7 @@ test('Gartenplan: Beet verschieben nimmt Pflanzen mit, umbenennen und entfernen'
 });
 
 test('Gartenplan: Größe ziehen, Gegenstand drehen, Plangröße ändern', async ({ page }) => {
-  await openGarden(page, 'garten', { local: { gpro: '1' } });
+  await openGarden(page, 'garten');
   await button(page, '+ Objekt').click();
   await page.locator('.gpl-pk', { hasText: 'Terrasse' }).click();
   await page.mouse.click(...await onScreen(page, 5, 5));
@@ -113,7 +119,8 @@ test('Gartenplan: Größe ziehen, Gegenstand drehen, Plangröße ändern', async
   await button(page, 'Plangröße').click();
   await page.locator('.gpl-size input').first().fill('20');
   await page.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.locator('.gpl-svg')).toHaveAttribute('viewBox', '0 0 20 8');
+  await expect(page.locator('.gpl-svg')).toHaveAttribute('viewBox', '0 -2 20 12'); // breites Grundstück: ganz zu sehen, mit Rand oben und unten
+  expect((await read(page, 'gmap')).out).toMatchObject({ W: 20, H: 8 });
 });
 
 test('Wohnung: Raum wird eingerichtet, Raum und Wand zeichnen, Wand entfernen', async ({ page }) => {
@@ -164,7 +171,8 @@ test('Pflanze mit neuem Raum hinzufügen: genau ein Pflegeplan, passend für dri
   await page.getByRole('button', { name: '+ Neuer Raum' }).click();
   await page.getByPlaceholder('z. B. Wohnzimmer').fill('büro');
   await page.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(garden(page).getByText('🏠 Büro · 1 Pflanze')).toBeVisible();
+  await expect(garden(page).locator('.bed[aria-expanded=true]')).toContainText('Büro');
+  await plantRow(page, 'Monstera').click();
   await expect(garden(page).getByText('Gut angießen').first()).toBeVisible();
   await page.waitForTimeout(300);
   expect(asked).toHaveLength(1);
@@ -178,7 +186,7 @@ test('Foto-Check: Pflanze landet im Garten, mit genau einem Pflegeplan', async (
   const errors = await openApp(page, { ai, local: GARDEN });
   await page.locator('#foto').setInputFiles({ name: 'rose.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(JPG.split(',')[1], 'base64') });
   await page.locator('#bSave').click();
-  await expect(garden(page).getByText('Ohne Beet · 2 Pflanzen')).toBeVisible();
+  await expect(bedRow(page, 'Ohne Beet')).toContainText('Lavendel, Rose');
   await expect.poll(async () => (await read(page, 'gh2')).at(-1).cal2?.length).toBe(1);
   await page.waitForTimeout(300);
   expect(asked).toHaveLength(1);
@@ -191,5 +199,93 @@ test('Plan: „Details“ öffnet die Pflanze in der Liste', async ({ page }) =>
   const [plant] = await planItems(page, 'out', 'pl');
   await page.mouse.click(...await onScreen(page, plant.x + plant.w / 2, plant.y + plant.h / 2));
   await button(page, 'Details').click();
-  await expect(garden(page).locator('.card', { hasText: 'Tomate' }).getByRole('button', { name: 'Weniger ▴' })).toBeVisible();
+  await expect(plantRow(page, 'Tomate')).toHaveAttribute('aria-expanded', 'true');
+  await expect(plantRow(page, 'Tomate')).toBeInViewport();
+});
+
+// Garten mit 12 Beeten, 6 Räumen und je zwei Pflanzen
+const BIG = (() => {
+  const beds = [...Array.from({ length: 12 }, (_, i) => `Beet Nummer ${i + 1}`), ...['Küche', 'Bad', 'Büro', 'Flur', 'Wohnzimmer', 'Schlafzimmer'].map((x) => '🏠 ' + x)];
+  const plants = beds.flatMap((bed, i) => [0, 1].map((k) => ({ name: `Pflanze ${2 * i + k + 1}`, bed, at: 2 * i + k + 1, diag: '', todos: [], cal2: [] })));
+  return { gb: JSON.stringify(beds), gh2: JSON.stringify(plants) };
+})();
+
+test('Garten-Liste mit vielen Beeten: Abschnitte zuklappen, suchen, Geöffnetes bleibt im Bild', async ({ page }) => {
+  await openGarden(page, 'liste', { local: BIG });
+  const garten = garden(page).locator('.head', { hasText: 'Garten' });
+  await expect(garten).toContainText('24 Pflanzen');
+  await bedRow(page, 'Beet Nummer 1').first().click();
+  await bedRow(page, 'Beet Nummer 12').click();
+  await expect(bedRow(page, 'Beet Nummer 12')).toBeInViewport();
+  await expect(garden(page).locator('.bed[aria-expanded=true]')).toHaveCount(1);
+  await garten.click();
+  await expect(garden(page).locator('.bed')).toHaveCount(6);
+
+  await page.getByPlaceholder('Pflanze suchen').fill('schlaf');
+  await expect(garden(page).locator('.plantrow')).toHaveText([/Pflanze 35/, /Pflanze 36/]);
+  await page.getByPlaceholder('Pflanze suchen').fill('gibt es nicht');
+  await expect(garden(page).getByText('Keine Pflanze gefunden.')).toBeVisible();
+});
+
+const visibleWidth = (page) => page.locator('.gpl-svg').evaluate((svg) => svg.viewBox.baseVal.width);
+
+test('Gartenplan: vergrößern, Ausschnitt schieben und zurück zum ganzen Grundstück', async ({ page }) => {
+  const errors = await openGarden(page, 'garten');
+  await expect(button(page, 'Verkleinern')).toBeDisabled();
+  await button(page, 'Vergrößern').click();
+  expect(await visibleWidth(page)).toBeCloseTo(10 / 1.6, 3);
+  const before = await read(page, 'gmap');
+  const [bed] = await planItems(page, 'out', 'bed');
+  const corner = [bed.x + 0.15, bed.y + 1.25];
+  const left = await onScreen(page, 0, 0);
+  await button(page, 'Vergrößern').click();
+  // Nach links oben schieben, bis das Beet zu sehen ist
+  for (let i = 0; i < 3; i++) {
+    const box = await page.locator('.gpl-svg').boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 20, box.y + box.height - 20, { steps: 4 });
+    await page.mouse.up();
+  }
+  expect((await onScreen(page, 0, 0))[0]).toBeGreaterThan(left[0]);
+  expect(await read(page, 'gmap')).toEqual(before); // geschoben wurde nur das Bild
+
+  // Ausgewähltes lässt sich auch vergrößert verschieben
+  await page.mouse.click(...await onScreen(page, ...corner));
+  await drag(page, corner, [corner[0] + 1, corner[1]]);
+  expect((await planItems(page, 'out', 'bed'))[0].x).toBeCloseTo(bed.x + 1, 5);
+  await button(page, 'Ganzes Grundstück').click();
+  expect(await visibleWidth(page)).toBe(10);
+  expect(errors).toEqual([]);
+});
+
+test('Gartenplan: mit zwei Fingern vergrößern verschiebt nichts und pflanzt nichts', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await openGarden(page, 'garten');
+  await expect(garden(page).locator('.gpl-it')).toHaveCount(2);
+  await garden(page).locator('.gpl-chip', { hasText: 'Lavendel' }).click();
+  const before = await read(page, 'gmap');
+  const client = await context.newCDPSession(page);
+  const touch = (type, points) => client.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  async function pinch([x, y], from, to) {
+    await touch('touchStart', [[x - from, y]]);
+    await touch('touchMove', [[x - from + 1, y + 12]]); // der erste Finger bewegt sich schon
+    await touch('touchStart', [[x - from, y], [x + from, y]]);
+    for (let i = 1; i <= 5; i++) { const r = from + (to - from) * i / 5; await touch('touchMove', [[x - r, y], [x + r, y]]); }
+    await touch('touchEnd', []);
+  }
+  const [bed] = await planItems(page, 'out', 'bed');
+  const center = await onScreen(page, bed.x + 1.2, bed.y + 0.7);
+  await pinch(center, 20, 60);
+  await expect.poll(() => visibleWidth(page)).toBeLessThan(5);
+  expect(await read(page, 'gmap')).toEqual(before);
+  await button(page, 'Abbrechen').click();
+  await button(page, 'Ganzes Grundstück').click();
+  await pinch(center, 20, 40); // jetzt liegt der erste Finger auf dem Beet und nimmt es kurz mit
+  await expect.poll(() => visibleWidth(page)).toBeLessThan(6);
+  expect(await read(page, 'gmap')).toEqual(before);
+  await pinch([180, center[1]], 60, 20);
+  await expect.poll(() => visibleWidth(page)).toBe(10);
+  await context.close();
 });

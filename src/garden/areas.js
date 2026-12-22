@@ -23,9 +23,10 @@ function uniqueName(name) {
   return unique;
 }
 
-// Größe einer Pflanze im Plan: nach ihrer Höhe, aber am Bildschirm mindestens 58 Pixel, damit man sie trifft
+// Größe einer Pflanze im Plan: nach ihrer Höhe, aber mindestens so groß, dass man sie trifft (58 Pixel).
+// Auf großen Grundstücken zählt ein Ausschnitt von 10 Metern, sonst wären die Pflanzen größer als ihr Beet.
 function plantSize(name, scene, screenWidth) {
-  const min = 58 / (screenWidth / map[scene].W);
+  const min = 58 / (screenWidth / Math.min(map[scene].W, 10));
   return clamp((lookOf(name).h || 0.6) * 0.8, min, Math.max(min, scene === 'in' ? 1.6 : 3));
 }
 

@@ -12,7 +12,7 @@
   function modePicker(onPick) {
     var w = el('div', null, 'gh-modes');
     [[false, 'Einfach', 'Das Wichtigste, groß und übersichtlich: Foto, Aufgaben der Woche, Garten und Chat.'],
-     [true, 'Profi', 'Zusätzlich Priorität und Aufwand, Sortieren, freie Tage, Wochen überspringen, Wände zeichnen, Plangröße und mehr Aussehen-Einstellungen.']].forEach(function (m) {
+     [true, 'Profi', 'Zusätzlich Priorität und Aufwand, Sortieren, freie Tage, Wochen überspringen, Wände zeichnen und mehr Aussehen-Einstellungen.']].forEach(function (m) {
       var b = el('button', null, 'gh-mode' + (isPro() === m[0] ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', isPro() === m[0] ? 'true' : 'false');
       b.append(el('b', m[1]), el('small', m[2]));
       b.onclick = function () { setPro(m[0]); Array.prototype.forEach.call(w.children, function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); if (onPick) onPick(); else if (window.toast) window.toast(m[0] ? 'Profi-Bedienung ist an' : 'Einfache Bedienung ist an'); };
