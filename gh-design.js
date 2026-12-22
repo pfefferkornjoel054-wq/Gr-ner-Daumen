@@ -35,10 +35,18 @@
   document.body.insertBefore(top, main);
   ['sunbtn', 'gear'].forEach(function (id) { var b = $(id); if (b) top.append(b); });
 
+  // Startseite: „Klaus’ Garten“ oder „Joels Garten“, ohne Namen „Mein Garten“
+  function gardenName() {
+    var name = window.GH_SET ? window.GH_SET.values.name : '';
+    if (!name || (localStorage.getItem('gl') || 'de') !== 'de') return 'Mein Garten';
+    return name + (/[sßxz]$/i.test(name) ? '’' : 's') + ' Garten';
+  }
+  var shown = 'home';
   function title(id) {
-    var t = TITLES[id] || TITLES.home;
+    shown = id;
+    var t = id === 'home' ? [gardenName(), ''] : TITLES[id] || TITLES.home;
     tt.textContent = '';
-    tt.append(el('b', t[0]));
+    var b = el('b', t[0]); b.setAttribute('role', 'heading'); b.setAttribute('aria-level', '1'); tt.append(b);
     if (t[1]) tt.append(el('small', t[1]));
   }
 
@@ -66,6 +74,7 @@
   }
   var show0 = window.show;
   window.show = function (id) { show0.apply(this, arguments); sync(id); };
+  window.addEventListener('gh-change', function () { if (shown === 'home') title('home'); });
   window.navAct = function () {};
   sync('home');
 })();

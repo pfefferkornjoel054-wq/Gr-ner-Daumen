@@ -1,17 +1,13 @@
-// Startseite: Begrüßung, Tipp der Woche und Kacheln
+// Startseite: Wetter, Tipp des Tages, die eigenen Pflanzen mit ihren Aufgaben und Kacheln.
+// Die Überschrift („Klaus’ Garten“) steht in der oberen Leiste, siehe gh-design.js
 import { openAddPlant } from '../garden/AddPlant.jsx';
-import { go, icon, plants, settings, shopping, useGardenData, zoom } from '../legacy.js';
+import { go, icon, ownTasks, plants, settings, shopping, useGardenData, zoom } from '../legacy.js';
 import { tr } from '../i18n.js';
 import { Branch } from './Branch.jsx';
-import { SEASON_TIPS, season } from './season.js';
+import { season, tipOfTheDay } from './season.js';
 import { WeatherCard } from '../weather/WeatherCard.jsx';
-import { WeekTile } from './WeekTile.jsx';
+import { Plants } from './Plants.jsx';
 import './home.css';
-
-function greeting(hour, name) {
-  const hello = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend';
-  return hello + (name ? ', ' + name : '') + '!';
-}
 
 function Tile({ as: Tag = 'button', class: cls, icon: name, title, sub, ...rest }) {
   return (
@@ -36,31 +32,27 @@ function FirstPlant() {
 export function Home() {
   useGardenData();
   const now = new Date();
-  const { name, hero } = settings();
+  const { hero } = settings();
   const time = season(now);
   const toBuy = shopping().filter((item) => !item.done).length;
 
   return (
     <>
-      <div class={'hero gh-hero2 s-' + time}>
-        <h1 {...tr(greeting(now.getHours(), name))} />
-        <p translate={false}>{now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-      </div>
       <WeatherCard />
       {!!hero && (
-        <div class="gh-ktip">
-          <small {...tr('Tipp der Woche')} />
-          <div class="gh-ktext" {...tr(SEASON_TIPS[time])} />
+        <div class={'gh-ktip s-' + time}>
+          <small {...tr('Tipp des Tages')} />
+          <div class="gh-ktext" {...tr(tipOfTheDay(now))} />
           <Branch season={time} />
         </div>
       )}
+      {plants().length > 0 || ownTasks().length > 0 ? <Plants /> : null}
+      {!plants().length && <FirstPlant />}
       <div class="grid gh-kgrid">
-        <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen lassen" />
-        <Tile class="t5 gh-shop" icon="list" title="Einkaufszettel" sub={toBuy ? toBuy + ' offen' : 'Was fehlt noch?'} onClick={() => go('einkauf')} />
-        <WeekTile />
+        <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen" />
+        <Tile class="t5 gh-shop" icon="list" title="Einkauf" sub={toBuy ? toBuy + ' offen' : 'Was fehlt noch?'} onClick={() => go('einkauf')} />
         <Tile class="t6 gh-plan" icon="map" title="Gartenplan" sub="Garten und Wohnung" onClick={() => go('karte')} />
       </div>
-      {!plants().length && <FirstPlant />}
       <p class="note" {...tr('Die KI kann sich irren. Fragen Sie im Zweifel im Gartencenter nach.')} />
       <p class="note gh-zoom">
         <span {...tr('Schriftgröße')} />{'  '}
