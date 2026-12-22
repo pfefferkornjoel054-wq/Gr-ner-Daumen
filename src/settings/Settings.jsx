@@ -5,7 +5,7 @@ import { accountCard, changeSettings, go, languageRow, modePicker, onShow, setti
 import { ConfirmButton } from '../ui/ConfirmButton.jsx';
 import { LegacyNode } from '../ui/LegacyNode.jsx';
 import { deleteAll } from './deleteAll.js';
-import { EXPERIENCE, LOOK, REMINDERS, SPEECH_AUTO, SPEECH_RATE } from './options.js';
+import { EXPERIENCE, LOOK, SPEECH_AUTO, SPEECH_RATE } from './options.js';
 import { PlaceInput } from './PlaceInput.jsx';
 import './settings.css';
 
@@ -75,9 +75,6 @@ export function Settings() {
       <Card title="🔊 Vorlesen">
         <Choice label="Tempo" name="rate" options={SPEECH_RATE} pro />
         <Choice label="Foto-Ergebnis automatisch vorlesen" name="auto" options={SPEECH_AUTO} />
-      </Card>
-      <Card title="🔔 Erinnerungen" pro>
-        <Choice label="Erinnerungen auf der Startseite" name="rem" options={REMINDERS} />
       </Card>
       <Card title="🌐 Sprache">
         <LegacyNode make={languageRow} />

@@ -4,7 +4,6 @@ const ON_OFF = [['An', 1], ['Aus', 0]];
 export const EXPERIENCE = [['Keine Angabe', ''], ['Anfänger', 'Anfänger'], ['Etwas', 'mit etwas Erfahrung'], ['Viel', 'sehr erfahren']];
 export const SPEECH_RATE = [['Langsam', 0.7], ['Normal', 0.9], ['Schneller', 1.1]];
 export const SPEECH_AUTO = ON_OFF;
-export const REMINDERS = ON_OFF;
 export const THEME = [['Automatisch', 'auto'], ['Hell', 'light'], ['Dunkel', 'dark']];
 
 // Aussehen: [Überschrift, Einstellung, Möglichkeiten, nur in der Profi-Bedienung]
