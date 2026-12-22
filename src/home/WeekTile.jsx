@@ -1,6 +1,7 @@
 // Hohe Kachel "Diese Woche" mit den zwei wichtigsten Aufgaben zum Abhaken
 import { useEffect, useRef } from 'preact/hooks';
 import { go, icon, onShow, ownTasks, plants, saveTasks } from '../legacy.js';
+import { HowToButton } from '../howto/HowTo.jsx';
 import { tr } from '../i18n.js';
 import { weekTasks } from '../tasks.js';
 
@@ -31,11 +32,14 @@ export function WeekTile() {
       <span class="gh-kbadge">{open || ''}</span>
       <div class="gh-wl" onClick={(e) => e.stopPropagation()}>
         {tasks.slice(0, SHOWN).map(({ task, plant, pri }, i) => (
-          <label key={(plant ? plant.name + (plant.at || '') : '') + task.t + i} class={'gpl-task' + (task.done ? ' done' : '')} data-pri={pri}>
-            <input type="checkbox" checked={!!task.done} onChange={(e) => toggle(task, e.currentTarget.checked)} />
-            <span><span>{task.t}</span>{plant && <small>{plant.name}</small>}</span>
-            <i class="pd" />
-          </label>
+          <div key={(plant ? plant.name + (plant.at || '') : '') + task.t + i}>
+            <label class={'gpl-task' + (task.done ? ' done' : '')} data-pri={pri}>
+              <input type="checkbox" checked={!!task.done} onChange={(e) => toggle(task, e.currentTarget.checked)} />
+              <span><span>{task.t}</span>{plant && <small>{plant.name}</small>}</span>
+              <i class="pd" />
+            </label>
+            <HowToButton task={task} plant={plant} />
+          </div>
         ))}
       </div>
       {!tasks.length && <div class="gh-wdone" {...tr(plants().length ? 'Alles erledigt. Gut gemacht!' : 'Noch keine Aufgaben. Tragen Sie eine Pflanze ein, dann erscheinen sie hier.')} />}

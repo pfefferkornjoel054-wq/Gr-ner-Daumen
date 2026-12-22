@@ -61,6 +61,7 @@ export function Settings() {
       <Card title="🌿 Mein Garten">
         <b {...tr('Wo liegt Ihr Garten? (Ort oder Region)')} />
         <div class="place"><PlaceInput value={settings().reg} onPick={(reg) => changeSettings({ reg })} /></div>
+        <div class="note" {...tr('Für diesen Ort holt die App auch die Wettervorhersage.')} />
         <Choice label="Wie viel Erfahrung haben Sie?" name="erf" options={EXPERIENCE} />
         <div class="note" {...tr('Damit passen sich Tipps und Antworten an.')} />
       </Card>

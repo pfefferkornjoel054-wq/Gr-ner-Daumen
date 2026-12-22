@@ -49,7 +49,7 @@
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
   function canon(o) { return JSON.stringify(KEYS.filter(function (k) { return k in o; }).map(function (k) { return [k, o[k], (o._ts || {})[k] || 0]; })); }
   function snap() { readTS(); var o = {}, t = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; if (TS[k]) t[k] = TS[k]; }); o._ts = t; return o; }
-  function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
+  function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts', 'ghow', 'gwetter']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
   function hide() { var o = $('ghAuth'); if (o) o.remove(); }
   function inp(type, ph, ac) { var i = el('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.className = 'ghi'; return i; }
   function layer() { hide(); var o = el('div'); o.id = 'ghAuth'; var w = el('div'); o.append(w); document.body.append(o); return w; }

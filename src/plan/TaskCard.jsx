@@ -1,7 +1,9 @@
 // Eine Aufgabe des Tages: abhaken, und unter „⋯“ Priorität, Aufwand, Tag und Zeitraum ändern
 import { tr } from '../i18n.js';
+import { HowToButton } from '../howto/HowTo.jsx';
 import { atNoon } from '../tasks.js';
 import { ConfirmButton } from '../ui/ConfirmButton.jsx';
+import { taskHint } from '../weather/advice.js';
 import { effortText, nextLevel, priorityText, shortDate } from './labels.js';
 
 function Details({ item, actions }) {
@@ -21,6 +23,7 @@ function Details({ item, actions }) {
 
 export function TaskCard({ item, today, open, onToggleOpen, actions }) {
   const { task, plant } = item;
+  const hint = taskHint(item);
   const overdue = item.day < today && !task.done;
   return (
     <div class="card task" data-pri={item.pri}>
@@ -44,6 +47,8 @@ export function TaskCard({ item, today, open, onToggleOpen, actions }) {
           {overdue && <span {...tr('⏰ überfällig')} />}
         </div>
       )}
+      {hint && <div class="hint" {...tr(hint)} />}
+      <HowToButton task={task} plant={plant} />
       {open && <Details item={item} actions={actions} />}
     </div>
   );

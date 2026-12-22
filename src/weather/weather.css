@@ -1,0 +1,11 @@
+/* Wetter auf der Startseite */
+.gh-weather{margin:0 0 14px}
+.gh-weather h3{margin:0 0 10px}
+.gh-weather .days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.gh-weather .days>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gh-weather .days b{font-size:15.5px;overflow-wrap:anywhere}
+.gh-weather .days span{font-size:18px;white-space:nowrap}
+.gh-weather .days small{white-space:nowrap;color:var(--mut);font-size:15px}
+.gh-weather .advice{display:flex;gap:10px;margin:12px 0 0}
+.gh-weather .source{margin:12px 0 0;font-size:13px;color:var(--mut)}
+.gh-weather .source a{color:inherit}

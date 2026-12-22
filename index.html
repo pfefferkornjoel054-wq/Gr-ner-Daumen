@@ -154,6 +154,8 @@ var DEF={name:'',theme:'auto',rate:.9,auto:1,reg:'',erf:'',col:'g',con:0,fnt:'',
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gset')||'{}'))}catch(e){}
 function sv(){try{localStorage.setItem('gset',JSON.stringify(SET))}catch(e){}}
 var GB0=GB,RATE=.9;
+// Was die KI je nach Erfahrung anders machen soll
+var ERF={'Anfänger':'Wähle einfache, sichere Aufgaben, erkläre Fachwörter und nenne Mengen und Zeitpunkte genau. ','mit etwas Erfahrung':'Grundlagen sind bekannt, erkläre nur Schwierigeres. ','sehr erfahren':'Lass Grundlagen weg, sei knapp und fachlich genau und gib auch anspruchsvolle Tipps. '};
 try{var sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){try{u.rate=RATE}catch(e){}sp(u)}}catch(e){}
 var CO={g:['#1f4d3a','#8cc4a8','#1f4d3a','#6f9c8a'],b:['#1d3f5c','#93b9d8','#1d3f5c','#6f8fa8'],r:['#6b2a40','#d9a3b6','#5e2639','#a8707f'],o:['#6e4314','#d8b07a','#5e3a12','#a8855a']};
 function look(){var d=document.documentElement,st=d.style,dark=SET.theme==='dark'||(SET.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),c=CO[SET.col]||CO.g;if(SET.con===2)dark=false;
@@ -163,7 +165,7 @@ Object.keys(V).forEach(function(k){if(SET.con)st.setProperty(k,V[k]);else st.rem
 d.classList.toggle('hc',!!SET.con);d.classList.toggle('sunm',SET.con===2);document.body.style.fontFamily=SET.fnt;document.body.style.lineHeight=SET.lh;}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){look()})}catch(e){}
 function app(){var d=document.documentElement;if(SET.theme==='auto')d.removeAttribute('data-theme');else d.setAttribute('data-theme',SET.theme);
-GB=GB0+(SET.reg?'Der Garten liegt hier: '+SET.reg+'. ':'')+(SET.erf?'Erfahrung der Person: '+SET.erf+'. Passe die Erklärungen daran an. ':'');
+GB=GB0+(SET.reg?'Der Garten liegt hier: '+SET.reg+'. ':'')+(SET.erf?'Erfahrung der Person: '+SET.erf+'. Passe die Erklärungen daran an. '+(ERF[SET.erf]||''):'');
 RATE=SET.rate;window.GH_AUTO=SET.auto;look();changed()}
 var g=el('button','⚙️');g.id='gear';g.setAttribute('aria-label','Einstellungen');g.onclick=function(){show('set-s')};document.body.append(g);var sb=el('button','☀️');sb.id='sunbtn';sb.setAttribute('aria-label','Sonnenmodus ein oder aus');sb.onclick=function(){GH_SET.change({con:SET.con===2?0:2})};document.body.append(sb);
 // Der Bildschirm dazu steht in src/settings/

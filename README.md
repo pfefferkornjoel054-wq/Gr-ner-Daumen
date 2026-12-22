@@ -12,6 +12,11 @@ Garten-App mit großer Schrift und einfacher Sprache. Läuft als Web-App auf Ver
 - `ALLOWED_ORIGIN` – Adresse der App, z. B. `https://deine-app.vercel.app`
 - Fehler der Nutzer: Vercel → Projekt → Logs, nach „App-Fehler“ filtern
 
+## Wetter und Anleitungen
+- `api/weather.js` holt die Vorhersage für den eingetragenen Ort beim norwegischen Wetterdienst MET Norway (kostenlos, weltweit, Quellenangabe nötig). Kein Schlüssel nötig.
+- `src/weather/` – Wetterkarte, Hinweise zu Regen, Frost und Hitze, Gießaufgaben auf trockene Tage legen
+- `src/howto/` – „So geht’s“: Anleitung zu jeder Aufgabe, je nach Erfahrung unterschiedlich genau
+
 ## Aufbau
 Die App zieht Bildschirm für Bildschirm auf das Framework Preact um.
 - `src/` – neuer Code. Schon umgezogen: Startseite (`src/home/`), Einkaufszettel (`src/shop/`) und Chat (`src/chat/`)

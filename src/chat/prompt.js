@@ -1,6 +1,7 @@
 // Anweisung an die KI: wer sie ist, was im Garten steht und wie sie antworten soll
 import { beds, gardenerPrompt, ownTasks, plants, shopping } from '../legacy.js';
 import { isoDay } from '../tasks.js';
+import { weatherText } from '../weather/forecast.js';
 
 const LANGUAGES = { en: 'Englisch', fr: 'Französisch', it: 'Italienisch', tr: 'Türkisch' };
 
@@ -19,7 +20,7 @@ export function systemPrompt() {
   const language = LANGUAGES[localStorage.getItem('gl')] || 'Deutsch';
   const now = new Date();
   const today = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  return gardenerPrompt() + `Heute ist der ${today} (${isoDay(now)}). ` + gardenState() +
+  return gardenerPrompt() + `Heute ist der ${today} (${isoDay(now)}). ` + weatherText() + gardenState() +
     `Antworte auf ${language} in einfacher, warmer Sprache ohne Fachbegriffe. ` +
     `Halte dich kurz: meist 2 bis 4 Sätze. Nur wenn die Frage es braucht (Anleitung, mehrere Schritte, Sicherheit), werde ausführlicher, aber höchstens etwa 150 Wörter und mit kurzen nummerierten Schritten. Beginne direkt mit der Antwort. Kein Markdown, keine Sternchen, keine Überschriften. ` +
     `Wenn dir eine wichtige Angabe fehlt, frage am Ende in einem Satz danach. Rate bei Giftigkeit, Pilzen oder Gesundheit von Haustieren im Zweifel zur Rückfrage bei Fachleuten. ` +

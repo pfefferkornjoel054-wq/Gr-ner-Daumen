@@ -1,6 +1,7 @@
 // Pflegeplan der nächsten 4 Wochen von der KI, für Beete und für Zimmerpflanzen
 import { askJSON, gardenerPrompt, plants, savePlants, toast } from '../legacy.js';
 import { isoDay, monday } from '../tasks.js';
+import { weatherText } from '../weather/forecast.js';
 import { isRoom, lightOf, plainName } from './rooms.js';
 
 const FORMAT = 'Antworte NUR mit JSON: {"prioritaet":Zahl 1 bis 3 (3 ist dringend),"aufgaben":[{"woche":Zahl 1 bis 4,"text":"kurz in einfachem Deutsch","prioritaet":Zahl 1 bis 3,"aufwand":Zahl 1 bis 3}]}';
@@ -15,7 +16,7 @@ function question(plant) {
   const problem = plant.diag ? ` (Problem: ${plant.diag})` : '';
   const today = `Heute ist der ${new Date().toLocaleDateString('de-DE')}. `;
   if (!isRoom(plant.bed)) {
-    return today + `Pflanze: "${plant.name}"${problem}. Erstelle einen Pflegeplan für die nächsten 4 Wochen mit höchstens 2 Aufgaben pro Woche und bewerte, wie wichtig die Pflanze jetzt ist. ` + FORMAT;
+    return today + weatherText() + `Pflanze: "${plant.name}"${problem}. Erstelle einen Pflegeplan für die nächsten 4 Wochen mit höchstens 2 Aufgaben pro Woche und bewerte, wie wichtig die Pflanze jetzt ist. ` + FORMAT;
   }
   const light = lightOf(plant.bed);
   return today + `Zimmerpflanze: "${plant.name}"${problem}, steht im Raum "${plainName(plant.bed)}"${light ? ` (Lage: ${light})` : ''}. ` +

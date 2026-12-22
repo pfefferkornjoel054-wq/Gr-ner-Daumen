@@ -1,6 +1,7 @@
 // Karte einer Pflanze in der Garten-Liste
 import { useState } from 'preact/hooks';
 import { takePhoto } from '../gallery/photos.js';
+import { HowToButton } from '../howto/HowTo.jsx';
 import { tr } from '../i18n.js';
 import { beds, go, plants, savePlants } from '../legacy.js';
 import { nextLevel, PRIORITIES } from '../plan/labels.js';
@@ -10,11 +11,11 @@ import { isOpen, plantKey, setOpen, tasksKey } from './folds.js';
 import { sharePlant } from './share.js';
 import { TaskList, TaskTick, Tick } from './Tasks.jsx';
 
-function Todos({ todos }) {
+function Todos({ todos, plant }) {
   const done = todos.filter((task) => task.done).length;
   return (
     <>
-      {todos.map((task) => <TaskTick key={keyOf(task)} task={task} />)}
+      {todos.map((task) => <TaskTick key={keyOf(task)} task={task} plant={plant} />)}
       <div class="bar"><i style={{ width: Math.round(100 * done / todos.length) + '%' }} /></div>
       {done === todos.length && <div {...tr('✅ Alles erledigt. Machen Sie in einer Woche ein Kontrollfoto.')} />}
     </>
@@ -27,9 +28,15 @@ function OldCarePlan({ plant }) {
   return (
     <>
       <b {...tr('📆 Nächste 4 Wochen')} />
-      {lines.map((line, i) => (
-        <Tick key={i} text={line.replace(/^[-•*\s]+/, '')} done={plant.cd && plant.cd[i]} onChange={(done) => { plant.cd = { ...plant.cd, [i]: done }; }} />
-      ))}
+      {lines.map((line, i) => {
+        const text = line.replace(/^[-•*\s]+/, '');
+        return (
+          <div key={i}>
+            <Tick text={text} done={plant.cd && plant.cd[i]} onChange={(done) => { plant.cd = { ...plant.cd, [i]: done }; }} />
+            <HowToButton task={{ t: text }} plant={plant} />
+          </div>
+        );
+      })}
     </>
   );
 }
@@ -79,7 +86,7 @@ export function PlantCard({ plant, redraw }) {
       <b {...tr('🌱 ' + plant.name)} />
       {plant.diag && <div {...tr('Problem: ' + plant.diag)} />}
       {plant.img && <img class="photo" src={plant.img} alt="Foto" />}
-      {todos.length > 0 && <Todos todos={todos} />}
+      {todos.length > 0 && <Todos todos={todos} plant={plant} />}
       {plant.check && <div class="check">📸 <span {...tr(plant.check)} /></div>}
       {(plant.cal2 || []).length > 0 && <TaskList plants={[plant]} foldKey={tasksKey(key)} redraw={redraw} />}
       {plant.cal
