@@ -65,6 +65,8 @@ select{width:100%;margin-bottom:10px}
 /* Große Schrift: Titel wird kleiner statt abgeschnitten, der Untertitel fällt bei wenig Platz weg */
 #topbar .tt{container-type:inline-size}
 #topbar .tt b{display:block;font-weight:600;font-size:clamp(14px,17cqi,25px);overflow:hidden;text-overflow:ellipsis}
+/* Begrüßung: ein langer Name rückt in die zweite Zeile */
+#topbar .tt b.greet{font-size:clamp(17px,17cqi,25px);white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #topbar .tt small{overflow:hidden;text-overflow:ellipsis}
 @container (max-width:150px){#topbar .tt small{display:none}}
 
@@ -190,25 +192,10 @@ body.tu-on #nav{z-index:81;pointer-events:none}
 .hero.gh-hero2 p{position:relative;z-index:1;color:var(--mut);font-size:17px;letter-spacing:0;margin:12px 0 26px}
 .hero.gh-hero2 .tip{position:relative;z-index:1;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);backdrop-filter:none;-webkit-backdrop-filter:none;
   color:var(--tx);font-family:var(--serif);font-size:20px;line-height:1.35;padding:16px 18px;border-radius:18px}
-.gh-art{position:absolute;right:-6px;top:-4px;width:172px;height:182px;z-index:0;pointer-events:none}
-.gh-branch{width:100%;height:100%;overflow:visible}
-.gh-branch .sw{transform-box:fill-box;transform-origin:100% 0;animation:ghBranch 8s 2.2s ease-in-out infinite alternate}
-@keyframes ghBranch{from{transform:rotate(0)}to{transform:rotate(-2deg)}}
-.gh-branch .ln{fill:none;stroke:var(--gr);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ghDraw 1.3s .1s cubic-bezier(.4,0,.2,1) forwards}
-.gh-branch .lf{fill:color-mix(in srgb,var(--gr) 10%,transparent);fill-opacity:0;stroke:var(--gr);stroke-width:1.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
-  animation:ghDraw .9s var(--d) cubic-bezier(.4,0,.2,1) forwards,ghFill .8s calc(var(--d) + .5s) forwards}
-.gh-branch .dot{fill:var(--brass);transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);animation:ghPop .5s var(--d) cubic-bezier(.2,1.6,.4,1) forwards}
-.gh-branch .fl ellipse{fill:var(--card);stroke:var(--brass);stroke-width:.9}.gh-branch .fl circle{fill:var(--brass)}
-.gh-branch .fl{opacity:0;animation:ghFade2 .6s var(--d) forwards}
-.s-summer .gh-branch .lf{fill:color-mix(in srgb,var(--gr) 22%,transparent)}
-.s-autumn .gh-branch .lf{stroke:var(--brass);fill:color-mix(in srgb,var(--brass) 16%,transparent)}
-@keyframes ghDraw{to{stroke-dashoffset:0}}@keyframes ghFill{to{fill-opacity:1}}@keyframes ghPop{to{transform:scale(1)}}@keyframes ghFade2{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.gh-branch .ln,.gh-branch .lf{animation:none;stroke-dashoffset:0;fill-opacity:1}.gh-branch .dot{animation:none;transform:none}.gh-branch .fl{animation:none;opacity:1}.gh-branch .sw{animation:none}}
-@media (max-width:360px){.hero.gh-hero2 h1,.hero.gh-hero2 h1#hgreet{font-size:38px}.gh-art{width:140px;height:150px}}
+@media (max-width:360px){.hero.gh-hero2 h1,.hero.gh-hero2 h1#hgreet{font-size:38px}}
 .sunm .hero.gh-hero2{background:#fff!important}
 .sunm .hero.gh-hero2 h1,.sunm .hero.gh-hero2 p{color:#000}
 .sunm .hero.gh-hero2 .tip{background:#fff!important;color:#000!important;border:3px solid #000;box-shadow:none}
-.sunm .gh-branch .ln,.sunm .gh-branch .lf{stroke:#000}
 
 /* Bedienung: Einfach / Profi */
 .gh-modes{display:grid;gap:10px;margin:8px 0 12px}

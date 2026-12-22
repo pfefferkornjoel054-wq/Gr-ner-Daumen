@@ -150,7 +150,7 @@ function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;docum
 </style>
 <script>
 (function(){
-var DEF={name:'',theme:'auto',rate:.9,auto:1,reg:'',erf:'',col:'g',con:0,fnt:'',lh:1.5,hero:1},SET=Object.assign({},DEF);
+var DEF={name:'',theme:'auto',rate:.9,auto:1,reg:'',erf:'',col:'g',con:0,fnt:'',lh:1.5},SET=Object.assign({},DEF);
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gset')||'{}'))}catch(e){}
 function sv(){try{localStorage.setItem('gset',JSON.stringify(SET))}catch(e){}}
 var GB0=GB,RATE=.9;

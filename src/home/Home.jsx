@@ -1,10 +1,8 @@
-// Startseite: Wetter, Tipp des Tages, die eigenen Pflanzen mit ihren Aufgaben und Kacheln.
-// Die Überschrift („Klaus’ Garten“) steht in der oberen Leiste, siehe gh-design.js
+// Startseite: Wetter, die eigenen Pflanzen mit ihren Aufgaben und Kacheln.
+// Die Begrüßung („Guten Tag, Klaus!“) steht in der oberen Leiste, siehe gh-design.js
 import { openAddPlant } from '../garden/AddPlant.jsx';
-import { go, icon, ownTasks, plants, settings, shopping, useGardenData, zoom } from '../legacy.js';
+import { go, icon, ownTasks, plants, shopping, useGardenData, zoom } from '../legacy.js';
 import { tr } from '../i18n.js';
-import { Branch } from './Branch.jsx';
-import { season, tipOfTheDay } from './season.js';
 import { WeatherCard } from '../weather/WeatherCard.jsx';
 import { Plants } from './Plants.jsx';
 import './home.css';
@@ -31,21 +29,11 @@ function FirstPlant() {
 
 export function Home() {
   useGardenData();
-  const now = new Date();
-  const { hero } = settings();
-  const time = season(now);
   const toBuy = shopping().filter((item) => !item.done).length;
 
   return (
     <>
       <WeatherCard />
-      {!!hero && (
-        <div class={'gh-ktip s-' + time}>
-          <small {...tr('Tipp des Tages')} />
-          <div class="gh-ktext" {...tr(tipOfTheDay(now))} />
-          <Branch season={time} />
-        </div>
-      )}
       {plants().length > 0 || ownTasks().length > 0 ? <Plants /> : null}
       {!plants().length && <FirstPlant />}
       <div class="grid gh-kgrid">

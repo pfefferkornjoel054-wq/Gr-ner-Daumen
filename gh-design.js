@@ -35,18 +35,17 @@
   document.body.insertBefore(top, main);
   ['sunbtn', 'gear'].forEach(function (id) { var b = $(id); if (b) top.append(b); });
 
-  // Startseite: „Klaus’ Garten“ oder „Joels Garten“, ohne Namen „Mein Garten“
-  function gardenName() {
-    var name = window.GH_SET ? window.GH_SET.values.name : '';
-    if (!name || (localStorage.getItem('gl') || 'de') !== 'de') return 'Mein Garten';
-    return name + (/[sßxz]$/i.test(name) ? '’' : 's') + ' Garten';
+  // Startseite: Begrüßung nach Tageszeit, mit Namen, wenn einer eingetragen ist
+  function greeting() {
+    var hour = new Date().getHours(), name = window.GH_SET ? window.GH_SET.values.name : '';
+    return (hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend') + (name ? ', ' + name : '') + '!';
   }
   var shown = 'home';
   function title(id) {
     shown = id;
-    var t = id === 'home' ? [gardenName(), ''] : TITLES[id] || TITLES.home;
+    var t = id === 'home' ? [greeting(), ''] : TITLES[id] || TITLES.home;
     tt.textContent = '';
-    var b = el('b', t[0]); b.setAttribute('role', 'heading'); b.setAttribute('aria-level', '1'); tt.append(b);
+    var b = el('b', t[0], id === 'home' ? 'greet' : ''); b.setAttribute('role', 'heading'); b.setAttribute('aria-level', '1'); tt.append(b);
     if (t[1]) tt.append(el('small', t[1]));
   }
 
@@ -74,7 +73,9 @@
   }
   var show0 = window.show;
   window.show = function (id) { show0.apply(this, arguments); sync(id); };
-  window.addEventListener('gh-change', function () { if (shown === 'home') title('home'); });
+  function refresh() { if (shown === 'home' && !document.hidden) title('home'); }
+  window.addEventListener('gh-change', refresh);
+  document.addEventListener('visibilitychange', refresh); // abends steht sonst noch die Begrüßung vom Morgen da
   window.navAct = function () {};
   sync('home');
 })();

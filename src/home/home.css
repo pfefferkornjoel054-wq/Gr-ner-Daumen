@@ -8,14 +8,8 @@
 #home .gh-kgrid .gh-plan{grid-column:1/-1}
 .gh-kbadge{min-width:30px;height:30px;border-radius:15px;padding:0 9px;background:var(--brass);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;display:grid;place-items:center}
 .gh-kbadge:empty{display:none}
-.gh-ktip{position:relative;overflow:hidden;background:var(--brass-soft);border-radius:18px;padding:12px 84px 13px 16px;margin:0 0 14px}
-.gh-ktip>small{display:block;font-size:14px;font-weight:600;color:var(--brass);margin-bottom:2px}
-.gh-ktip .gh-ktext{font-size:17px;line-height:1.35;color:var(--tx);hyphens:auto;overflow-wrap:anywhere}
-.gh-ktip .gh-art{position:absolute!important;right:-22px;top:-10px;left:auto!important;transform:scale(.55);transform-origin:top right;pointer-events:none}
 .gh-zoom{text-align:center}
 #home .gh-zoom button{padding:8px 16px}
-.sunm .gh-ktip{background:#fff!important;border:3px solid #000;box-shadow:none}
-.sunm .gh-ktip .gh-ktext,.sunm .gh-ktip>small{color:#000!important}
 .sunm .gh-kbadge{background:#000}
 /* Leiste unten: Start in der Mitte hervorgehoben */
 #nav button[data-s="home"] i{width:46px;height:46px;margin:-22px auto 2px;border-radius:50%;background:var(--h1,#1f4d3a);color:#f2dfb6;box-shadow:0 6px 16px -6px rgba(20,35,28,.55);border:3px solid var(--card)}

@@ -6,7 +6,7 @@ test('Startseite lädt ohne Fehler, Leiste mit Start in der Mitte', async ({ pag
   const errors = await openApp(page, { local: { gh2: PLANTS } });
   await expect(page.locator('#nav button')).toHaveText(['Garten', 'Plan', 'Start', 'Chat', 'Galerie']);
   await expect(page.locator('#nav button').nth(2)).toHaveClass(/on/);
-  await expect(page.locator('.gh-ktip')).toBeVisible();
+  await expect(page.locator('.gh-plants')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -103,7 +103,6 @@ test('Unerwartete Fehler werden an /api/log gemeldet', async ({ page }) => {
 test('Englisch: feste Texte sind sofort übersetzt, ohne KI', async ({ page }) => {
   let aiCalls = 0;
   await openApp(page, { local: { gl: 'en', gh2: PLANTS }, ai: (r) => { aiCalls++; return r.fulfill({ status: 503, body: '{}' }); } });
-  await expect(page.locator('.gh-ktip small')).toHaveText('Tip of the day');
   await expect(page.locator('#nav button').nth(2)).toHaveText('Home');
   await expect(page.locator('.gh-week .gh-wmore')).toHaveText('All tasks →');
 });
@@ -168,7 +167,7 @@ test('Startseite: erste Pflanze anlegen, Name in der Begrüßung', async ({ page
   await page.locator('#gear').click();
   await page.locator('#sName').fill('Klaus');
   await page.locator('#nav button', { hasText: 'Start' }).click();
-  await expect(page.locator('#topbar').getByRole('heading')).toHaveText('Klaus’ Garten');
+  await expect(page.locator('#topbar').getByRole('heading')).toContainText(', Klaus!');
 });
 
 test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) => {
@@ -524,17 +523,19 @@ test('Einstellungen: „Alle Daten löschen“ leert wirklich alles, auch die Si
   await expect(page.locator('.gh-first')).toBeVisible();
 });
 
-test('Startseite: jeden Tag ein anderer Tipp, passend zur Jahreszeit', async ({ page }) => {
-  const seen = new Set();
-  await page.clock.setFixedTime(new Date('2026-12-22T10:00:00'));
-  await openApp(page, { local: { gh2: PLANTS } });
-  for (let day = 22; day < 27; day++) {
-    await page.clock.setFixedTime(new Date(`2026-12-${day}T10:00:00`));
+test('Startseite: Begrüßung passt zur Tageszeit, auch auf Englisch', async ({ page }) => {
+  const heading = page.locator('#topbar').getByRole('heading');
+  await page.clock.setFixedTime(new Date('2026-12-22T08:00:00'));
+  await openApp(page, { local: { gh2: PLANTS, gset: '{"name":"Klaus"}' } });
+  await expect(heading).toHaveText('Guten Morgen, Klaus!');
+  for (const [hour, text] of [[14, 'Guten Tag, Klaus!'], [19, 'Guten Abend, Klaus!']]) {
+    await page.clock.setFixedTime(new Date(`2026-12-22T${hour}:00:00`));
     await page.evaluate(() => window.show('home'));
-    if (seen.size) await expect(page.locator('.gh-ktext')).not.toHaveText([...seen].pop());
-    seen.add(await page.locator('.gh-ktext').textContent());
+    await expect(heading).toHaveText(text);
   }
-  expect(seen.size).toBe(5);
+  await page.evaluate(() => localStorage.setItem('gl', 'en'));
+  await page.reload();
+  await expect(heading).toHaveText('Good evening, Klaus!');
 });
 
 // Lange Wörter und Texte wie aus echten Pflegeplänen
