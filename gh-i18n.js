@@ -47,9 +47,7 @@
     pl1: { en: 'plant', fr: 'plante', it: 'pianta', tr: 'bitki' }, pl2: { en: 'plants', fr: 'plantes', it: 'piante', tr: 'bitki' },
     wk: { en: 'Week from $1 to $2', fr: 'Semaine du $1 au $2', it: 'Settimana dal $1 al $2', tr: '$1 – $2 haftası' },
     span: { en: '🕐 Period: $1 to $2', fr: '🕐 Période : du $1 au $2', it: '🕐 Periodo: dal $1 al $2', tr: '🕐 Zaman aralığı: $1 – $2' },
-    acc: { en: 'Signed in as $. Your data is backed up and available on every device.', fr: 'Connecté en tant que $. Vos données sont sauvegardées et disponibles sur tous vos appareils.', it: 'Accesso come $. I tuoi dati sono salvati e disponibili su ogni dispositivo.', tr: '$ olarak giriş yapıldı. Verileriniz yedeklenir ve her cihazda kullanılabilir.' },
-    rem: { en: '🔔 Reminder: $', fr: '🔔 Rappel : $', it: '🔔 Promemoria: $', tr: '🔔 Hatırlatma: $' },
-    did: { en: 'Have you done this yet? $', fr: 'L\'avez-vous déjà fait ? $', it: 'L\'hai già fatto? $', tr: 'Bunu yaptınız mı? $' }
+    acc: { en: 'Signed in as $. Your data is backed up and available on every device.', fr: 'Connecté en tant que $. Vos données sont sauvegardées et disponibles sur tous vos appareils.', it: 'Accesso come $. I tuoi dati sono salvati e disponibili su ogni dispositivo.', tr: '$ olarak giriş yapıldı. Verileriniz yedeklenir ve her cihazda kullanılabilir.' }
   };
   function nm(n) { var r = /^(🏠 )(.+)$/.exec(n); if (r) return r[1] + (DICT[r[2]] || r[2]); return DICT[n] || n; }
   function rule(c) {
@@ -61,8 +59,6 @@
     if ((m = /^(🟫 )?(.+) · \{#\} (Pflanze|Pflanzen)(\s+[▴▾])?$/.exec(c))) return (m[1] || '') + nm(m[2]) + ' · {#} ' + W[m[3] === 'Pflanze' ? 'pl1' : 'pl2'][lang] + (m[4] || '');
     if ((m = /^Woche vom (.+) bis (.+)$/.exec(c))) return W.wk[lang].replace('$1', m[1]).replace('$2', m[2]);
     if ((m = /^Angemeldet als (.+)\. Ihre Daten werden gesichert und sind auf jedem Gerät da\.$/.exec(c))) return W.acc[lang].replace('$', m[1]);
-    if ((m = /^🔔 Erinnerung: (.+)$/.exec(c))) return W.rem[lang].replace('$', nm(m[1]));
-    if ((m = /^Haben Sie das schon erledigt\? (.+)$/.exec(c))) return W.did[lang].replace('$', DICT[m[1]] || m[1]);
     if ((m = /^(🔒|🏅|⬜) (.+)$/.exec(c)) && !DICT[c]) return m[1] + ' ' + (DICT[m[2]] || m[2]);
     if ((m = /^🕐 Zeitraum: (.+) bis (.+)$/.exec(c))) return W.span[lang].replace('$1', m[1]).replace('$2', m[2]);
     if ((m = /^Woche (?:ab|vom) (.+)$/.exec(c))) return lang === 'tr' ? m[1] + ' haftası' : { en: 'Week from ', fr: 'Semaine du ', it: 'Settimana dal ' }[lang] + m[1];
