@@ -37,7 +37,7 @@ export function WeatherCard() {
   const advice = weatherAdvice();
   const [sign, , short] = advice[0] || ['🌤️', '', 'Wetter'];
   return (
-    <details class="card gh-weather">
+    <details class="card gh-line gh-weather">
       <summary>
         <span aria-hidden="true">{sign}</span>
         <b {...tr(short)} />

@@ -5,7 +5,9 @@
 #home .gh-kgrid .tile .em{grid-row:1/3;width:40px;height:40px;margin:0}
 #home .gh-kgrid .tile>span:not(.em){align-self:end}
 #home .gh-kgrid .tile small{align-self:start}
-#home .gh-kgrid .gh-plan{grid-column:1/-1}
+#home .gh-kgrid .t1{min-height:68px}
+#home .gh-kgrid .tile:not(.t1){padding:12px 10px;column-gap:9px}
+#home .gh-kgrid .tile:not(.t1) .em{width:34px;height:34px}
 .gh-kbadge{min-width:30px;height:30px;border-radius:15px;padding:0 9px;background:var(--brass);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;display:grid;place-items:center}
 .gh-kbadge:empty{display:none}
 .gh-zoom{text-align:center}
@@ -43,3 +45,13 @@ button.gh-add{min-height:48px;margin:0 0 14px;padding:8px 16px;border-radius:16p
 .sunm .gh-week .gh-wmore{color:#000}
 .sunm .gh-pcard.on{background:#000!important;color:#fff!important}
 .sunm .gh-pcard.on small{color:#fff}
+
+/* Kleine aufklappbare Zeilen: Wetter und Tipp des Tages */
+.card.gh-line{padding:0 16px;margin:0 0 14px;border-radius:16px}
+.card.gh-line:not([open]){background:none;border-color:transparent;box-shadow:none;padding:0 2px;margin:0}
+.gh-line summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:16px;line-height:1.25;cursor:pointer;list-style:none}
+.gh-line summary::-webkit-details-marker{display:none}
+.gh-line summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 2px 0 4px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gh-line[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.card.gh-tip:not([open]){margin-bottom:6px}
+.gh-tip p{margin:0;padding:0 0 14px 32px;font-size:17px;line-height:1.4}

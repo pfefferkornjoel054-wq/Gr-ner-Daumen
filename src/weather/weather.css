@@ -1,10 +1,5 @@
 /* Wetter auf der Startseite: kleine Zeile, aufklappbar */
 .card.gh-weather{padding:0 16px;margin:0 0 14px;border-radius:16px}
-.card.gh-weather:not([open]):is(details){background:none;border-color:transparent;box-shadow:none;padding:0 2px;margin:0 0 6px}
-.gh-weather summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:16px;line-height:1.25;cursor:pointer;list-style:none}
-.gh-weather summary::-webkit-details-marker{display:none}
-.gh-weather summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 2px 0 4px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.gh-weather[open] summary::after{margin-top:4px;transform:rotate(225deg)}
 .gh-weather summary .now{white-space:nowrap;color:var(--mut)}
 .gh-weather h3{margin:0;border-top:1px solid var(--bd);padding:12px 0 10px;overflow-wrap:anywhere}
 .gh-weather .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;text-align:center}

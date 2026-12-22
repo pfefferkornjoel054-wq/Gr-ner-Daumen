@@ -538,6 +538,31 @@ test('Startseite: Begrüßung passt zur Tageszeit, auch auf Englisch', async ({ 
   await expect(heading).toHaveText('Good evening, Klaus!');
 });
 
+test('Startseite: Tipp des Tages ist zugeklappt und wechselt täglich', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-22T14:00:00'));
+  await openApp(page, { local: { gh2: PLANTS } });
+  const text = page.locator('.gh-tip p');
+  await expect(text).toBeHidden();
+  await page.getByText('Tipp des Tages').click();
+  await expect(text).toBeVisible();
+  const today = await text.textContent();
+  expect(today.length).toBeGreaterThan(20);
+  await page.clock.setFixedTime(new Date('2026-12-23T14:00:00'));
+  await page.reload();
+  await expect(text).toBeHidden();
+  await expect(text).not.toHaveText(today);
+});
+
+test('Startseite: „Foto machen“ ist beim Öffnen ohne Wischen zu sehen, auch auf kleinen Handys', async ({ page }) => {
+  for (const [width, height, zoom] of [[320, 568, '1'], [360, 640, '1'], [360, 640, '1.4']]) {
+    await page.setViewportSize({ width, height });
+    await openApp(page, { local: { gh2: PLANTS, gz: zoom, gset: '{"name":"Klaus"}' } });
+    const photo = await page.locator('.tile', { hasText: 'Foto machen' }).boundingBox();
+    const nav = await page.locator('#nav').boundingBox();
+    expect(photo.y + photo.height, `${width}x${height}, Schrift ${zoom}`).toBeLessThan(nav.y - 20);
+  }
+});
+
 // Lange Wörter und Texte wie aus echten Pflegeplänen
 const LONG = JSON.stringify([
   { name: 'Schmetterlingsflieder', diag: '', bed: 'Gewächshaus', todos: [{ t: 'Altes Laub und heruntergefallene Blätter rund um die Rose einsammeln und im Hausmüll entsorgen', done: false }] },

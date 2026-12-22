@@ -1,10 +1,11 @@
-// Startseite: Wetter, die eigenen Pflanzen mit ihren Aufgaben und Kacheln.
+// Startseite: Wetter, Tipp des Tages, Foto, die eigenen Pflanzen mit ihren Aufgaben und Kacheln.
 // Die Begrüßung („Guten Tag, Klaus!“) steht in der oberen Leiste, siehe gh-design.js
 import { openAddPlant } from '../garden/AddPlant.jsx';
 import { go, icon, ownTasks, plants, shopping, useGardenData, zoom } from '../legacy.js';
 import { tr } from '../i18n.js';
 import { WeatherCard } from '../weather/WeatherCard.jsx';
 import { Plants } from './Plants.jsx';
+import { tipOfTheDay } from './season.js';
 import './home.css';
 
 function Tile({ as: Tag = 'button', class: cls, icon: name, title, sub, ...rest }) {
@@ -27,6 +28,15 @@ function FirstPlant() {
   );
 }
 
+function DailyTip() {
+  return (
+    <details class="card gh-line gh-tip">
+      <summary><span aria-hidden="true">💡</span><b {...tr('Tipp des Tages')} /></summary>
+      <p {...tr(tipOfTheDay(new Date()))} />
+    </details>
+  );
+}
+
 export function Home() {
   useGardenData();
   const toBuy = shopping().filter((item) => !item.done).length;
@@ -34,10 +44,14 @@ export function Home() {
   return (
     <>
       <WeatherCard />
+      <DailyTip />
+      {/* Oben, damit man es beim Öffnen ohne Wischen sieht */}
+      <div class="grid gh-kgrid">
+        <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen" />
+      </div>
       {plants().length > 0 || ownTasks().length > 0 ? <Plants /> : null}
       {!plants().length && <FirstPlant />}
       <div class="grid gh-kgrid">
-        <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen" />
         <Tile class="t5 gh-shop" icon="list" title="Einkauf" sub={toBuy ? toBuy + ' offen' : 'Was fehlt noch?'} onClick={() => go('einkauf')} />
         <Tile class="t6 gh-plan" icon="map" title="Gartenplan" sub="Garten und Wohnung" onClick={() => go('karte')} />
       </div>
