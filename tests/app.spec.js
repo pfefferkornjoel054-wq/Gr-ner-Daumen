@@ -6,19 +6,28 @@ test('Startseite lädt ohne Fehler, Leiste mit Start in der Mitte', async ({ pag
   const errors = await openApp(page, { local: { gh2: PLANTS } });
   await expect(page.locator('#nav button')).toHaveText(['Garten', 'Plan', 'Start', 'Chat', 'Galerie']);
   await expect(page.locator('#nav button').nth(2)).toHaveClass(/on/);
-  await expect(page.locator('.gh-ktip')).toBeVisible();
+  await expect(page.locator('.gh-plants')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('Aufgabe in der Kachel abhaken: Zahl sinkt, Startseite bleibt offen', async ({ page }) => {
-  await openApp(page, { local: { gh2: PLANTS } });
-  await expect(page.locator('.gh-kbadge')).toHaveText('2');
-  await page.locator('.gh-week .gpl-task input').first().click();
+test('Startseite: Aufgaben der gewählten Pflanze, Abhaken lässt die Startseite offen', async ({ page }) => {
+  const gt = JSON.stringify([{ t: 'Zaun streichen', done: false }]);
+  await openApp(page, { local: { gh2: PLANTS, gt } });
+  const cards = page.locator('.gh-pcard');
+  await expect(cards.locator('.name')).toHaveText(['Tomate', 'Rosen', 'Eigene Aufgaben']);
+  await expect(page.locator('.gh-week .gpl-task')).toHaveText(['Tomaten ausgeizen']);
+  await cards.nth(1).click();
+  await expect(page.locator('.gh-week .gpl-task')).toHaveText(['Rosen düngen']);
   await expect(page.locator('.gh-kbadge')).toHaveText('1');
+  await page.locator('.gh-week .gpl-task input').click();
+  await expect(page.locator('.gh-kbadge')).toHaveText('');
+  await expect(cards.nth(1)).toContainText('✓');
+  await cards.nth(2).click();
+  await expect(page.locator('.gh-week .gpl-task')).toHaveText(['Zaun streichen']);
   await expect(page.locator('#home')).not.toHaveClass(/hide/);
 });
 
-test('Tippen auf die Kachel öffnet den Plan', async ({ page }) => {
+test('„Alle Aufgaben“ öffnet den Plan', async ({ page }) => {
   await openApp(page, { local: { gh2: PLANTS } });
   await page.locator('.gh-week .gh-wmore').click();
   await expect(page.locator('#woche-s')).not.toHaveClass(/hide/);
@@ -94,7 +103,6 @@ test('Unerwartete Fehler werden an /api/log gemeldet', async ({ page }) => {
 test('Englisch: feste Texte sind sofort übersetzt, ohne KI', async ({ page }) => {
   let aiCalls = 0;
   await openApp(page, { local: { gl: 'en', gh2: PLANTS }, ai: (r) => { aiCalls++; return r.fulfill({ status: 503, body: '{}' }); } });
-  await expect(page.locator('.gh-ktip small')).toHaveText('Tip of the week');
   await expect(page.locator('#nav button').nth(2)).toHaveText('Home');
   await expect(page.locator('.gh-week .gh-wmore')).toHaveText('All tasks →');
 });
@@ -114,19 +122,19 @@ test('Startseite: abgehakte Aufgabe bleibt stehen, bis man die Seite verlässt',
   const rows = page.locator('.gh-week .gpl-task');
   await rows.first().locator('input').click();
   await page.waitForTimeout(700);
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveClass(/done/);
   expect(await saved()).toBe(true);
   // Vertippt: noch einmal tippen macht es rückgängig
   await rows.first().locator('input').click();
   await expect(rows.first()).not.toHaveClass(/done/);
-  await expect(page.locator('.gh-kbadge')).toHaveText('2');
+  await expect(page.locator('.gh-kbadge')).toHaveText('1');
   expect(await saved()).toBe(false);
   // Seite wechseln: jetzt verschwindet sie
   await rows.first().locator('input').click();
   await page.locator('#nav button', { hasText: 'Chat' }).click();
   await page.locator('#nav button', { hasText: 'Start' }).click();
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveText(['Rosen düngen']);
   // Neu laden: ebenso
   await rows.first().locator('input').click();
   await page.reload();
@@ -159,7 +167,7 @@ test('Startseite: erste Pflanze anlegen, Name in der Begrüßung', async ({ page
   await page.locator('#gear').click();
   await page.locator('#sName').fill('Klaus');
   await page.locator('#nav button', { hasText: 'Start' }).click();
-  await expect(page.locator('#home h1')).toContainText(', Klaus!');
+  await expect(page.locator('#topbar').getByRole('heading')).toContainText(', Klaus!');
 });
 
 test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) => {
@@ -514,3 +522,59 @@ test('Einstellungen: „Alle Daten löschen“ leert wirklich alles, auch die Si
   expect((await read()).removed).toBe(1);
   await expect(page.locator('.gh-first')).toBeVisible();
 });
+
+test('Startseite: Begrüßung passt zur Tageszeit, auch auf Englisch', async ({ page }) => {
+  const heading = page.locator('#topbar').getByRole('heading');
+  await page.clock.setFixedTime(new Date('2026-12-22T08:00:00'));
+  await openApp(page, { local: { gh2: PLANTS, gset: '{"name":"Klaus"}' } });
+  await expect(heading).toHaveText('Guten Morgen, Klaus!');
+  for (const [hour, text] of [[14, 'Guten Tag, Klaus!'], [19, 'Guten Abend, Klaus!']]) {
+    await page.clock.setFixedTime(new Date(`2026-12-22T${hour}:00:00`));
+    await page.evaluate(() => window.show('home'));
+    await expect(heading).toHaveText(text);
+  }
+  await page.evaluate(() => localStorage.setItem('gl', 'en'));
+  await page.reload();
+  await expect(heading).toHaveText('Good evening, Klaus!');
+});
+
+test('Startseite: Tipp des Tages ist zugeklappt und wechselt täglich', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-22T14:00:00'));
+  await openApp(page, { local: { gh2: PLANTS } });
+  const text = page.locator('.gh-tip p');
+  await expect(text).toBeHidden();
+  await page.getByText('Tipp des Tages').click();
+  await expect(text).toBeVisible();
+  const today = await text.textContent();
+  expect(today.length).toBeGreaterThan(20);
+  await page.clock.setFixedTime(new Date('2026-12-23T14:00:00'));
+  await page.reload();
+  await expect(text).toBeHidden();
+  await expect(text).not.toHaveText(today);
+});
+
+test('Startseite: „Foto machen“ ist beim Öffnen ohne Wischen zu sehen, auch auf kleinen Handys', async ({ page }) => {
+  for (const [width, height, zoom] of [[320, 568, '1'], [360, 640, '1'], [360, 640, '1.4']]) {
+    await page.setViewportSize({ width, height });
+    await openApp(page, { local: { gh2: PLANTS, gz: zoom, gset: '{"name":"Klaus"}' } });
+    const photo = await page.locator('.tile', { hasText: 'Foto machen' }).boundingBox();
+    const nav = await page.locator('#nav').boundingBox();
+    expect(photo.y + photo.height, `${width}x${height}, Schrift ${zoom}`).toBeLessThan(nav.y - 20);
+  }
+});
+
+// Lange Wörter und Texte wie aus echten Pflegeplänen
+const LONG = JSON.stringify([
+  { name: 'Schmetterlingsflieder', diag: '', bed: 'Gewächshaus', todos: [{ t: 'Altes Laub und heruntergefallene Blätter rund um die Rose einsammeln und im Hausmüll entsorgen', done: false }] },
+  { name: 'Tomate', diag: '', todos: [{ t: 'Alte Stützstäbe und Körbe auf Schäden kontrollieren.', done: false }] }
+]);
+for (const [width, zoom] of [[320, 1], [360, 1], [360, 1.4], [412, 1.2]]) {
+  test(`Layout: nichts ragt über den Bildschirm hinaus (${width} px, Schrift ${zoom})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openApp(page, { local: { gh2: LONG, gz: String(zoom), gb: '["Gewächshaus"]' } });
+    for (const open of ['show("home")', 'GH_GO.garten()', 'GH_GO.karte()', 'GH_GO.woche()', 'GH_GO.chat()', 'GH_GO.galerie()', 'GH_GO.einkauf()', 'show("set-s")']) {
+      await page.evaluate(open);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), open).toBeLessThanOrEqual(0);
+    }
+  });
+}

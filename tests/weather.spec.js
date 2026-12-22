@@ -29,6 +29,10 @@ test('Wetterkarte zeigt drei Tage und warnt vor Regen und Frost', async ({ page 
   const answer = forecast([DRY, { min: -1, max: 9, rain: 9 }, DRY, DRY]);
   const errors = await open(page, { local: { gset: PLACE, gh2: '[]' }, weather: (r) => { asked = r.request().url(); return answer(r); } });
   const card = page.locator('.gh-weather');
+  await expect(card.locator('.days')).toBeHidden(); // auf der Startseite nur eine kleine Zeile
+  await expect(card.locator('summary')).toContainText('Frost möglich');
+  await card.locator('summary').click();
+  await expect(card.locator('.days')).toBeVisible();
   await expect(card).toContainText('Dornbirn');
   await expect(card.locator('.days > div')).toHaveCount(3);
   await expect(card.locator('.days > div').nth(1)).toContainText('−1° / 9°');

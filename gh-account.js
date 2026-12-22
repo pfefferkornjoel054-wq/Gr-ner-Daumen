@@ -212,7 +212,7 @@
   }
 
   // ---------- Einstellungs-Abfrage nach der Registrierung ----------
-  var DEF = { name: '', theme: 'auto', rate: 0.9, auto: 1, reg: '', erf: '', col: 'g', con: 0, fnt: '', lh: 1.5, hero: 1, gz: 1 };
+  var DEF = { name: '', theme: 'auto', rate: 0.9, auto: 1, reg: '', erf: '', col: 'g', con: 0, fnt: '', lh: 1.5, gz: 1 };
   var YN = [['Ja', 1], ['Nein', 0]];
   var Q = [
     ['name', 'Wie heißen Sie?', 'text'],
@@ -224,7 +224,6 @@
     ['con', 'Wie stark soll der Kontrast sein?', [['Normal', 0], ['Hoch', 1], ['☀️ Sonne', 2]]],
     ['fnt', 'Welche Schriftart?', [['Standard', ''], ['Mit Serifen', 'Georgia,serif'], ['Sehr klar', 'Verdana,Tahoma,sans-serif']]],
     ['lh', 'Wie viel Abstand zwischen den Zeilen?', [['Normal', 1.5], ['Weit', 1.8], ['Sehr weit', 2.1]]],
-    ['hero', 'Startbild mit Tipp oben anzeigen?', YN],
     ['rate', 'Wie schnell soll vorgelesen werden?', [['Langsam', 0.7], ['Normal', 0.9], ['Schneller', 1.1]]],
     ['auto', 'Foto-Ergebnis automatisch vorlesen?', YN]
   ];

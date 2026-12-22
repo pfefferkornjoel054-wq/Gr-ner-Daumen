@@ -6,7 +6,7 @@
 .zpaper{position:relative;background:#fffdf2;color:#2b2b2b;border-radius:6px 6px 14px 14px;box-shadow:0 10px 24px rgba(60,50,20,.22),0 1px 0 rgba(0,0,0,.06);transform:rotate(-.5deg);padding:26px 0 8px;font-family:var(--hand);overflow:hidden}
 .zpaper::before{content:"";position:absolute;top:0;bottom:0;left:46px;width:2px;background:rgba(224,110,110,.55)}
 .zhead{padding:2px 16px 8px 62px;border-bottom:2px solid rgba(224,110,110,.5)}
-.zhead h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;color:#1f3a5f;padding:0;font-family:inherit;letter-spacing:.2px}
+.zhead h1{margin:0;font-size:min(32px,7.8vw / var(--z,1));line-height:1.1;font-weight:700;color:#1f3a5f;padding:0;font-family:inherit;letter-spacing:.2px}
 .zhead small{display:block;font-size:17px;color:#6b7a8c;font-family:inherit;margin-top:2px}
 .zrow,.zblank,.zadd{min-height:42px;border-bottom:1px solid #cfe0ef;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px}
 .zrow{cursor:pointer;position:relative;-webkit-user-select:none;user-select:none}

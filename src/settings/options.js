@@ -12,6 +12,5 @@ export const LOOK = [
   ['Farbe', 'col', [['🌿 Grün', 'g'], ['💧 Blau', 'b'], ['🌸 Rosa', 'r'], ['🍊 Orange', 'o']], true],
   ['Kontrast', 'con', [['Normal', 0], ['Hoch', 1], ['☀️ Sonne', 2]]],
   ['Schriftart', 'fnt', [['Standard', ''], ['Mit Serifen', 'Georgia,serif'], ['Sehr klar', 'Verdana,Tahoma,sans-serif']], true],
-  ['Zeilenabstand', 'lh', [['Normal', 1.5], ['Weit', 1.8], ['Sehr weit', 2.1]], true],
-  ['Startbild oben', 'hero', ON_OFF, true]
+  ['Zeilenabstand', 'lh', [['Normal', 1.5], ['Weit', 1.8], ['Sehr weit', 2.1]], true]
 ];

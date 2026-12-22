@@ -41,7 +41,6 @@ export function Plan() {
   const [sort, setSort] = useState(0);
   const [panel, setPanel] = useState(''); // offene Karte: free oder new
   const { justDone, details } = useRef({ justDone: new Set(), details: new Set() }).current;
-  const list = useRef(null);
   const { selected, month } = view;
 
   useEffect(() => onShow((screen) => {
@@ -51,7 +50,6 @@ export function Plan() {
     redistribute();
     redraw();
   }), []);
-  useEffect(() => { list.current.scrollTop = 0; }, [selected]);
 
   const select = (day) => setView({ selected: day, month });
   const goTo = (day) => setView({ selected: day, month: firstOfMonth(atNoon(day)) });
@@ -129,7 +127,7 @@ export function Plan() {
       </div>
       {panel === 'free' && <FreePanel today={today} items={items} onChange={redistribute} onSkip={saveTasks} />}
       <Calendar mode={mode} selected={selected} month={month} today={today} items={items} onSelect={select} />
-      <div id="pn" ref={list}>
+      <div id="pn">
         <div class="row">
           <b class="day" translate={false}>{atNoon(selected).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
           <button class="alt small sort gh-pro" onClick={() => setSort((sort + 1) % SORTS.length)} {...tr('⇅ ' + sortName)} />

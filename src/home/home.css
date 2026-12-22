@@ -1,37 +1,57 @@
 /* Startseite */
-.hero.gh-hero2{padding:14px 2px 0!important;margin:0 0 14px!important}
-.hero.gh-hero2 h1{font-size:32px!important;max-width:100%!important}
-.hero.gh-hero2 p{margin:4px 0 0!important}
-#home .grid.gh-kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
-#home .gh-kgrid .tile{min-height:150px;margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left}
-#home .gh-kgrid .tile .em{margin:0 0 auto}
-#home .gh-kgrid .tile.t1{grid-column:1;grid-row:1}
-#home .gh-kgrid .gh-shop{grid-column:1;grid-row:2}
-#home .gh-kgrid .gh-week{grid-column:2;grid-row:1/3;cursor:pointer;min-height:0}
-#home .gh-kgrid .gh-week .em{margin:0 0 10px}
-#home .gh-kgrid .gh-week .gh-wl{width:100%;text-align:left;font-family:var(--sans);font-weight:400}
-#home .gh-week .gpl-task{font-size:15.5px;padding:8px 0!important;gap:8px!important}
-#home .gh-week .gpl-task small{font-size:13px}
-#home .gh-week .gh-wdone{font-size:15px;color:var(--mut);font-family:var(--sans);font-weight:400;margin:4px 0}
-#home .gh-week .gh-wmore{margin-top:auto;padding-top:6px;color:var(--gr);font-weight:700;font-size:15px;font-family:var(--sans)}
-#home .gh-kgrid .gh-plan{grid-column:1/-1;grid-row:3;min-height:92px;display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:0;align-items:center;align-content:center}
-#home .gh-kgrid .gh-plan .em{margin:0;grid-row:1/3;width:52px;height:52px}
-#home .gh-kgrid .gh-plan small{grid-column:2;margin:0}
-.gh-kbadge{position:absolute;top:16px;right:16px;min-width:30px;height:30px;border-radius:15px;padding:0 9px;background:var(--brass);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;display:grid;place-items:center}
+/* Spalten dürfen nie breiter werden als der Bildschirm, auch nicht bei langen Wörtern oder großer Schrift */
+#home .grid.gh-kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
+#home .gh-kgrid .tile{min-height:84px;padding:12px 14px;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;align-content:center;text-align:left;overflow-wrap:anywhere;hyphens:auto;font-family:var(--sans);font-size:17px;line-height:1.2}
+#home .gh-kgrid .tile .em{grid-row:1/3;width:40px;height:40px;margin:0}
+#home .gh-kgrid .tile>span:not(.em){align-self:end}
+#home .gh-kgrid .tile small{align-self:start}
+#home .gh-kgrid .t1{min-height:68px}
+#home .gh-kgrid .tile:not(.t1){padding:12px 10px;column-gap:9px}
+#home .gh-kgrid .tile:not(.t1) .em{width:34px;height:34px}
+.gh-kbadge{min-width:30px;height:30px;border-radius:15px;padding:0 9px;background:var(--brass);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;display:grid;place-items:center}
 .gh-kbadge:empty{display:none}
-.gh-ktip{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px 118px 18px 18px;box-shadow:var(--sh);min-height:120px;margin:0 0 14px}
-.gh-ktip>small{display:block;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
-.gh-ktip .gh-ktext{font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--tx)}
-.gh-ktip .gh-art{position:absolute!important;right:-26px;top:-12px;left:auto!important;transform:scale(.7);transform-origin:top right;pointer-events:none}
 .gh-zoom{text-align:center}
 #home .gh-zoom button{padding:8px 16px}
-.sunm .gh-ktip{background:#fff!important;border:3px solid #000;box-shadow:none}
-.sunm .gh-ktip .gh-ktext,.sunm .gh-ktip>small{color:#000!important}
 .sunm .gh-kbadge{background:#000}
-.sunm #home .gh-week .gh-wmore,.sunm #home .gh-week .gh-wdone{color:#fff}
 /* Leiste unten: Start in der Mitte hervorgehoben */
 #nav button[data-s="home"] i{width:46px;height:46px;margin:-22px auto 2px;border-radius:50%;background:var(--h1,#1f4d3a);color:#f2dfb6;box-shadow:0 6px 16px -6px rgba(20,35,28,.55);border:3px solid var(--card)}
 #nav button[data-s="home"].on{background:none;color:var(--gr)}
-#nav button{font-size:12px}
+/* Bei großer Schrift passen die Wörter sonst nicht nebeneinander */
+#nav button{font-size:min(12px,4.2vw / var(--z,1))}
 .sunm #nav button[data-s="home"] i{background:#000;color:#fff;border-color:#fff}
-@media (max-width:360px){#home .gh-kgrid .tile:not(.gh-plan){min-height:132px}.gh-ktip{padding-right:96px}}
+/* Eigene Pflanzen als Bilder: drei nebeneinander, weitere durch Wischen */
+.gh-plants{display:flex;gap:10px;margin:0 -16px;padding:2px 16px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}
+.gh-plants::-webkit-scrollbar{display:none}
+.gh-plants .gh-pcard{flex:0 0 max(98px,(100% - 20px) / 3);min-width:0;margin:0;padding:8px 6px 10px;border-radius:20px;display:flex;flex-direction:column;align-items:center;scroll-snap-align:start;font-size:16.5px;line-height:1.2}
+.gh-plants .gh-pcard:nth-child(n+4),.gh-plants:has(.gh-pcard:nth-child(4)) .gh-pcard{flex-basis:max(98px,(100% - 46px) / 3)}
+.gh-pcard.on{background:var(--gr-soft)!important;border-color:var(--gr)!important;box-shadow:0 0 0 1px var(--gr) inset}
+.gh-pcard .pic{display:grid;place-items:center;width:84px;height:84px;color:var(--gr)}
+.gh-pcard .pic svg{width:100%;height:100%}
+.gh-pcard .pic .ghi-svg{width:44px;height:44px}
+.gh-pcard .name{max-width:100%;margin-top:4px;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.gh-pcard small{margin-top:auto;padding-top:2px;font-size:14.5px;font-weight:500;color:var(--mut)}
+.gh-pcard small.due{color:var(--brass)}
+button.gh-add{min-height:48px;margin:0 0 14px;padding:8px 16px;border-radius:16px;background:none;color:var(--tx);border:1.5px dashed color-mix(in srgb,var(--mut) 60%,transparent);box-shadow:none;font-size:16px}
+/* Was die gewählte Pflanze braucht */
+.gh-week{background:var(--gr-soft);border-radius:24px;padding:16px 16px 6px;margin:0 0 14px}
+.gh-week h2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:25px;color:var(--tx);overflow-wrap:anywhere}
+.gh-week .when{margin:0 0 10px;font-size:15.5px;color:var(--mut)}
+.gh-week>div{border-top:1px solid color-mix(in srgb,var(--gr) 25%,transparent);padding:11px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gh-week .gpl-task{flex:1 1 auto;max-width:100%;min-width:0;border:0;padding:0;line-height:1.35;overflow-wrap:anywhere;hyphens:auto}
+#home .gh-week .gh-how{margin:0 0 0 auto;padding:6px 14px;font-size:15.5px;box-shadow:none}
+.gh-week .gh-wdone{margin:0 0 10px}
+.gh-week .gh-wmore{min-height:48px;margin:0;padding:8px 0;text-align:left;background:none;box-shadow:none;border-radius:0;border-top:1px solid color-mix(in srgb,var(--gr) 25%,transparent);color:var(--gr);font-size:16px}
+.sunm .gh-week{background:#fff;border:3px solid #000}
+.sunm .gh-week .gh-wmore{color:#000}
+.sunm .gh-pcard.on{background:#000!important;color:#fff!important}
+.sunm .gh-pcard.on small{color:#fff}
+
+/* Kleine aufklappbare Zeilen: Wetter und Tipp des Tages */
+.card.gh-line{padding:0 16px;margin:0 0 14px;border-radius:16px}
+.card.gh-line:not([open]){background:none;border-color:transparent;box-shadow:none;padding:0 2px;margin:0}
+.gh-line summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:16px;line-height:1.25;cursor:pointer;list-style:none}
+.gh-line summary::-webkit-details-marker{display:none}
+.gh-line summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 2px 0 4px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gh-line[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.card.gh-tip:not([open]){margin-bottom:6px}
+.gh-tip p{margin:0;padding:0 0 14px 32px;font-size:17px;line-height:1.4}
