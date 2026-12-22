@@ -16,6 +16,7 @@ const UNDER_ROOF = /gewächshaus|glashaus|balkon|terrasse|wintergarten|loggia|fe
 
 export const isWatering = (text) => WATER.test(text) && !NOT_WATER.test(text);
 
+// Je Hinweis: [Zeichen, ganzer Text, Kurzfassung für die kleine Wetterzeile]
 export function weatherAdvice() {
   const days = forecast().slice(0, 3);
   if (!days.length) return [];
@@ -25,13 +26,13 @@ export function weatherAdvice() {
   morning.setDate(morning.getDate() + 1);
   morning.setHours(9, 0, 0, 0);
   const night = Math.min(...hoursAhead().filter((x) => new Date(x.t) < morning).map((x) => x.min));
-  if (days.every((x) => x.max <= FROZEN)) out.push(['❄️', 'Es bleibt frostig. Lassen Sie empfindliche Pflanzen im Haus und gießen Sie draußen nur an frostfreien Tagen.']);
-  else if (night <= FROST) out.push(['❄️', 'Bis morgen früh kann es Frost geben. Stellen Sie empfindliche Töpfe ins Haus und decken Sie zarte Pflanzen ab.']);
-  else if (days.some((x) => x.min <= FROST)) out.push(['❄️', 'In den nächsten Tagen kann es Frost geben. Halten Sie Vlies für empfindliche Pflanzen bereit.']);
+  if (days.every((x) => x.max <= FROZEN)) out.push(['❄️', 'Es bleibt frostig. Lassen Sie empfindliche Pflanzen im Haus und gießen Sie draußen nur an frostfreien Tagen.', 'Dauerfrost']);
+  else if (night <= FROST) out.push(['❄️', 'Bis morgen früh kann es Frost geben. Stellen Sie empfindliche Töpfe ins Haus und decken Sie zarte Pflanzen ab.', 'Frost möglich']);
+  else if (days.some((x) => x.min <= FROST)) out.push(['❄️', 'In den nächsten Tagen kann es Frost geben. Halten Sie Vlies für empfindliche Pflanzen bereit.', 'Frost möglich']);
   const hot = [today, tomorrow].some((x) => x && x.max >= HOT);
-  if (hot) out.push(['☀️', 'Es wird heiß. Gießen Sie früh am Morgen, Töpfe jeden Tag.']);
-  if (today.rain >= RAIN && today.max > FROZEN) out.push(['🌧️', 'Heute regnet es. Draußen müssen Sie nicht gießen.']);
-  else if (tomorrow && tomorrow.rain >= RAIN && tomorrow.max > FROZEN && !hot) out.push(['🌧️', 'Morgen regnet es. Draußen müssen Sie heute nicht gießen.']);
+  if (hot) out.push(['☀️', 'Es wird heiß. Gießen Sie früh am Morgen, Töpfe jeden Tag.', 'Es wird heiß']);
+  if (today.rain >= RAIN && today.max > FROZEN) out.push(['🌧️', 'Heute regnet es. Draußen müssen Sie nicht gießen.', 'Heute Regen']);
+  else if (tomorrow && tomorrow.rain >= RAIN && tomorrow.max > FROZEN && !hot) out.push(['🌧️', 'Morgen regnet es. Draußen müssen Sie heute nicht gießen.', 'Morgen Regen']);
   return out;
 }
 

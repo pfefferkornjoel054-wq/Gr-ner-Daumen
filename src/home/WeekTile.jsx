@@ -1,4 +1,4 @@
-// Hohe Kachel "Diese Woche" mit den zwei wichtigsten Aufgaben zum Abhaken
+// Breite Kachel "Diese Woche" mit den zwei wichtigsten Aufgaben zum Abhaken
 import { useEffect, useRef } from 'preact/hooks';
 import { go, icon, onShow, ownTasks, plants, saveTasks } from '../legacy.js';
 import { HowToButton } from '../howto/HowTo.jsx';

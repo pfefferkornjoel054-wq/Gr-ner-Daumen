@@ -1,5 +1,5 @@
 /* Chat */
-#ask-s:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
+#ask-s:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh / var(--z,1) - 190px)}
 #cbox{flex:1}
 .cb{max-width:88%;padding:12px 16px;border-radius:20px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cb.u{margin-left:auto;background:var(--gr);color:var(--grtx);border-bottom-right-radius:6px}

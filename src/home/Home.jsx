@@ -46,6 +46,7 @@ export function Home() {
         <h1 {...tr(greeting(now.getHours(), name))} />
         <p translate={false}>{now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       </div>
+      <WeatherCard />
       {!!hero && (
         <div class="gh-ktip">
           <small {...tr('Tipp der Woche')} />
@@ -53,11 +54,10 @@ export function Home() {
           <Branch season={time} />
         </div>
       )}
-      <WeatherCard />
       <div class="grid gh-kgrid">
         <Tile as="label" class="t1" for="foto" icon="camera" title="Foto machen" sub="Pflanze prüfen lassen" />
-        <WeekTile />
         <Tile class="t5 gh-shop" icon="list" title="Einkaufszettel" sub={toBuy ? toBuy + ' offen' : 'Was fehlt noch?'} onClick={() => go('einkauf')} />
+        <WeekTile />
         <Tile class="t6 gh-plan" icon="map" title="Gartenplan" sub="Garten und Wohnung" onClick={() => go('karte')} />
       </div>
       {!plants().length && <FirstPlant />}

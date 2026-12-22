@@ -136,7 +136,7 @@ function toast(t){var e=el('div',t);e.style.cssText='position:fixed;left:16px;ri
 function navAct(id){var M={'home':0,'ask-s':1,'woche-s':2,'garten-s':3};Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b,i){b.classList.toggle('on',M[id]===i)})}
 var nav=el('nav');nav.id='nav';[['🏠','Start',function(){show('home')}],['🎤','Fragen',function(){GH_GO.chat()}],['📅','Woche',function(){GH_GO.woche()}],['🌱','Garten',function(){GH_GO.garten()}]].forEach(function(a){var b=el('button');b.append(el('i',a[0]),a[1]);b.onclick=a[2];nav.append(b)});document.body.append(nav);navAct('home');
 var Z=1;try{Z=+localStorage.getItem('gz')||1}catch(e){}
-function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;try{localStorage.setItem('gz',Z)}catch(e){}}setZ(Z);
+function setZ(z){Z=Math.max(.9,Math.min(1.4,z));document.body.style.zoom=Z;document.body.style.setProperty('--z',Z);try{localStorage.setItem('gz',Z)}catch(e){}}setZ(Z);
 </script>
 <style>
 #gear,#sunbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:25;width:46px;height:46px;border-radius:50%;padding:0;margin:0;font-size:26px;line-height:1;background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 10px rgba(0,0,0,.15)}

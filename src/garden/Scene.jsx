@@ -84,7 +84,7 @@ function Label({ item, fontSize }) {
   const y = item.t === 'bed' && item.y > fontSize + 0.4 ? -(fontSize + 0.3) : 0.12; // Beete: darüber, wenn Platz ist
   return (
     <g class="gpl-lab" translate={translate === false ? 'no' : undefined}>
-      <rect y={y} width={text.length * fontSize * 0.56 + 0.36} height={fontSize + 0.2} rx={fontSize / 2 + 0.1} fill="rgba(255,255,255,.92)" />
+      <rect y={y} width={text.length * fontSize * 0.6 + 0.36} height={fontSize + 0.2} rx={fontSize / 2 + 0.1} fill="rgba(255,255,255,.92)" />
       <text x=".18" y={y + fontSize * 0.88 + 0.08} font-size={fontSize}>{text}</text>
     </g>
   );

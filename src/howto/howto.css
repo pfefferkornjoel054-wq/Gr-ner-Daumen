@@ -7,4 +7,4 @@
 .gh-howto ol li::marker{font-weight:700;color:var(--gr)}
 .gh-howto button{margin-top:16px}
 button.small.gh-how{width:auto;min-height:44px;margin:4px 0 0;padding:8px 14px}
-#home .gh-week .gh-how{margin:0 0 8px;padding:6px 12px;font-size:15px}
+#home .gh-week .gh-how{margin:0 0 0 36px;padding:6px 14px;font-size:15px}

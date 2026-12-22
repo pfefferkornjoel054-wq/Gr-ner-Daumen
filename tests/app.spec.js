@@ -514,3 +514,19 @@ test('Einstellungen: „Alle Daten löschen“ leert wirklich alles, auch die Si
   expect((await read()).removed).toBe(1);
   await expect(page.locator('.gh-first')).toBeVisible();
 });
+
+// Lange Wörter und Texte wie aus echten Pflegeplänen
+const LONG = JSON.stringify([
+  { name: 'Schmetterlingsflieder', diag: '', bed: 'Gewächshaus', todos: [{ t: 'Altes Laub und heruntergefallene Blätter rund um die Rose einsammeln und im Hausmüll entsorgen', done: false }] },
+  { name: 'Tomate', diag: '', todos: [{ t: 'Alte Stützstäbe und Körbe auf Schäden kontrollieren.', done: false }] }
+]);
+for (const [width, zoom] of [[320, 1], [360, 1], [360, 1.4], [412, 1.2]]) {
+  test(`Layout: nichts ragt über den Bildschirm hinaus (${width} px, Schrift ${zoom})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openApp(page, { local: { gh2: LONG, gz: String(zoom), gb: '["Gewächshaus"]' } });
+    for (const open of ['show("home")', 'GH_GO.garten()', 'GH_GO.karte()', 'GH_GO.woche()', 'GH_GO.chat()', 'GH_GO.galerie()', 'GH_GO.einkauf()', 'show("set-s")']) {
+      await page.evaluate(open);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), open).toBeLessThanOrEqual(0);
+    }
+  });
+}

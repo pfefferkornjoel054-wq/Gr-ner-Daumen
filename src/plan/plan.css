@@ -3,15 +3,15 @@
 #woche-s .wrap{flex-wrap:wrap}
 #woche-s .on{background:var(--gr);color:var(--grtx)}
 
-#woche-s .head{margin-right:56px}
-#woche-s .head b{flex:1;text-align:center;font-size:21px}
+#woche-s .head b{flex:1;min-width:0;text-align:center;font-size:21px}
+#woche-s .views{flex-wrap:wrap}
 #woche-s .views button{padding:10px 14px}
 #woche-s .views .mode{flex:1;padding:10px;font-size:17px}
 
 /* Kalenderblatt */
-#woche-s .pg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+#woche-s .pg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
 #woche-s .hd{text-align:center;font-weight:600;color:var(--mut);font-size:15px}
-#woche-s .dc{height:54px;min-height:0;margin:0;padding:2px;font-size:19px;font-weight:600;border-radius:12px;line-height:1.1;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+#woche-s .dc{height:54px;min-height:0;margin:0;padding:2px 0;font-size:min(19px,7vw / var(--z,1));font-weight:600;border-radius:12px;line-height:1.1;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 #woche-s .dc.free{background:var(--bd)}
 #woche-s .dc.out{opacity:.4}
 #woche-s .dc.sel{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
@@ -24,7 +24,6 @@
 #woche-s [data-pri="3"]{--pri:#d63a3a}
 
 /* Aufgaben des Tages */
-#pn{max-height:38vh;overflow:auto}
 #pn .day{flex:1}
 #pn .sort{padding:8px 10px}
 #pn .add{padding:8px 16px;font-size:22px}
@@ -32,7 +31,7 @@
 #pn .top{align-items:flex-start}
 #pn .task label{flex:1;display:flex;gap:12px;align-items:flex-start}
 #pn .task label input{width:28px;height:28px;flex:none}
-#pn .task label span{flex:1}
+#pn .task label span{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto}
 #pn .task .done{text-decoration:line-through}
 #pn .hint{margin-top:4px;font-weight:600;font-size:16px}
 #pn .more{padding:4px 12px}

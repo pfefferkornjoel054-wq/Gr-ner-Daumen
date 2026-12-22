@@ -38,7 +38,7 @@
   function title(id) {
     var t = TITLES[id] || TITLES.home;
     tt.textContent = '';
-    tt.append(document.createTextNode(t[0]));
+    tt.append(el('b', t[0]));
     if (t[1]) tt.append(el('small', t[1]));
   }
 

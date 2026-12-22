@@ -14,6 +14,11 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1612;--card:#15211b;--tx:#ecf1ec;--mut:#a7b6ad;--bd:#26352d;--gr-soft:#1d3228;--brass:#c9a46a;--brass-soft:#2b2619;--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);--sh2:0 2px 6px rgba(0,0,0,.45),0 24px 50px -20px rgba(0,0,0,.8)}}
 :root[data-theme="dark"]{--bg:#0d1612;--card:#15211b;--tx:#ecf1ec;--mut:#a7b6ad;--bd:#26352d;--gr-soft:#1d3228;--brass:#c9a46a;--brass-soft:#2b2619;--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);--sh2:0 2px 6px rgba(0,0,0,.45),0 24px 50px -20px rgba(0,0,0,.8)}
 
+/* Kästchen, Datumsfelder und Rollbalken passend zu hell oder dunkel */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+:root.sunm{color-scheme:light!important}
 html{-webkit-tap-highlight-color:transparent}
 body,body.x{font-family:var(--sans);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;
   background:radial-gradient(130% 55% at 50% -8%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%) no-repeat,var(--bg)}
@@ -56,6 +61,12 @@ select{width:100%;margin-bottom:10px}
 #topbar #gear,#topbar #sunbtn{position:static;width:46px;height:46px;min-height:0;padding:0;margin:0;flex:none;border-radius:50%;display:grid;place-items:center;
   background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
 #topbar #gear svg,#topbar #sunbtn svg{width:22px;height:22px}
+
+/* Große Schrift: Titel wird kleiner statt abgeschnitten, der Untertitel fällt bei wenig Platz weg */
+#topbar .tt{container-type:inline-size}
+#topbar .tt b{display:block;font-weight:600;font-size:clamp(14px,17cqi,25px);overflow:hidden;text-overflow:ellipsis}
+#topbar .tt small{overflow:hidden;text-overflow:ellipsis}
+@container (max-width:150px){#topbar .tt small{display:none}}
 
 /* Navigation unten */
 #nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:516px;margin:0 auto;border:1px solid var(--bd);border-radius:24px;padding:6px;gap:2px;

@@ -12,6 +12,11 @@ function level(value, fallback, max = 3) {
   return n >= 1 && n <= max ? n : fallback;
 }
 
+// Zu lange Texte nach einem ganzen Wort kürzen
+function shorten(text, max) {
+  return text.length <= max ? text : text.slice(0, max).replace(/\s+\S*$/, '') + ' …';
+}
+
 function question(plant) {
   const problem = plant.diag ? ` (Problem: ${plant.diag})` : '';
   const today = `Heute ist der ${new Date().toLocaleDateString('de-DE')}. `;
@@ -33,7 +38,7 @@ export async function makeCarePlan(plant, { report = false } = {}) {
     plant.pri = level(plan.prioritaet, 2);
     plant.cs = isoDay(monday());
     plant.cal2 = (plan.aufgaben || []).slice(0, 8)
-      .map((x) => ({ t: String(x.text || '').slice(0, 120), wk: level(x.woche, 1, 4) - 1, pri: level(x.prioritaet, plant.pri), eff: level(x.aufwand, 2), done: false }))
+      .map((x) => ({ t: shorten(String(x.text || '').trim(), 200), wk: level(x.woche, 1, 4) - 1, pri: level(x.prioritaet, plant.pri), eff: level(x.aufwand, 2), done: false }))
       .filter((task) => task.t);
     savePlants();
     toast(`Plan und Priorität für ${plant.name} sind im Wochenplan`);
