@@ -55,6 +55,10 @@ export const shrinkPhoto = (file, size) => window.small(file, size);
 export const toDataURL = (blob) => window.durl(blob);
 export const photoToBlob = async (img) => window.d2b(img);
 
+// Abgleich mit dem Konto; ohne Konto-Modul ist immer alles bereit
+export const syncReady = () => !window.GH_SYNC_READY || window.GH_SYNC_READY();
+export const syncNow = async () => { if (window.GH_PUSH) await window.GH_PUSH(); };
+
 export async function deleteCloudPhotos() {
   try { if (window.GH_PHOTOS_DELETE_CLOUD) await window.GH_PHOTOS_DELETE_CLOUD(); }
   catch (e) { console.error(e); }

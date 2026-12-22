@@ -4,7 +4,8 @@ import { isoDay, monday } from '../tasks.js';
 import { weatherText } from '../weather/forecast.js';
 import { isRoom, lightOf, plainName } from './rooms.js';
 
-const FORMAT = 'Antworte NUR mit JSON: {"prioritaet":Zahl 1 bis 3 (3 ist dringend),"aufgaben":[{"woche":Zahl 1 bis 4,"text":"kurz in einfachem Deutsch","prioritaet":Zahl 1 bis 3,"aufwand":Zahl 1 bis 3}]}';
+export const PLAN = '"prioritaet":Zahl 1 bis 3 (3 ist dringend),"aufgaben":[{"woche":Zahl 1 bis 4,"text":"kurz in einfachem Deutsch","prioritaet":Zahl 1 bis 3,"aufwand":Zahl 1 bis 3}]';
+const FORMAT = `Antworte NUR mit JSON: {${PLAN}}`;
 const tried = new WeakSet(); // je Pflanze nur ein Versuch, bis die App neu geladen wird
 
 function level(value, fallback, max = 3) {
@@ -25,16 +26,21 @@ function question(plant) {
     'Bewerte, wie wichtig die Pflanze jetzt ist. ' + FORMAT;
 }
 
+export function setPlan(plant, plan, keep = []) {
+  plant.pri = level(plan.prioritaet, 2);
+  plant.cs = isoDay(monday());
+  const tasks = (plan.aufgaben || []).slice(0, 8)
+    .map((x) => ({ t: String(x.text || '').slice(0, 120), wk: level(x.woche, 1, 4) - 1, pri: level(x.prioritaet, plant.pri), eff: level(x.aufwand, 2), done: false }))
+    .filter((task) => task.t);
+  plant.cal2 = [...keep, ...tasks];
+}
+
 // Vor dem Speichern einer neuen Pflanze aufrufen, sonst fragt ensureCarePlans() ein zweites Mal
 export async function makeCarePlan(plant, { report = false } = {}) {
   tried.add(plant);
   try {
     const plan = await askJSON(gardenerPrompt() + question(plant), { cache: false, modelTier: 'quick' });
-    plant.pri = level(plan.prioritaet, 2);
-    plant.cs = isoDay(monday());
-    plant.cal2 = (plan.aufgaben || []).slice(0, 8)
-      .map((x) => ({ t: String(x.text || '').slice(0, 120), wk: level(x.woche, 1, 4) - 1, pri: level(x.prioritaet, plant.pri), eff: level(x.aufwand, 2), done: false }))
-      .filter((task) => task.t);
+    setPlan(plant, plan);
     savePlants();
     toast(`Plan und Priorität für ${plant.name} sind im Wochenplan`);
   } catch (e) {

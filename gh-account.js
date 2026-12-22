@@ -49,7 +49,7 @@
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
   function canon(o) { return JSON.stringify(KEYS.filter(function (k) { return k in o; }).map(function (k) { return [k, o[k], (o._ts || {})[k] || 0]; })); }
   function snap() { readTS(); var o = {}, t = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) o[k] = v; if (TS[k]) t[k] = TS[k]; }); o._ts = t; return o; }
-  function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts', 'ghow', 'gwetter']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
+  function wipe() { quiet = true; KEYS.filter(function (k) { return k !== 'gl'; }).concat(['gh_onb', 'gh_guest', 'gh_ts', 'ghow', 'gwetter', 'grenew']).forEach(function (k) { localStorage.removeItem(k); }); quiet = false; TS = {}; }
   function hide() { var o = $('ghAuth'); if (o) o.remove(); }
   function inp(type, ph, ac) { var i = el('input'); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.className = 'ghi'; return i; }
   function layer() { hide(); var o = el('div'); o.id = 'ghAuth'; var w = el('div'); o.append(w); document.body.append(o); return w; }
@@ -79,6 +79,12 @@
       if (changed) { if (window.toast) window.toast('Änderungen von einem anderen Gerät übernommen'); setTimeout(function () { location.reload(); }, 900); }
     } catch (e) { console.error(e); } finally { busy = false; }
   }
+  // Erst nach dem ersten Abgleich dürfen Pflegepläne von selbst erneuert werden,
+  // sonst überschreibt ein lange nicht benutztes Gerät neuere Daten aus dem Konto
+  window.GH_SYNC_READY = function () {
+    if (ready) return true;
+    return !user && !!localStorage.getItem('gh_guest') && !Object.keys(localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k); });
+  };
   window.GH_PUSH = function () { return push(); };
   async function pull() {
     var d;
@@ -95,6 +101,7 @@
     if (p === 'reload' || p === 'err') return;
     if (p === 'new' && !localStorage.getItem('gh_onb')) { onboard(); return; }
     ready = true; push();
+    if (window.changed) window.changed(); // jetzt darf der Pflegeplan erneuert werden
     if (window.GH_PHOTOS_SYNC) window.GH_PHOTOS_SYNC();
   }
   setInterval(push, 15000);
