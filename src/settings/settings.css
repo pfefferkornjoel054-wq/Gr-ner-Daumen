@@ -1,0 +1,4 @@
+#set-s h3{margin:0 0 6px;font-size:21px}
+#set-s .label{margin-top:10px}
+#set-s h3+.label{margin-top:0}
+#set-s .place{display:flow-root;margin:8px 0 4px}

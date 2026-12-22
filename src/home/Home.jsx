@@ -1,5 +1,6 @@
 // Startseite: Begrüßung, Tipp der Woche und Kacheln
-import { addPlant, go, icon, plants, settings, shopping, useGardenData, zoom } from '../legacy.js';
+import { openAddPlant } from '../garden/AddPlant.jsx';
+import { go, icon, plants, settings, shopping, useGardenData, zoom } from '../legacy.js';
 import { tr } from '../i18n.js';
 import { Branch } from './Branch.jsx';
 import { SEASON_TIPS, season } from './season.js';
@@ -26,7 +27,7 @@ function FirstPlant() {
     <div class="card gh-first">
       <div class="gpl-thd"><h3 {...tr('Diese Woche')} /><span class="note" {...tr('Alles erledigt')} /></div>
       <p class="note" {...tr('Legen Sie Ihre erste Pflanze an, dann erscheinen hier die Aufgaben.')} />
-      <button type="button" onClick={addPlant} {...tr('+ Erste Pflanze hinzufügen')} />
+      <button type="button" onClick={openAddPlant} {...tr('+ Erste Pflanze hinzufügen')} />
     </div>
   );
 }

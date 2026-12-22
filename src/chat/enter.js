@@ -1,6 +1,7 @@
 // Trägt ein, was die KI vorschlägt: Beete, Pflanzen, Aufgaben und Einkäufe.
 // Ergebnis ist eine Hinweis-Nachricht für den Chat, mit undo zum Rückgängigmachen.
-import { beds, ownTasks, plants, saveGarden, unfoldBed } from '../legacy.js';
+import { beds, ownTasks, plants, saveGarden } from '../legacy.js';
+import { unfoldBed } from '../garden/folds.js';
 import { addItem } from '../shop/items.js';
 import { isoDay } from '../tasks.js';
 import { capitalize, findByName, sameTask } from '../words.js';

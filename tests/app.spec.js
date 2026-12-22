@@ -168,7 +168,7 @@ test('Startseite: Gartenplan und Foto-Auswahl öffnen sich', async ({ page }) =>
   await page.locator('.tile', { hasText: 'Foto machen' }).click();
   await chooser;
   await page.locator('.gh-plan').click();
-  await expect(page.locator('#garten-s')).toHaveClass(/gv-map/);
+  await expect(page.locator('#garten-s .gpl-svg')).toBeVisible();
 });
 
 const openShop = async (page, opts) => { const errors = await openApp(page, opts); await page.locator('.tile.gh-shop').click(); return errors; };
@@ -234,6 +234,7 @@ test('Chat: Frage, Antwort, Verlauf und Löschen', async ({ page }) => {
   await expect(page.locator('.cb')).toHaveText(['Wann gießen?', 'Gießen Sie morgens.']);
   await expect(page.locator('#cq')).toHaveValue('');
   await page.getByText('➕ Mehr Details').click();
+  await expect(page.locator('.cb.a:not(.dots)')).toHaveCount(2); // die Antwort, nicht nur die Wartepunkte
   await expect(page.locator('.cb')).toHaveCount(4);
   expect(sent[0].system).toContain('Pflanzen: Tomate (ohne Beet), Rosen (ohne Beet)');
   expect(sent[0].history).toEqual([]);
@@ -409,4 +410,107 @@ test('Plan: Wochenansicht, Blättern und Heute, auf Englisch ohne KI', async ({ 
   await expect(page.locator('#woche-s .head')).toContainText('Week from 11 May');
   await page.getByRole('button', { name: 'Today' }).click();
   await expect(page.locator('#woche-s .dc.today')).toHaveClass(/sel/);
+});
+
+const OLD = Date.parse('2026-04-01T10:00:00');
+const withPhotos = (...notes) => JSON.stringify([{ name: 'Tomate', diag: '', todos: [], cal2: [{ t: 'Gießen', wk: 0, done: true }, { t: 'Düngen', wk: 1, done: false }], cs: '2026-05-04',
+  fotos: notes.map((note, i) => ({ d: OLD + i * 10 * 864e5, img: JPG, note })) }]);
+const openGallery = async (page, opts) => {
+  const errors = await openApp(page, opts);
+  await page.locator('#nav button').nth(4).click();
+  return errors;
+};
+
+test('Galerie: neues Foto wird sofort gesichert und danach verglichen', async ({ page }) => {
+  let answer;
+  const errors = await openGallery(page, { local: { gh2: withPhotos('Alt') }, ai: (route) => { answer = () => route.fulfill({ body: '{"data":{"urteil":"besser","text":"Weiter so."}}', contentType: 'application/json' }); } });
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: '📷 Neues Foto von Tomate' }).click();
+  await (await chooser).setFiles({ name: 'neu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(JPG.split(',')[1], 'base64') });
+  await expect(page.getByText('Ich speichere und vergleiche …')).toBeVisible();
+  await expect.poll(async () => (await stored(page, 'gh2'))[0].fotos.length).toBe(2);
+  await expect.poll(() => !!answer).toBe(true);
+  await answer();
+  await expect(page.locator('#gal-s .card', { hasText: 'Kontrolle 1' })).toContainText('besser: Weiter so.');
+  expect((await stored(page, 'gh2'))[0].check).toBe('besser: Weiter so.');
+  expect(errors).toEqual([]);
+});
+
+test('Galerie: Vorher und Nachher, Zeitraffer, Foto entfernen erst beim zweiten Tippen', async ({ page }) => {
+  await openGallery(page, { local: { gh2: withPhotos('Eins', 'Zwei', 'Drei') } });
+  await page.locator('#gal-s input[type=range]').fill('80');
+  await expect(page.locator('.compare img').nth(1)).toHaveCSS('clip-path', 'inset(0px 0px 0px 80%)');
+  await page.getByRole('button', { name: '▶ Zeitraffer abspielen' }).click();
+  await expect(page.getByText('Tag 10')).toBeVisible();
+  const second = page.locator('#gal-s .card', { hasText: 'Kontrolle 1' });
+  await second.getByRole('button', { name: 'Foto entfernen' }).click();
+  expect((await stored(page, 'gh2'))[0].fotos.length).toBe(3);
+  await second.getByRole('button', { name: 'Wirklich entfernen?' }).click();
+  expect((await stored(page, 'gh2'))[0].fotos.map((f) => f.note)).toEqual(['Eins', 'Drei']);
+});
+
+test('Galerie: Erfolge zeigen Stufe und Aufgaben je Pflanze', async ({ page }) => {
+  await openGallery(page, { local: { gh2: withPhotos(), gstar: '5' } });
+  await page.getByRole('button', { name: '🏆 Erfolge' }).click();
+  await expect(page.locator('#gal-s')).toContainText('🌿 Hobbygärtner');
+  await expect(page.locator('#gal-s')).toContainText('Noch 3 bis zur nächsten Stufe.');
+  await expect(page.locator('.badge')).toContainText('1 von 2 Aufgaben erledigt');
+  await page.locator('.badge').click();
+  await expect(page.locator('.badge')).toContainText('⬜ Düngen');
+});
+
+const openSettings = async (page, opts) => {
+  const errors = await openApp(page, opts);
+  await page.locator('#gear').click();
+  return errors;
+};
+
+test('Einstellungen: Auswahl wirkt sofort und bleibt gespeichert', async ({ page }) => {
+  const errors = await openSettings(page, { local: { gpro: '1' } });
+  const html = page.locator('html');
+  await page.getByRole('button', { name: 'Dunkel' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: '💧 Blau' }).click();
+  await page.locator('#sName').pressSequentially('Anna Maria');
+  await expect(page.locator('#sName')).toHaveValue('Anna Maria');
+  expect(await stored(page, 'gset')).toMatchObject({ theme: 'dark', col: 'b', name: 'Anna Maria' });
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#gear').click();
+  await expect(page.getByRole('button', { name: 'Dunkel' })).toHaveClass(/on/);
+  await expect(page.locator('#sName')).toHaveValue('Anna Maria');
+  expect(errors).toEqual([]);
+});
+
+test('Einstellungen: Ort mit Vorschlag wählen', async ({ page }) => {
+  await openSettings(page);
+  await page.route('**/api/places**', (r) => r.fulfill({ body: JSON.stringify({ items: [{ main: 'Dornbirn', sub: 'Vorarlberg', label: 'Dornbirn, Vorarlberg' }] }), contentType: 'application/json' }));
+  const place = page.getByPlaceholder('Ort oder Region, z. B. Dornbirn');
+  await place.pressSequentially('Dorn');
+  await page.locator('.regl button', { hasText: 'Dornbirn' }).click();
+  await expect(place).toHaveValue('Dornbirn, Vorarlberg');
+  expect((await stored(page, 'gset')).reg).toBe('Dornbirn, Vorarlberg');
+  expect(await page.evaluate(() => window.GB)).toContain('Dornbirn, Vorarlberg');
+});
+
+test('Einstellungen: einfache Bedienung blendet Profi-Auswahl aus, Sprache und Konto sind da', async ({ page }) => {
+  await openSettings(page);
+  await expect(page.getByText('Schriftart')).toBeHidden();
+  await expect(page.locator('#set-s')).toContainText('👤 Mein Konto');
+  await expect(page.locator('#set-s').getByRole('button', { name: 'English' })).toBeVisible();
+  await page.locator('.gh-mode', { hasText: 'Profi' }).click();
+  await expect(page.getByText('Schriftart')).toBeVisible();
+});
+
+test('Einstellungen: „Alle Daten löschen“ leert wirklich alles, auch die Sicherung im Konto', async ({ page }) => {
+  const local = { gh2: PLANTS, gb: '["Hochbeet"]', gs: '[{"t":"Erde","done":false}]', gt: '[{"t":"Zaun","done":false}]', gchat: '{"chats":[]}' };
+  await openSettings(page, { user: { id: 'u1', email: 't@example.com' }, row: { ...local, _ts: { gh2: 5, gb: 5, gs: 5, gt: 5, gchat: 5 } }, local, files: { 'u1/a.jpg': 1 } });
+  await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
+  expect(await stored(page, 'gb')).toEqual(['Hochbeet']);
+  await page.getByRole('button', { name: 'Wirklich alles löschen? Noch einmal tippen' }).click();
+  await expect(page.getByText('Alle Daten gelöscht ✔')).toBeVisible();
+  const read = () => page.evaluate(() => window.__SB).catch(() => ({}));
+  await expect.poll(async () => { const { row = {} } = await read(); return JSON.stringify([row.gb, row.gs, row.gt, row.gchat]) + (row.gh2 || '').includes('Tomate'); }).toBe('[null,null,null,null]false');
+  expect((await read()).removed).toBe(1);
+  await expect(page.locator('.gh-first')).toBeVisible();
 });

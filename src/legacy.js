@@ -15,13 +15,21 @@ export function saveShopping(list = shopping()) {
 export const beds = () => window.beds || [];
 export const icon = (name) => window.GH_SVG(name);
 
-export function settings() {
-  try { return { name: '', hero: 1, ...JSON.parse(localStorage.getItem('gset') || '{}') }; }
-  catch (e) { return { name: '', hero: 1 }; }
+export const settings = () => window.GH_SET.values;
+export const changeSettings = (values) => window.GH_SET.change(values);
+
+// Von alten Skripten gebaute Teile der Einstellungen
+export const modePicker = () => window.GH_MODEPICKER();
+export const languageRow = () => window.GH_LANGROW();
+export const accountCard = () => window.GH_ACCOUNT_CARD; // fehlt ohne Supabase
+export function showTutorial() {
+  window.show('home');
+  window.GH_TUTORIAL();
 }
 
 export const go = (screen) => window.GH_GO[screen]();
-export const addPlant = () => window.GH_ADD_PLANT();
+export const openCamera = () => document.getElementById('foto').click();
+export const notifyChange = () => window.changed(); // ohne zu speichern
 export const toast = (text) => window.toast(text);
 export const zoom = (step) => window.setZ(window.Z + step);
 
@@ -29,27 +37,28 @@ export function saveTasks() {
   window.save2();
   window.GH_TKSAVE();
 }
-// Alles sichern und die alten Bildschirme auffrischen
+export const savePlants = () => window.save2();
 export function saveGarden() {
   saveTasks();
   window.saveX();
-  window.render();
 }
 // Wochenstern und Abzeichen vergeben, wenn alles erledigt ist
+export const stars = () => window.GH_STARS();
 export const reward = (tasksThisWeek) => window.reward(tasksThisWeek);
-// Beet in der Garten-Liste aufgeklappt zeigen
-export function unfoldBed(bed) {
-  window.OPEN = window.OPEN || {};
-  window.OPEN['b:' + bed] = true;
-}
-
 export const gardenerPrompt = () => window.GB;
 export const askAI = async (prompt, options) => (await window.claude.use('sample'))(prompt, options);
-export const askJSON = async (prompt) => (await window.claude.use('sample')).json(prompt);
+export const askJSON = async (prompt, options) => (await window.claude.use('sample')).json(prompt, options);
 export const speak = (text) => window.speak(text);
 
-// Die alte Garten-Seite neu zeichnen, damit sie den gleichen Stand zeigt
-export const redrawGarden = () => window.render();
+// Fotos: verkleinern (längste Seite in Pixeln), als Text speichern, wieder als Bild lesen
+export const shrinkPhoto = (file, size) => window.small(file, size);
+export const toDataURL = (blob) => window.durl(blob);
+export const photoToBlob = async (img) => window.d2b(img);
+
+export async function deleteCloudPhotos() {
+  try { if (window.GH_PHOTOS_DELETE_CLOUD) await window.GH_PHOTOS_DELETE_CLOUD(); }
+  catch (e) { console.error(e); }
+}
 
 // Neuen Bildschirm für die alten Skripte erreichbar machen
 export function provideScreen(name, id) { window.GH_GO[name] = () => window.show(id); }

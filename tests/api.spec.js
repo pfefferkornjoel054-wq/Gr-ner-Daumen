@@ -49,6 +49,19 @@ test('Lange Anweisung mit vollem Garten kommt ungekürzt bei der KI an', async (
   finally { global.fetch = orig; }
   expect(sent.system).toBe(system);
 });
+test('Pflegeplan: die KI hat genug Platz für alle acht Aufgaben', async () => {
+  process.env.ANTHROPIC_API_KEY = 'test';
+  const orig = global.fetch;
+  let sent;
+  global.fetch = async (url, o) => {
+    if (String(url).includes('/rpc/use_ai_quota')) return { ok: true, status: 200, json: async () => true };
+    sent = JSON.parse(o.body);
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn' }) };
+  };
+  try { await handler({ method: 'POST', headers: { 'x-real-ip': '10.1.0.2' }, body: { prompt: 'Plan', json: true } }, fakeRes()); }
+  finally { global.fetch = orig; }
+  expect(sent.max_tokens).toBe(2500); // bei 900 war die Antwort oft abgeschnitten und damit unbrauchbar
+});
 test('Nur POST erlaubt', async () => {
   const r = fakeRes(); await handler({ method: 'GET', headers: {} }, r);
   expect(r.s).toBe(405);
