@@ -6,13 +6,16 @@ const CLOSEST = 2; // so viele Meter Breite sieht man bei der stärksten Vergrö
 // Höhe des Bildes im Verhältnis zur Breite: sehr schmale oder lange Grundstücke bekommen einen Rand
 const shape = ({ W, H }) => clamp(H / W, 0.6, 1.1);
 const fullWidth = (plan) => Math.max(plan.W, plan.H / shape(plan));
-// Ist mehr zu sehen, als das Grundstück groß ist, steht es in der Mitte
-const place = (start, visible, total) => (visible >= total ? (total - visible) / 2 : clamp(start, 0, total - visible));
+// Ist mehr zu sehen, als das Grundstück groß ist, steht es in der Mitte.
+// margin: so weit darf man über den Rand hinaus schieben, damit auch ein Beet in der Ecke in die Mitte kommt.
+const place = (start, visible, total, margin) => (visible >= total + 2 * margin ? (total - visible) / 2 : clamp(start, -margin, total - visible + margin));
 
 export function visiblePart(plan, view) {
-  const w = Math.min(view ? view.w : Infinity, fullWidth(plan));
+  const full = fullWidth(plan);
+  const w = Math.min(view ? view.w : Infinity, full);
   const h = w * shape(plan);
-  return { x: place(view ? view.x : 0, w, plan.W), y: place(view ? view.y : 0, h, plan.H), w, h };
+  const beyond = 0.5 * (1 - w / full); // wächst mit der Vergrößerung, damit beim Verkleinern nichts springt
+  return { x: place(view ? view.x : 0, w, plan.W, w * beyond), y: place(view ? view.y : 0, h, plan.H, h * beyond), w, h };
 }
 
 // Zeigt w Meter Breite, der Punkt p liegt dabei an der Stelle fx, fy des Bildes (0 bis 1)

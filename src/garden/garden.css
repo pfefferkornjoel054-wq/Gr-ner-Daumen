@@ -62,6 +62,7 @@
 .gpl-zoom button{margin:0;min-width:0;min-height:48px;padding:6px 8px;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
 .gpl-zoom .step{flex:none;width:56px;padding:0;font-size:28px;line-height:1}
 .gpl-zoom button:disabled{opacity:.5}
+.gpl-tip{flex-basis:100%;margin:0 0 10px}
 .gpl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .gpl-bar button{margin:0;flex:1 1 auto}
 .gpl-bar button.pri{background:var(--gr);color:var(--grtx);border-color:var(--gr)}
