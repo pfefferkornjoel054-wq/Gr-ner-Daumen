@@ -47,6 +47,7 @@ function ItemTools({ scene, item, select, onChange, onDetails }) {
   return (
     <>
       <span class="gpl-cap" {...tr(name)} />
+      <p class="note gpl-tip" {...tr('Zum Verschieben ziehen. Am weißen Punkt ändern Sie die Größe.')} />
       {!plant && !area && <Button text="Drehen" onClick={turn} />}
       {area && <Button text="Umbenennen" onClick={() => askName('Neuer Name', (value) => renameArea(scene, item, value), { initial: name })} />}
       {item.t === 'room' && <Button text="Einrichten" onClick={addFurniture} />}
