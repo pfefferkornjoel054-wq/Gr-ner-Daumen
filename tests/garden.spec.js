@@ -234,16 +234,23 @@ test('Garten-Liste mit vielen Beeten: Abschnitte zuklappen, suchen, Geöffnetes 
 
 const visibleWidth = (page) => page.locator('.gpl-svg').evaluate((svg) => svg.viewBox.baseVal.width);
 
+// Am Computer vergrößert Strg mit dem Mausrad, an der Stelle des Mauszeigers
+async function wheelZoom(page, point, times) {
+  await page.mouse.move(...await onScreen(page, ...point));
+  await page.keyboard.down('Control');
+  for (let i = 0; i < times; i++) await page.mouse.wheel(0, -50);
+  await page.keyboard.up('Control');
+}
+
 test('Gartenplan: vergrößern, Ausschnitt schieben und zurück zum ganzen Grundstück', async ({ page }) => {
   const errors = await openGarden(page, 'garten');
-  await expect(button(page, 'Verkleinern')).toBeDisabled();
-  await button(page, 'Vergrößern').click();
-  expect(await visibleWidth(page)).toBeCloseTo(10 / 1.6, 3);
+  await expect(button(page, 'Ganzes Grundstück')).toHaveCount(0);
+  await wheelZoom(page, [7, 6], 2);
+  await expect.poll(() => visibleWidth(page)).toBeLessThan(5);
   const before = await read(page, 'gmap');
   const [bed] = await planItems(page, 'out', 'bed');
   const corner = [bed.x + 0.15, bed.y + 0.15];
-  const left = await onScreen(page, 0, 0);
-  await button(page, 'Vergrößern').click();
+  const width = await visibleWidth(page);
   // Nach links oben schieben, bis das Beet zu sehen ist
   for (let i = 0; i < 3; i++) {
     const box = await page.locator('.gpl-svg').boundingBox();
@@ -252,11 +259,11 @@ test('Gartenplan: vergrößern, Ausschnitt schieben und zurück zum ganzen Grund
     await page.mouse.move(box.x + box.width - 20, box.y + box.height - 20, { steps: 4 });
     await page.mouse.up();
   }
-  expect((await onScreen(page, 0, 0))[0]).toBeGreaterThan(left[0]);
   expect(await read(page, 'gmap')).toEqual(before); // geschoben wurde nur das Bild
 
-  // Verschieben geht auch vergrößert
-  await page.mouse.click(...await onScreen(page, ...corner));
+  // Verschieben geht auch vergrößert; zweimal tippen vergrößert nicht
+  await page.mouse.dblclick(...await onScreen(page, ...corner));
+  expect(await visibleWidth(page)).toBe(width);
   await drag(page, corner, [corner[0] + 1, corner[1]]);
   expect((await planItems(page, 'out', 'bed'))[0].x).toBeCloseTo(bed.x + 1, 5);
   await button(page, 'Ganzes Grundstück').click();
@@ -295,33 +302,42 @@ test('Gartenplan: mit zwei Fingern vergrößern verschiebt nichts und pflanzt ni
   await context.close();
 });
 
-// Punkt in der Mitte des Bildes, in Metern
-const middleOfView = (page) => page.locator('.gpl-svg').evaluate((svg) => { const v = svg.viewBox.baseVal; return [v.x + v.width / 2, v.y + v.height / 2]; });
-
-test('Gartenplan: vergrößert dorthin, wo man tippt oder etwas gewählt hat, auch in der Ecke', async ({ page }) => {
-  await openGarden(page, 'garten');
-  const [bed] = await planItems(page, 'out', 'bed');
-  const center = [bed.x + bed.w / 2, bed.y + bed.h / 2];
-  const expectMiddle = async ([x, y]) => {
-    const [mx, my] = await middleOfView(page);
-    expect(Math.hypot(mx - x, my - y)).toBeLessThan(0.3);
-  };
-  // Knopf +: ohne Auswahl zu den Beeten, mit Auswahl zum Gewählten
-  for (let i = 0; i < 3; i++) await button(page, 'Vergrößern').click();
-  await button(page, 'Ganzes Grundstück').click();
-  await page.mouse.click(...await onScreen(page, bed.x + 0.15, bed.y + 1.25));
-  for (let i = 0; i < 3; i++) await button(page, 'Vergrößern').click();
-  await expectMiddle(center);
-  await button(page, 'Fertig').click();
-  await button(page, 'Ganzes Grundstück').click();
-  // Angetippte Wiese unten rechts, dann +
-  await page.mouse.click(...await onScreen(page, 8.5, 7));
-  for (let i = 0; i < 3; i++) await button(page, 'Vergrößern').click();
-  await expectMiddle([8.5, 7]);
-  await button(page, 'Ganzes Grundstück').click();
-  // Doppelt tippen
-  await page.waitForTimeout(400);
-  await page.mouse.dblclick(...await onScreen(page, 8, 6));
-  expect(await visibleWidth(page)).toBeCloseTo(10 / 1.6 ** 2, 3);
-  await expectMiddle([8, 6]);
-});
+for (const zoom of [1, 1.4]) {
+  test(`Gartenplan: zwei Finger vergrößern genau zwischen den Fingern, auch wenn einer neben dem Plan liegt (Schrift ${zoom})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await openGarden(page, 'garten', { local: { gz: String(zoom) } });
+    await page.locator('.gpl-svg').evaluate((svg) => svg.scrollIntoView({ block: 'center' }));
+    const before = await read(page, 'gmap');
+    const client = await context.newCDPSession(page);
+    const touch = (type, points) => client.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    // Bildschirmpunkt in Meter, unabhängig vom Code der App aus Lage und Größe des Bildes gerechnet
+    const metersAt = ([x, y]) => page.locator('.gpl-svg').evaluate((svg, p) => {
+      const b = svg.getBoundingClientRect(), v = svg.viewBox.baseVal;
+      return [v.x + (p[0] - b.left) / b.width * v.width, v.y + (p[1] - b.top) / b.height * v.height];
+    }, [x, y]);
+    const { x, y, width, height } = await page.locator('.gpl-svg').boundingBox();
+    const cases = {
+      'auf dem Beet in der Ecke': [[x + width * 0.08, y + height * 0.2], [x + width * 0.28, y + height * 0.25]],
+      'unten rechts': [[x + width * 0.7, y + height * 0.8], [x + width * 0.9, y + height * 0.7]],
+      'zweiter Finger unter dem Plan': [[x + width * 0.3, y + height * 0.8], [x + width * 0.5, y + height + 20]],
+      'erster Finger unter dem Plan': [[x + width * 0.5, y + height + 20], [x + width * 0.3, y + height * 0.8]]
+    };
+    for (const [name, [a, b]] of Object.entries(cases)) {
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const spread = (k) => [a, b].map((p) => p.map((v, i) => mid[i] + (v - mid[i]) * k));
+      const place = await metersAt(mid);
+      await touch('touchStart', [a]);
+      await touch('touchStart', [a, b]);
+      for (let i = 1; i <= 5; i++) await touch('touchMove', spread(1 + i * 0.1));
+      await touch('touchEnd', []);
+      await expect.poll(() => visibleWidth(page), name).toBeLessThan(7);
+      const after = await metersAt(mid);
+      expect(Math.hypot(after[0] - place[0], after[1] - place[1]), name).toBeLessThan(0.1);
+      expect(await read(page, 'gmap'), name).toEqual(before);
+      expect(await page.evaluate(() => visualViewport.scale), name).toBe(1);
+      await button(page, 'Ganzes Grundstück').click();
+    }
+    await context.close();
+  });
+}

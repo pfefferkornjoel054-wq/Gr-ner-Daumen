@@ -26,4 +26,3 @@ export function viewAround(plan, p, w, fx = 0.5, fy = 0.5) {
   const { x, y } = visiblePart(plan, { x: p.x - fx * width, y: p.y - fy * width * shape(plan), w: width });
   return { x, y, w: width };
 }
-export const isClosest = (view) => !!view && view.w <= CLOSEST;
