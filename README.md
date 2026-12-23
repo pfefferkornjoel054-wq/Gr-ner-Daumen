@@ -24,6 +24,9 @@ Die App zieht Bildschirm für Bildschirm auf das Framework Preact um.
 - `app/` – daraus erzeugte Dateien, nicht von Hand ändern. Nach Änderungen in `src/`: `npm run bundle` und `app/` mit einchecken
 - `index.html` und `gh-*.js` – alle anderen Bildschirme
 
+## Rückmeldungen von Testern
+`testen.html` – Fragebogen mit kleinen Aufgaben, Adresse `/testen.html`. Speichert nichts auf dem Server: Die Antworten gehen als Text über die Teilen-Funktion des Handys hinaus.
+
 ## Tests
 ```
 npm install

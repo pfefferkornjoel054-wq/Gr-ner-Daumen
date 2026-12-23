@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gartenhelfer testen</title>
+<meta name="description" content="Sechs kleine Aufgaben und ein paar Fragen zur Garten-App. Dauert etwa 15 Minuten.">
+<meta name="theme-color" content="#e8ece7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+@font-face{font-family:'GH Serif';src:url('/fonts/crimson-semibold.woff') format('woff');font-weight:600;font-display:swap}
+@font-face{font-family:'GH Sans';src:url('/fonts/dmsans-var.woff') format('woff');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#e8ece7;--card:#fbfcfa;--tx:#14231c;--mut:#4a584f;--bd:#8a978e;--line:#d2d9d3;--gr:#1f4d3a;--grtx:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1612;--card:#15211b;--tx:#ecf1ec;--mut:#a7b6ad;--bd:#62756a;--line:#26352d;--gr:#8cc4a8;--grtx:#0d1612}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:19px/1.5 'GH Sans',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 40px}
+h1,h2,legend{font-family:'GH Serif',Georgia,serif;font-weight:600;line-height:1.2;text-wrap:balance}
+h1{font-size:34px;margin:0 0 10px}
+h2{font-size:28px;margin:40px 0 6px}
+p{margin:0 0 14px}
+.mut{color:var(--mut);font-size:17px}
+fieldset{min-width:0;margin:14px 0 0;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+legend{float:left;width:100%;padding:0;margin:0 0 12px;font-size:23px}
+legend+*{clear:both}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice label{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 14px;border:1px solid var(--bd);border-radius:14px;text-align:center;font-weight:600;font-size:18px;cursor:pointer}
+.choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.choice label:has(:checked){background:var(--gr);border-color:var(--gr);color:var(--grtx)}
+.choice label:has(:focus-visible),a:focus-visible,button:focus-visible,textarea:focus-visible,input[type=text]:focus-visible{outline:3px solid #b08a4a;outline-offset:2px}
+.more{display:block;margin-top:14px}
+textarea,input[type=text]{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:84px;resize:vertical}
+[hidden]{display:none!important}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:0 0 12px;padding:12px 18px;border:1px solid var(--gr);border-radius:14px;background:var(--gr);color:var(--grtx);font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn.alt{background:none;color:var(--gr)}
+#status{min-height:1.5em;font-weight:600}
+footer{margin-top:28px}footer a{color:var(--gr)}
+</style>
+</head>
+<body>
+<main>
+<h1>Helfen Sie mit, den Gartenhelfer besser zu machen</h1>
+<p>Probieren Sie sechs kleine Aufgaben in der App aus und sagen Sie danach, wie es ging. Das dauert etwa 15 Minuten.</p>
+<p>Wenn etwas nicht klappt, liegt das an der App und nicht an Ihnen. Genau diese Stellen suchen wir.</p>
+<a class="btn" href="/" target="_blank" rel="noopener">App öffnen</a>
+<p class="mut">Wechseln Sie nach jeder Aufgabe hierher zurück. Ihre Antworten bleiben auf diesem Gerät gespeichert, bis Sie sie selbst abschicken.</p>
+
+<form id="form" autocomplete="off">
+  <h2>Aufgaben</h2>
+  <div id="tasks"></div>
+  <h2>Ihre Meinung</h2>
+  <p class="mut">Sie müssen nicht alles ausfüllen. Stichworte genügen.</p>
+  <div id="questions"></div>
+</form>
+
+<h2>Abschicken</h2>
+<p>Schicken Sie Ihre Antworten an die Person, von der Sie diesen Link haben, zum Beispiel per WhatsApp.</p>
+<button class="btn" id="share" type="button">Antworten verschicken</button>
+<button class="btn alt" id="copy" type="button">Antworten kopieren</button>
+<p id="status" role="status"></p>
+<button class="btn alt" id="reset" type="button" hidden>Für die nächste Person leeren</button>
+<footer class="mut"><a href="/datenschutz.html">Datenschutz</a> · <a href="/impressum.html">Impressum</a></footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'gh_test';
+  var EASY = 'Ging leicht';
+  var RESULT = [EASY, 'Mit Mühe', 'Ging nicht'];
+  // Absichtlich ohne die Namen der Knöpfe: so zeigt sich, ob man sie von selbst findet
+  var TASKS = [
+    { id: 'start', short: 'App öffnen', text: 'Öffnen Sie die App und gehen Sie bis zur Startseite.' },
+    { id: 'pflanze', short: 'Pflanze eintragen', text: 'Tragen Sie eine Pflanze ein, die Sie wirklich haben.' },
+    { id: 'foto', short: 'Foto prüfen', text: 'Fotografieren Sie eine Pflanze und lassen Sie sie von der App prüfen. Eine Zimmerpflanze geht auch.',
+      extra: { id: 'fotoOk', short: 'Ergebnis richtig?', text: 'Hat das Ergebnis gestimmt?', options: ['Ja', 'Teilweise', 'Nein', 'Weiß ich nicht'] } },
+    { id: 'woche', short: 'Aufgaben der Woche', text: 'Finden Sie heraus, was diese Woche zu tun ist und wie man eine dieser Aufgaben macht.' },
+    { id: 'frage', short: 'Frage stellen', text: 'Stellen Sie der App eine Gartenfrage, die Sie wirklich haben.' },
+    { id: 'plan', short: 'Gartenplan', text: 'Zeichnen Sie ein Beet in den Gartenplan und sehen Sie es sich dann vergrößert an.' }
+  ];
+  var QUESTIONS = [
+    { id: 'suchen', text: 'Wo mussten Sie am längsten suchen oder überlegen?' },
+    { id: 'gut', text: 'Was war für Sie am nützlichsten?' },
+    { id: 'aendern', text: 'Was würden Sie als Erstes ändern?' },
+    { id: 'schrift', text: 'Wie gut konnten Sie alles lesen?', options: ['Gut', 'Zu klein', 'Zu groß'] },
+    { id: 'bisher', text: 'Als zuletzt eine Ihrer Pflanzen schlecht aussah: Was haben Sie da gemacht?' },
+    { id: 'fehlen', text: 'Wenn es die App morgen nicht mehr gäbe, wie wäre das für Sie?', options: ['Sehr schade', 'Etwas schade', 'Egal'] },
+    { id: 'alter', text: 'Wie alt sind Sie?', options: ['Unter 40', '40 bis 59', '60 bis 74', '75 oder älter'] },
+    { id: 'geraet', text: 'Womit haben Sie getestet?', options: ['Android-Handy', 'iPhone', 'Tablet', 'Computer'] },
+    { id: 'name', text: 'Ihr Name (freiwillig)', line: true }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var answers = {};
+  try { answers = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+  function el(tag, props) {
+    var node = Object.assign(document.createElement(tag), props);
+    node.append.apply(node, [].slice.call(arguments, 2));
+    return node;
+  }
+  function choice(id, options) {
+    return el('div', { className: 'choice' }, ...options.map(function (text) {
+      return el('label', {}, el('input', { type: 'radio', name: id, value: text, checked: answers[id] === text }), text);
+    }));
+  }
+  function input(id, line) {
+    return line ? el('input', { type: 'text', name: id, value: answers[id] || '' }) : el('textarea', { name: id, value: answers[id] || '' });
+  }
+  function draw() {
+    $('tasks').replaceChildren(...TASKS.map(function (t, i) {
+      var box = el('fieldset', {}, el('legend', { textContent: (i + 1) + '. ' + t.text }), choice(t.id, RESULT),
+        el('label', { className: 'more', id: t.id + 'More' }, 'Was ist passiert?', input(t.id + 'Text')));
+      if (t.extra) box.append(el('div', { className: 'more', role: 'group', ariaLabel: t.extra.text }, el('p', { textContent: t.extra.text }), choice(t.extra.id, t.extra.options)));
+      return box;
+    }));
+    $('questions').replaceChildren(...QUESTIONS.map(function (q) {
+      var field = q.options ? choice(q.id, q.options) : input(q.id, q.line);
+      if (!q.options) field.setAttribute('aria-label', q.text);
+      return el('fieldset', {}, el('legend', { textContent: q.text }), field);
+    }));
+    showMore();
+  }
+  // Nachfragen nur, wenn es gehakt hat
+  function hadTrouble(t) { return !!answers[t.id] && answers[t.id] !== EASY; }
+  function showMore() {
+    TASKS.forEach(function (t) { $(t.id + 'More').hidden = !hadTrouble(t); });
+  }
+  $('form').addEventListener('input', function (e) {
+    answers[e.target.name] = e.target.value;
+    try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (x) {}
+    showMore();
+  });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); });
+
+  function summary() {
+    var get = function (id) { return (answers[id] || '').trim(); };
+    var lines = ['*Gartenhelfer-Test*' + (get('name') ? ' von ' + get('name') : ''), ''];
+    TASKS.forEach(function (t, i) {
+      var text = hadTrouble(t) && get(t.id + 'Text');
+      lines.push((i + 1) + '. ' + t.short + ': ' + (get(t.id) || 'keine Antwort') + (text ? '. ' + text : ''));
+      if (t.extra && get(t.extra.id)) lines.push('    ' + t.extra.short + ' ' + get(t.extra.id));
+    });
+    QUESTIONS.forEach(function (q) {
+      if (q.id !== 'name' && get(q.id)) lines.push('', '*' + q.text + '*', get(q.id));
+    });
+    return lines.join('\n');
+  }
+  function status(text, sent) {
+    $('status').textContent = text;
+    if (sent) $('reset').hidden = false;
+  }
+  function isEmpty() {
+    var empty = !Object.keys(answers).some(function (k) { return answers[k].trim(); });
+    if (empty) status('Sie haben noch nichts beantwortet.');
+    return empty;
+  }
+  async function copy() {
+    if (isEmpty()) return;
+    try {
+      await navigator.clipboard.writeText(summary());
+      status('Kopiert. Fügen Sie den Text jetzt in eine Nachricht ein.', true);
+    } catch (e) { status('Das Kopieren hat nicht geklappt. Bitte machen Sie stattdessen Bildschirmfotos.'); }
+  }
+  $('copy').onclick = copy;
+  if (!navigator.share) $('share').hidden = true;
+  $('share').onclick = async function () {
+    if (isEmpty()) return;
+    try {
+      await navigator.share({ text: summary() });
+      status('Vielen Dank für Ihre Hilfe!', true);
+    } catch (e) {
+      if (e.name !== 'AbortError') copy();
+    }
+  };
+  $('reset').onclick = function () {
+    answers = {};
+    localStorage.removeItem(KEY);
+    draw();
+    $('reset').hidden = true;
+    status('');
+    scrollTo(0, 0);
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
