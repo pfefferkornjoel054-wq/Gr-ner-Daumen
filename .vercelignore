@@ -1,0 +1,9 @@
+# Gehört nicht zur App und soll nicht öffentlich abrufbar sein
+.claude
+.github
+android
+src
+tests
+*.sql
+README.md
+playwright.config.js
