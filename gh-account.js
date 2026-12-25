@@ -55,7 +55,7 @@
   function layer() { hide(); var o = el('div'); o.id = 'ghAuth'; var w = el('div'); o.append(w); document.body.append(o); return w; }
 
   var st = el('style');
-  st.textContent = '#ghAuth{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--tx);padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}#ghAuth>div{max-width:560px;margin:0 auto}.ghi{font:inherit;width:100%;padding:16px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:12px}';
+  st.textContent = '#ghAuth{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--tx);padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}#ghAuth>div{max-width:560px;margin:0 auto}.ghi{font:inherit;width:100%;padding:16px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:12px}.gh-agree{display:flex;gap:12px;align-items:flex-start;padding:6px 2px 12px;cursor:pointer}.gh-agree input{width:28px;height:28px;margin:0;flex:none;accent-color:var(--gr)}';
   document.head.append(st);
   if (!localStorage.getItem('gh_guest')) layer().append(el('p', 'Einen Moment …', 'sub'));
 
@@ -127,23 +127,25 @@
     var w = layer();
     var em = inp('email', 'E-Mail-Adresse', 'email');
     var pw = inp('password', 'Passwort (mindestens 8 Zeichen)', m === 'in' ? 'current-password' : 'new-password');
-    var msg = el('p', null, 'note');
+    var msg = el('p', null, 'note'); msg.setAttribute('role', 'alert');
     var go = el('button', m === 'in' ? 'Anmelden' : m === 'up' ? 'Konto erstellen' : 'Neues Passwort speichern');
     w.append(el('h1', '🌿 Gartenhelfer'), el('p', m === 'pw' ? 'Bitte wählen Sie ein neues Passwort.' : m === 'in' ? 'Melden Sie sich an, dann ist Ihr Garten auf jedem Gerät da.' : 'Erstellen Sie Ihr Konto. Das dauert nur eine Minute.', 'sub'));
     if (window.GH_LANGROW) w.append(window.GH_LANGROW());
     if (m !== 'pw') {
       var g = el('button', 'Mit Google weitermachen', 'alt');
-      g.onclick = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
+      g.onclick = function () { if (!agreed()) return; sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
       var orr = el('p', 'oder mit E-Mail', 'note'); g.style.display = orr.style.display = 'none';
       googleOn().then(function (on) { if (on) g.style.display = orr.style.display = ''; });
       w.append(g, orr, em);
     }
-    w.append(pw, msg, go);
+    var agree = m === 'up' ? agreeBox() : null;
+    if (agree) w.append(pw, agree, msg, go); else w.append(pw, msg, go);
     var ae = authError(); if (ae) msg.textContent = ae;
     go.onclick = async function () {
       msg.textContent = '';
       var e = em.value.trim(), p = pw.value, r;
       if (m !== 'pw' && !e) { msg.textContent = 'Bitte tragen Sie Ihre E-Mail-Adresse ein.'; return; }
+      if (!agreed()) return;
       if (p.length < 8) { msg.textContent = 'Das Passwort braucht mindestens 8 Zeichen.'; return; }
       go.disabled = true;
       try {
@@ -173,12 +175,24 @@
     var no = el('button', 'Ohne Konto weitermachen', 'alt');
     no.onclick = function () { localStorage.setItem('gh_guest', '1'); hide(); acct(); };
     w.append(no);
-    if (m === 'up') w.append(el('p', 'Mit der Registrierung stimmen Sie der Datenschutzerklärung zu.', 'note'));
+    if (m === 'up') w.append(el('p', 'Wie wir mit Ihren Daten umgehen, steht in der Datenschutzerklärung.', 'note'));
     w.append(legal());
+    // Neues Konto nur mit bestätigtem Alter und Nutzungsbedingungen, auch über Google
+    function agreed() {
+      if (!agree || agree.querySelector('input').checked) return true;
+      msg.textContent = 'Bitte setzen Sie zuerst das Häkchen.';
+      agree.querySelector('input').focus();
+      return false;
+    }
+  }
+  function agreeBox() {
+    var l = el('label', null, 'gh-agree'), c = el('input'); c.type = 'checkbox'; c.id = 'ghAgree';
+    l.append(c, el('span', 'Ich bin mindestens 14 Jahre alt und stimme den Nutzungsbedingungen zu.'));
+    return l;
   }
   function legal() {
     var p = el('p', null, 'note gh-legal');
-    [['Datenschutz', '/datenschutz.html'], ['Impressum', '/impressum.html']].forEach(function (x, i) {
+    [['Nutzungsbedingungen', '/nutzungsbedingungen.html'], ['Datenschutz', '/datenschutz.html'], ['Impressum', '/impressum.html']].forEach(function (x, i) {
       if (i) p.append(' · ');
       var a = el('a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--gr)'; p.append(a);
     });

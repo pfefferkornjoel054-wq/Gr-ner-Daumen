@@ -84,7 +84,7 @@ export function PlantDetails({ plant, redraw }) {
   return (
     <div class="details">
       {plant.diag && <div {...tr('Problem: ' + plant.diag)} />}
-      {plant.img && <img class="photo" src={plant.img} alt="Foto" />}
+      {plant.img && <img class="photo" src={plant.img} alt={plant.name} />}
       {todos.length > 0 && <Todos todos={todos} plant={plant} />}
       {plant.check && <div class="check">📸 <span {...tr(plant.check)} /></div>}
       {(plant.cal2 || []).length > 0 && <TaskList plants={[plant]} foldKey={tasksKey(plantKey(plant))} redraw={redraw} />}

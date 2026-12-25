@@ -55,7 +55,7 @@ function TimeLapse({ photos }) {
 function PhotoCard({ photo, index, onRemove }) {
   return (
     <div class="card">
-      <img class="photo" src={photo.img} alt="" />
+      <img class="photo" src={photo.img} alt={dateOf(photo)} />
       <b><span {...tr(index ? '📸 Kontrolle ' + index : '🌱 Start')} /> · <FrameDate photo={photo} /></b>
       <div {...tr(photo.note || '')} />
       <ConfirmButton class="small alt remove" text="Foto entfernen" ask="Wirklich entfernen?" action={onRemove} />

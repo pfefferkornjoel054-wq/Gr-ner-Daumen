@@ -36,6 +36,7 @@ h3{font-size:21px}
 button,.btn{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:.005em;border-radius:14px;padding:15px 18px;min-height:52px;margin:0 0 10px;
   background:var(--gr);color:var(--grtx);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 16px -8px color-mix(in srgb,var(--gr) 70%,transparent);transition:transform .1s ease,background-color .15s}
 button:active,.btn:active{transform:scale(.985)}
+a:focus-visible,[role=button]:focus-visible,[role=checkbox]:focus-visible,#ccomp:has(textarea:focus-visible),.zadd:has(input:focus-visible),
 button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button.alt{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
 button.small{min-height:44px;padding:10px 16px;font-size:16px}
@@ -47,6 +48,7 @@ button.small{min-height:44px;padding:10px 16px;font-size:16px}
 input[type=text],input[type=search],input[type=email],input[type=password],select,textarea.ghi,.ghi{font-family:inherit;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;font-size:17px;background:var(--card);color:var(--tx);box-shadow:none}
 input[type=text]:focus,select:focus{outline:2px solid var(--gr);outline-offset:0;border-color:var(--gr)}
 select{width:100%;margin-bottom:10px}
+.gpl-sheet:focus{outline:0}
 
 /* Karten */
 .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin:0 0 12px}

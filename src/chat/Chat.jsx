@@ -88,6 +88,7 @@ function Messages({ chat, send, redraw }) {
   return (
     <div id="cbox">
       {!messages.length && <Welcome send={send} />}
+      <p class="note" {...tr('Hier antwortet eine KI. Sie kann sich irren.')} />
       {messages.map((x, i) => (x.r === 'n' ? <EnteredNote key={i} message={x} redraw={redraw} /> : <Bubble key={i} message={x} />))}
       {store.busy === chat && chat && <div class="cb a dots"><i /><i /><i /></div>}
       {last && last.r === 'a' && <AnswerActions answer={last} send={send} />}
