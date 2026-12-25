@@ -86,7 +86,7 @@ test('Konto löschen: zweimal tippen, Fotos und Konto werden gelöscht', async (
 
 test('Datenschutz, Impressum und Konto-löschen-Seite sind erreichbar', async ({ page }) => {
   await openApp(page);
-  for (const [p, t] of [['/datenschutz.html', 'Datenschutzerklärung'], ['/impressum.html', 'Impressum'], ['/konto-loeschen.html', 'Konto löschen']]) {
+  for (const [p, t] of [['/datenschutz.html', 'Datenschutzerklärung'], ['/impressum.html', 'Impressum'], ['/konto-loeschen.html', 'Konto löschen'], ['/nutzungsbedingungen.html', 'Nutzungsbedingungen']]) {
     await page.goto(BASE + p.slice(1));
     await expect(page.locator('h1')).toHaveText(t);
   }
@@ -578,3 +578,35 @@ for (const [width, zoom] of [[320, 1], [360, 1], [360, 1.4], [412, 1.2]]) {
     }
   });
 }
+
+test('Konto erstellen geht erst mit bestätigtem Alter und Nutzungsbedingungen', async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => {
+    window.GH_ACCOUNT_CARD.querySelector('button').click(); // „Anmelden oder Konto erstellen“
+  });
+  await expect(page.locator('#ghAgree')).toHaveCount(0); // beim Anmelden braucht es kein Häkchen
+  await page.locator('#ghAuth button', { hasText: 'Konto erstellen' }).click();
+  await page.locator('#ghAuth input[type=email]').fill('eva@example.com');
+  await page.locator('#ghAuth input[type=password]').fill('langes-passwort');
+  await page.locator('#ghAuth button', { hasText: /^Konto erstellen$/ }).click();
+  await expect(page.locator('#ghAuth [role=alert]')).toHaveText('Bitte setzen Sie zuerst das Häkchen.');
+  await page.locator('#ghAgree').check();
+  await page.locator('#ghAuth button', { hasText: /^Konto erstellen$/ }).click();
+  await expect(page.getByText('Bitte setzen Sie zuerst das Häkchen.')).toHaveCount(0);
+});
+
+test('Fenster lassen sich mit der Tastatur bedienen: Tab bleibt drin, Escape schließt', async ({ page }) => {
+  await openApp(page, { local: { gh2: PLANTS } });
+  await page.evaluate(() => window.GH_GO.garten());
+  const opener = page.locator('#garten-s button', { hasText: 'Pflanze hinzufügen' }).first();
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.gpl-sheet')).toBeVisible();
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement.closest('.gpl-sheet'))).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.gpl-sheet')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
