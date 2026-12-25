@@ -1,6 +1,6 @@
 // Service Worker: macht die App installierbar und offline nutzbar.
 // Nach jeder Änderung an der App die Versionsnummer erhöhen, damit alle Geräte die neue Fassung laden.
-var VERSION = 'gh-v26';
+var VERSION = 'gh-v27';
 var SHELL = [
     '/',
     '/index.html',
@@ -22,6 +22,7 @@ var SHELL = [
     '/i18n/it.json',
     '/i18n/tr.json',
     '/supabase-config.js',
+    '/vendor/supabase-2.45.4.js',
     '/gh-errors.js',
     '/gh-tabs.js',
     '/gh-storage.js',
@@ -46,15 +47,15 @@ self.addEventListener('fetch', function (e) {
   var same = url.origin === self.location.origin;
   // KI, Ortssuche und Supabase immer frisch übers Netz, nie aus dem Zwischenspeicher
   if (same && url.pathname.indexOf('/api/') === 0) return;
-  if (!same && url.hostname !== 'cdn.jsdelivr.net') return;
+  if (!same) return;
   // Fotos der Nutzer liegen im eigenen Bildspeicher (siehe gh-photos.js)
   if (same && url.pathname.indexOf('/ghimg/') === 0) {
     e.respondWith(caches.open('gh-img').then(function (c) { return c.match(url.pathname); }).then(function (r) { return r || new Response('', { status: 404 }); }));
     return;
   }
   function save(r) { if (r && (r.ok || r.type === 'opaque')) { var cp = r.clone(); caches.open(VERSION).then(function (c) { c.put(req, cp); }); } return r; }
-  // Schriften, Icons und die Supabase-Bibliothek ändern sich nicht: sofort aus dem Speicher
-  if (!same || /^\/(fonts|icons)\//.test(url.pathname)) {
+  // Schriften, Icons und fremde Bibliotheken (Version steht im Dateinamen) ändern sich nicht: sofort aus dem Speicher
+  if (/^\/(fonts|icons|vendor)\//.test(url.pathname)) {
     e.respondWith(caches.match(req).then(function (hit) { return hit || fetch(req).then(save); }));
     return;
   }
