@@ -11,3 +11,5 @@ playwright.config.js
 PRODUCT.md
 DESIGN.md
 .taste-skill
+.playwright-mcp
+.mcp.json

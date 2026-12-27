@@ -36,3 +36,6 @@ android/local.properties
 
 # Taste Skill: Entwürfe und Prüfbilder
 .taste-skill/
+
+# Playwright MCP: Bildschirmfotos und Protokolle
+.playwright-mcp/
