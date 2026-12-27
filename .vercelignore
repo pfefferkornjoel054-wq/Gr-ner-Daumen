@@ -7,3 +7,6 @@ tests
 *.sql
 README.md
 playwright.config.js
+.impeccable
+PRODUCT.md
+DESIGN.md
