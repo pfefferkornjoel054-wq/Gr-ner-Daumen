@@ -33,3 +33,6 @@ android/local.properties
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Taste Skill: Entwürfe und Prüfbilder
+.taste-skill/
